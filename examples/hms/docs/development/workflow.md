@@ -1,0 +1,69 @@
+# Development workflow (how this AI setup works)
+
+This repo is set up so short requests work without re-explaining the project each time. The mechanism
+is **skills + a compact knowledge base** — no heavyweight multi-agent framework.
+
+## The loop
+
+```
+Request → route context (hms-context) → inspect actual code → plan → implement
+        → verify (build/lint/typecheck/tests, proportional to risk)
+        → review (quality gates) → update only affected docs → report
+```
+
+## Skills (in `.claude/skills/`)
+
+| Skill | Invoke | Purpose |
+|---|---|---|
+| `hms-context` | auto, or `/hms-context <task>` | **Context router.** Classifies the task and names the *minimum* files/docs to load. |
+| `hms-feature` | `/hms-feature <request>` | End-to-end feature workflow (route → build → verify → review → doc update → report). |
+| `hms-review` | `/hms-review` | Quality gates on the current diff (correctness, tenant isolation, security, UX, regression). |
+| `hms-debug` | `/hms-debug <problem>` | Systematic root-cause from the symptom (status code / error), minimal fix, verify. |
+| `hms-status` | `/hms-status` | Read `docs/progress/state.md` + git and report built-vs-planned. |
+
+Each skill is intentionally small and pulls detail from `docs/` on demand (progressive disclosure)
+rather than embedding it. Skills auto-trigger on their `description`, or you can call them by name.
+
+## Context strategy (token efficiency)
+
+1. Always start from `CLAUDE.md` (small, stable).
+2. Let `hms-context` pick the slice for the task class. **Do not read whole repos.**
+3. **Skip** the Cruip Mosaic demo dirs in webapp (everything outside `app/(hms)`, `components/hms`,
+   `lib/`) and the `roadmap/` repo unless the task is explicitly about them.
+4. Prefer `grep`/targeted reads over broad scans. Read code before docs to confirm current behavior.
+5. Expand context only when the task actually crosses a boundary (UI change that needs a new endpoint,
+   etc.).
+
+## Source-of-truth & doc maintenance
+
+- When code and a doc disagree, **code wins** — fix the doc and say so
+  (see [../decisions/0002-source-of-truth-and-stale-claude-md.md](../decisions/0002-source-of-truth-and-stale-claude-md.md)).
+- After meaningful work, ask: *did this create knowledge a future session needs?* If yes, update the
+  **smallest** relevant doc:
+  - new/changed feature → `docs/features/*`
+  - architecture choice → `docs/decisions/*` (new numbered record)
+  - API/DB/frontend convention → the matching `docs/*/conventions.md`
+  - what's now built → `docs/progress/state.md`
+- **Do not** duplicate source code, dump API responses, or log verbose debugging into docs. Docs are a
+  decision/index memory.
+
+## Tooling / MCP posture
+
+- Native Claude Code (Bash, file tools, Explore, `gh`) covers git, running the apps, and Postgres
+  (`psql`/`npx prisma` are already in the `.claude/settings.local.json` allowlists).
+- **Recommended, not yet configured:** the **Playwright MCP** for webapp end-to-end smoke tests (the
+  frontend has no test framework) — use it for the booking flow when UI regressions matter. It's UI-only.
+- **Do not** wire a production-database or secret-bearing MCP. Keep the MCP surface minimal.
+
+## Running locally (quick reference; full steps in each README)
+
+```bash
+# backend  (needs local Postgres + backend/.env)
+cd backend && npx prisma generate && npx prisma migrate deploy && npm run start:dev   # :8080
+
+# webapp   (needs webapp/.env with API_URL + Clerk keys)
+cd webapp && npm run dev                                                              # :3000
+```
+
+Backend tests: `npm test` (unit, Vitest), `npm run test:e2e` (needs local Postgres). Lint: `npm run lint`
+(oxlint). Webapp: `npm run lint` (eslint); no tests yet.

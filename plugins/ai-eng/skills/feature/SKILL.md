@@ -1,0 +1,54 @@
+---
+name: feature
+description: Build or change a feature end-to-end. Use when the user asks to implement, add, or modify functionality in this project. Runs the full workflow — route context, inspect existing code, plan, implement following the project's own conventions, verify, review, and update only affected docs.
+argument-hint: <feature request>
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(git status), Bash(git diff *), Bash(git log *)
+---
+
+# Feature workflow
+
+Request: **$ARGUMENTS**
+
+Follow these steps in order; **skip steps that don't apply** (a frontend-only change does no DB work).
+Keep the change minimal and aligned with existing patterns — reuse before creating. The method and the
+`docs/` convention are in `${CLAUDE_PLUGIN_ROOT}/reference/methodology.md`.
+
+1. **Route context.** Use `context-router` to classify the request and load only the relevant files/docs
+   (from `CLAUDE.md` + `docs/`). Do not read whole repos or the project's excluded dirs.
+
+2. **Understand the requirement.** Restate it in one line. If it conflicts with a project boundary or a
+   security/isolation rule stated in `CLAUDE.md`, **stop and explain** instead of implementing.
+
+3. **Inspect existing implementation.** Read the actual code for the touched feature. Confirm current
+   behavior from code, not docs. Note the conventions you must match (from the project's
+   `docs/*/conventions.md`).
+
+4. **Check plans/progress (cheap).** Is this already tracked in `docs/progress/state.md` (or the
+   project's roadmap)? Note dependencies or conflicts. If it changes a planned assumption, plan to record
+   that in `docs/progress/state.md`.
+
+5. **Impact & plan.** Name which files change (endpoint? page? action? schema/migration?). Write a short
+   plan. For anything non-trivial or multi-file, confirm the plan with the user before editing.
+
+6. **Implement**, matching the project's conventions exactly (naming, module layout, contract shape,
+   validation, error handling, data-fetch/mutation pattern, import style). Follow any isolation/tenancy
+   rule the project states on every data access. Make schema/migration changes with the project's
+   documented commands.
+
+7. **Tests — proportional to risk.** Add/extend tests for security-sensitive or correctness-critical
+   logic, mirroring the project's existing test pattern. Don't pad low-risk changes. If the project has
+   no test framework for a layer, note whether a smoke test (e.g. via a browser/Playwright MCP) is warranted.
+
+8. **Verify.** Run the smallest confident set the project supports (lint, typecheck, build, the relevant
+   tests). Report actual results — if something fails or was skipped, say so plainly.
+
+9. **Review.** Apply the `review` skill's quality gates (correctness, architecture fit, isolation,
+   security, performance, UX states, regression).
+
+10. **Update only affected docs.** Feature behavior → `docs/features/*`; new architecture choice →
+    a new `docs/decisions/*`; convention change → the matching `docs/*/conventions.md`; newly-built →
+    `docs/progress/state.md`. Smallest edit; no source duplication. Update any human-facing API doc
+    (e.g. a README endpoint table) the project keeps.
+
+11. **Report.** What changed (files), what was verified (with results), what was skipped and why, and any
+    doc updated.

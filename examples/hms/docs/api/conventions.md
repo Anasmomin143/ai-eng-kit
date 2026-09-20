@@ -1,0 +1,55 @@
+# API conventions (backend)
+
+Read the actual controllers/DTOs for specifics; this is the shape everything follows.
+
+## Shape
+
+- **Base:** everything under global prefix **`/api/v1`** (set in `backend/src/main.ts`). Port **8080**.
+- **JSON is snake_case** on the wire (`full_name`, `phone_number`, `created_at`, `time_slots`). DB/TS is
+  camelCase; each service hand-writes `toData()` / `toResponse()` translators. Keep this — do not leak
+  camelCase to clients.
+- **No response envelope.** Handlers return raw objects/values. There is no `{ success, data }` wrapper.
+  - List endpoints return **`{ count, results: [...] }`**.
+  - `GET /me` → `{ id, email, name, createdAt }`. `GET /orgs` → `[{ id, name, slug, created_at }]`.
+- **No Swagger.** The API is documented in `backend/README.md` (accurate) — update that table when you
+  add/change an endpoint.
+
+## Auth & tenancy headers
+
+- `Authorization: Bearer <clerk token>` — **required on every route** (global guard).
+- `X-Org-Id: <organization uuid>` — required on org-scoped controllers (`@UseGuards(OrgAccessGuard)`).
+  - Missing/empty → **400 `organization_required`**
+  - Unknown org, or no/removed ACTIVE access → **403** (identical either way; never leaks existence)
+  - Record belongs to another org → **404** (filtered out by the service query)
+- **Never accept `organization_id` / `created_by` / `updated_by` from the body** — the pipe rejects
+  unknown fields (400), and the server sets these from `req.org.id` / `req.auth`.
+
+## DTOs & validation
+
+- `class-validator` + `class-transformer`, one `*.dto.ts` per module. Enums imported from the generated
+  Prisma client (`../generated/prisma/enums.js`).
+- Custom regexes: date `YYYY-MM-DD`; time slot `([01]\d|2[0-3]):[03]0:00` (on the 30-min grid).
+- **PATCH is partial:** the update type is a plain TS `type` (the global pipe ignores it); the controller
+  applies a **local partial pipe** built from the create DTO with `skipUndefinedProperties: true`, so
+  only the fields actually sent are validated. Pattern: `partialDoctorPipe`, `partialAppointmentPipe`.
+
+## Errors
+
+- Thrown as Nest built-ins: `BadRequestException` 400, `UnauthorizedException` 401,
+  `ForbiddenException` 403, `NotFoundException` 404, `ConflictException` 409. No custom filters.
+- Prisma error codes are mapped in per-service `dbError()` helpers: **P2002 → 409** (unique;
+  target is inspected to tell phone-conflict from slot-conflict), **P2025 → 404**, **P2003 → 409**
+  (FK, e.g. "doctor has appointments").
+- **The webapp parses NestJS validation message strings into per-field errors** (first word = field).
+  If you change a validation message's shape, you can silently break the frontend's error display —
+  see [../frontend/conventions.md](../frontend/conventions.md).
+
+## Endpoint map (current)
+
+Org-independent: `GET /me`, `GET /orgs`, `POST /orgs`, `GET /hms/specializations`.
+Org-scoped (need `X-Org-Id`):
+- `GET|POST /hms/staff/doctors`, `GET|PATCH|DELETE /hms/staff/doctors/:id`,
+  `GET /hms/staff/doctors/:id/slots/:date`
+- `GET|POST /hms/patient/appointments`, `GET|PATCH|DELETE /hms/patient/appointments/:id`
+
+Full descriptions live in `backend/README.md`.
