@@ -66,3 +66,4 @@ echo "       /plugin marketplace add appzad-org/ai-engineering-kit"
 echo "       /plugin install ai-eng@appzad-ai-eng"
 echo
 echo "Then use:  /ai-eng:feature <request> · /ai-eng:debug <problem> · /ai-eng:review · /ai-eng:status"
+echo "           /ai-eng:ship <feature> · /ai-eng:announce · /ai-eng:docs-sync"

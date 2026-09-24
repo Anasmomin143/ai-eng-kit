@@ -20,7 +20,9 @@ PlatformUser ──< OrganizationAccess >── Organization
   (**never email**). `status` ∈ {`active`, `suspended`}. Created lazily on first `GET /me`
   (`UsersService.findOrCreate`).
 - **`Organization`** (`organizations`) — **the tenant. An organization is a hospital.** `slug @unique`
-  (routing), `id` (authorization). 
+  (routing), `id` (authorization). Also carries its **configuration** (basic hospital profile:
+  `headName`, `license`, `businessIdentificationNumber`, `website`, `helplineNumber`, `helplineEmail`,
+  `city`, `state`, `pincode` — all nullable), edited in place via `GET|PATCH /hms/organization/configuration`.
 - **`OrganizationAccess`** (`organization_access`) — join of user↔org, unique `[userId, organizationId]`,
   `status` ∈ {`ACTIVE`, `REMOVED`}. **This is the whole access model — no roles, no permissions.**
 - **`Specialization`** (`specializations`) — reference data, global (same for every org). **25 rows
@@ -29,9 +31,15 @@ PlatformUser ──< OrganizationAccess >── Organization
 - **`Doctor`** (`doctors`) — belongs to one org. Has `registrationNumber`, `fee`, `experience`,
   `timeSlots String[]` (HH:MM:SS, 30-min grid), M:N specializations, audit cols. `age` is **computed**
   from `dob` (helper `age()` in `doctors.service.ts`), not stored.
-- **`Patient`** (`patients`) — belongs to one org. **No controller/endpoints.** Patients are
-  **created/upserted by phone number as a side effect of booking an appointment.** There is no
-  standalone patient CRUD in V1.
+- **`Patient`** (`patients`) — belongs to one org. Has a **full CRUD module** (Phase 2, `hms/patient/patients`)
+  **and** is still created/upserted by phone as a side effect of booking an appointment. Rich fields
+  (guardian, email, dob, marital_status, occupation, blood_group, emergency_*, identity_*, city/state/
+  pincode, insurance_*) — all nullable so booking's minimal upsert keeps working; `address` is now
+  nullable too. Uses the shared `Gender` enum. See
+  [../decisions/0004-patient-module-lean-model.md](../decisions/0004-patient-module-lean-model.md).
+- **`PatientCity` / `IdentityType` / `InsuranceIssuer`** (`patient_cities` / `identity_types` /
+  `insurance_issuers`) — shared global option lists (like `Specialization`), org-independent GET/POST,
+  referenced by nullable FK on `Patient`.
 - **`Appointment`** (`appointments`) — belongs to one org; refs `patientId`, `doctorId`. `status` ∈
   {`ACTIVE`, `COMPLETED`, `CANCELLED`, `NO_SHOW`}. Has `tokenNumber` (server-assigned),
   `appointmentDate`, `timeSlot`.

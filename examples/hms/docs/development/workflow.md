@@ -19,7 +19,16 @@ Request → route context (hms-context) → inspect actual code → plan → imp
 | `hms-feature` | `/hms-feature <request>` | End-to-end feature workflow (route → build → verify → review → doc update → report). |
 | `hms-review` | `/hms-review` | Quality gates on the current diff (correctness, tenant isolation, security, UX, regression). |
 | `hms-debug` | `/hms-debug <problem>` | Systematic root-cause from the symptom (status code / error), minimal fix, verify. |
-| `hms-status` | `/hms-status` | Read `docs/progress/state.md` + git and report built-vs-planned. |
+| `hms-status` | `/hms-status` | Syncs **every** repo under `HMS/` to `main` in one script call (asks about dirty ones), then reports built-vs-planned from `docs/progress/state.md`. |
+| `hms-ship` | `/hms-ship <feature>` | Fresh `feature/*` branch off `origin/main` per changed repo → stage only the feature → verify → commit → push → linked draft PRs (no AI attribution). |
+| `hms-announce` | `/hms-announce` | Short plain team message with the PR links and check status. Output only. |
+| `hms-dev` | `/hms-dev [up\|down\|restart\|status]` | Preflight (env keys, Postgres, lockfile, migrations), start/stop both servers, health checks. |
+| `hms-seed` | `/hms-seed` | Realistic demo data for your org in the local DB (`npm run db:seed`); dry run first, clear only with a yes. |
+| `hms-docs-sync` | `/hms-docs-sync` | Drift report (merged PRs vs `state.md`, routes vs README, missing feature docs, kit copy), then smallest doc fixes. |
+| `hms-screenshot` | `/hms-screenshot <route> [PR#]` | Screenshot a page from your logged-in Chrome; optionally attach it to a PR comment (asks before posting). |
+
+Typical chains: `hms-feature` → `hms-ship` → `hms-announce` (+ `hms-screenshot` for UI);
+`hms-status` → `hms-docs-sync`.
 
 Each skill is intentionally small and pulls detail from `docs/` on demand (progressive disclosure)
 rather than embedding it. Skills auto-trigger on their `description`, or you can call them by name.

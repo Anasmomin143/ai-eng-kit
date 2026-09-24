@@ -2,7 +2,7 @@
 name: review
 description: Review pending changes against the project's quality gates before calling work done. Use after implementing a change, or when the user asks to review the diff. Checks correctness, architecture fit, isolation/security, performance, UX states, and regression risk — running the smallest verification that gives confidence.
 argument-hint: [optional path or scope]
-allowed-tools: Read, Grep, Glob, Bash(cd *), Bash(git status), Bash(git diff *), Bash(npm run *), Bash(npm test *), Bash(npx *)
+allowed-tools: Read, Grep, Glob, Bash(cd *), Bash(git status), Bash(git diff *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(bash *scripts/verify-ci.sh*)
 ---
 
 # Review
@@ -34,8 +34,10 @@ skip inapplicable gates silently. Ground the project-specific expectations in it
 
 ## Verify
 
-Run the smallest confident set the project supports (lint, typecheck, the relevant tests; heavier
-integration/e2e only when the change warrants it and the environment allows). Report real results.
+Prefer the project's CI-mirroring script if it has one (e.g. `scripts/verify-ci.sh`). Otherwise run the
+smallest confident set the project supports (lint, typecheck, the relevant tests; heavier
+integration/e2e only when the change warrants it and the environment allows). Use check-only lint,
+never an auto-fixing (`--fix`) script. Report real results.
 
 ## Output
 

@@ -23,55 +23,72 @@ editing, **ignore these dirs** unless the task is explicitly about the template.
 ## Auth & middleware
 
 - **`proxy.ts` is the middleware** (Next 16 renamed `middleware.ts` → `proxy.ts`). It requires a Clerk
-  session on all routes except `/sign-in*` and `/sign-up*`, and redirects legacy `/home|/doctors|/appointments`
-  → `/select-org`.
-- Clerk token is attached **server-side only** (`lib/api.ts` via `getToken()`). **The token never
-  touches browser storage.**
+  session on all routes except `/sign-in*` and `/sign-up*`, and redirects legacy bare paths
+  (`/doctors`, `/appointments`, …) → `/home`.
+- **`/home`** (`app/(hms)/home/home-redirect.tsx`) is the landing page. There's no picker: it goes
+  straight into the last-visited org (`localStorage`, `LAST_ORG_KEY`) or the first one the user can
+  access (`?to=` picks the page within it). With no orgs it shows the create-org form. Switching and
+  creating orgs happens in the **profile dropdown** (org list + `create-org-modal`).
+- The Clerk token is fetched **per request in the browser** (`useApi` → Clerk `getToken()`) and sent as
+  the `Authorization` header. App code never stores it.
 
 ## Calling the backend
 
-- **`lib/api.ts`**: `api(path)` for org-independent routes (`/me`, `/orgs`, `/hms/specializations`);
-  `orgApi(orgId, path)` adds `X-Org-Id`. Base `${API_URL}/api/v1`, `cache: "no-store"`. Both return the
-  **raw `Response`** — callers check `res.ok`/`res.status` and call `res.json()` themselves.
-- **`lib/org.ts`**: `getOrgs()` / `requireOrg(slug)` (both React-`cache()`d per request). **Slug is
-  routing; id is authorization.** An unknown/forbidden slug → `notFound()` (404). The org **id** (never
-  the slug) goes in `X-Org-Id`.
+All backend calls go **from the browser** straight to `NEXT_PUBLIC_API_URL` (visible in the Network tab;
+the backend allows the origin via CORS).
+
+- **`lib/api.ts`**: `useApi()` returns `api(path, init, orgId?)`, which adds the token and, when given,
+  `X-Org-Id`. Base `${API_URL}/api/v1`, `cache: "no-store"`, returns the **raw `Response`**.
+  `useQuery<T>(path, orgId?, notFoundOn400?)` GETs JSON, dedupes identical in-flight requests, and throws
+  on non-2xx (with `notFoundOn400`, a 400/404 becomes the 404 page).
+- **`lib/org.tsx`**: `OrgContext` + `useOrg()`; `useOrgApi()` / `useOrgQuery()` are `useApi`/`useQuery`
+  bound to the current org's **id**. **Slug is routing; id is authorization.**
+- **`components/hms/org-gate.tsx`**: every page under `org/[slug]` renders inside `OrgGate`, which
+  resolves the slug through `GET /orgs` (only the user's orgs) and 404s if it isn't one of them, so
+  there's never a fallback org. The client only selects; the backend `OrgAccessGuard` decides.
 
 ## Rendering & mutation pattern
 
-- **Server Components read** (all `page.tsx`/`layout.tsx` in `(hms)` are `async`, call `api`/`orgApi`
-  directly). List pages read filters + `page` from `searchParams` and fetch server-side.
-- **Server Actions mutate** — exactly three files: `select-org/actions.ts`,
-  `org/[slug]/doctors/actions.ts`, `org/[slug]/appointments/actions.ts`. Each starts with `"use server"`.
-- **"A bound argument is not a permission."** Actions receive `slug` bound from the client
-  (`action.bind(null, slug, id)`), so **every action re-runs `requireOrg(slug)` server-side** before
-  touching the backend. Never remove that re-check.
+- **`page.tsx` is a thin server wrapper** (metadata + one client component; `[id]` pages only
+  `await params` to pass the id). The client component
+  **reads** with `useOrgQuery(path)` (or `useQuery` for org-independent reference data) and shows
+  `<Loading />` until data arrives.
+- **Writes** go through a plain async helper in the feature's `actions.ts` (e.g. `saveDoctor(api, id,
+  form)`, `saveConfiguration(api, form)`), called with `useOrgApi()`. These are ordinary client functions,
+  **not** Server Actions: no `"use server"`, no `requireOrg`.
 
 ## Forms
 
-- **Plain HTML forms + `useActionState`.** No react-hook-form, no zod. Native validation (`required`,
-  `pattern`, `type="email|tel|date"`, `maxLength`). Uncontrolled inputs via `defaultValue`.
-- Forms submit via **`onSubmit` + `startTransition(() => save(formData))`** (not `<form action>`), on
-  purpose, **so React doesn't reset fields when the API returns errors** (create-org is the exception —
-  it uses `<form action>` since it redirects on success).
-- **Backend errors → field errors:** the action parses the NestJS message array (first word = field
-  name, strips `user.` / `each value in ` prefixes) into a `FieldErrors` map keyed by input `name`.
-  Special cases: appointments treat 409 as a `time_slot` conflict and 404 as unknown `doctor`; org-create
-  treats 409 as duplicate slug. **This parsing is fragile — if the backend message shape changes, it
-  breaks silently.** Keep frontend field `name`s aligned with backend DTO field names.
-- Success → `redirect(...?saved=created|updated|deleted)`; list pages render `?saved`/`?error` as
-  green/red banners.
+- **Plain HTML forms + `useState`.** No react-hook-form, no zod. Native validation (`required`,
+  `pattern`, `type="email|tel|url|date"`, `maxLength`). Uncontrolled inputs via `defaultValue`.
+- Submit via **`onSubmit`** (`preventDefault` → `await saveX(api, new FormData(form))`). Keep `saving`
+  and `errors` in `useState`, and disable the button while saving. Fields keep their values when the API
+  returns errors.
+- **Backend errors → field errors:** the `saveX` helper parses the NestJS message array (first word =
+  field name, strips `user.` / `each value in ` prefixes) into a `FieldErrors` map keyed by input
+  `name`. Some helpers special-case statuses (e.g. appointments: 409 → `time_slot`, 404 → `doctor`).
+  **This parsing is fragile: if the backend message shape changes, it breaks silently.** Keep input
+  `name`s equal to the DTO field names.
+- Success → `router.push(...?saved=created|updated|deleted)` where a list page shows the banner, or an
+  inline success message on single-record pages (e.g. Configurations).
 
 ## States
 
-- **No `loading.tsx` / `error.tsx`** in HMS. Unexpected non-OK statuses `throw` (falls to Next's default
-  boundary). Field errors render inline; empty tables show a "No … found." row. If you need robustness,
-  add boundaries deliberately.
+- `components/hms/loading.tsx` is the shared loading state. There are no `error.tsx` boundaries in HMS:
+  a failed `useQuery` throws to Next's default boundary. Field errors render inline; empty tables show
+  a "No … found." row.
 
-## Tooling gotcha
+## Tooling
 
-- `packageManager` says **pnpm**, but both `pnpm-lock.yaml` and `package-lock.json` exist and the README
-  says `npm`. Pick one per session to avoid lockfile drift. Scripts: `dev` (`next dev --turbopack`),
-  `build`, `start`, `lint` (eslint --fix), `format`. **No test script / framework.**
+- **pnpm** (`packageManager` field; use `corepack pnpm` if pnpm isn't on PATH). CI installs with
+  `--frozen-lockfile`, so keep `pnpm-lock.yaml` in sync after dependency changes (`package-lock.json`
+  also exists but CI ignores it).
+- Scripts: `dev` (`next dev --turbopack`), `build`, `start`, `lint` (**runs `eslint --fix`**, so for
+  checking use `pnpm exec eslint .`), `format`, `test` / `test:cov` (Vitest).
+- **Vitest** runs in jsdom with Testing Library (`vitest.config.ts`, `vitest.setup.ts`). Tests sit next
+  to the code as `*.test.ts(x)`; mock Clerk and `next/navigation` as in
+  `components/hms/profile-dropdown.test.tsx`. Coverage is scoped to the HMS product dirs.
+- `tsc --noEmit` needs Next's generated types first (`pnpm exec next typegen`); they're gitignored.
+  `scripts/verify-ci.sh` runs the whole CI sequence locally.
 - Tailwind v4 has **no JS config**; theme is in `app/css/style.css` (`@theme`, `@plugin`,
   `@custom-variant`). Accent is violet-500.

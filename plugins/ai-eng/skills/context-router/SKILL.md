@@ -44,6 +44,9 @@ files those docs point to (not the directory around them):
 | Security | the relevant `docs/decisions/*` + `docs/api/conventions.md` | only the code paths in scope |
 | Cross-cutting / feature | the matching `docs/features/*.md` + both `api` and `frontend` conventions | the endpoint files **and** the page/action files for that feature |
 
+Find the feature doc by **listing `docs/features/`** and picking by topic. Don't rely on a mapping
+written into a skill or remembered from earlier; features get added and a hardcoded map goes stale.
+
 If a needed doc is missing, read the code directly and keep it minimal — and note that a doc could be
 added later.
 

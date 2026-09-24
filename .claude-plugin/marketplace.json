@@ -11,7 +11,7 @@
     {
       "name": "ai-eng",
       "source": "./plugins/ai-eng",
-      "description": "Context-routing engineering workflow — feature, review, debug, status, and a context router that loads only the minimum project context per task.",
+      "description": "Context-routing engineering workflow — feature, review, debug, multi-repo status, ship (branch + draft PRs), announce, docs-sync, and a context router that loads only the minimum project context per task.",
       "category": "workflow",
       "keywords": ["workflow", "context", "token-efficiency", "review", "debug"]
     }

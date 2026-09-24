@@ -22,8 +22,9 @@ and appointments within one org. V1 is a complete, usable product built incremen
 | Path | What | Stack |
 |---|---|---|
 | `backend/` | REST API, prefix `/api/v1`, port 8080 | NestJS 12 · Prisma 7 · Postgres · **ESM** · **npm** · **Vitest** · **oxlint** |
-| `webapp/` | Web app | Next.js 16 · React 19 · Tailwind v4 · Clerk · pnpm-or-npm (both lockfiles) |
+| `webapp/` | Web app | Next.js 16 · React 19 · Tailwind v4 · Clerk · **pnpm** (`packageManager`) · **Vitest** (jsdom + Testing Library) |
 | `roadmap/` | Plans (intent, not current architecture) | Markdown |
+| `ai-engineering-kit/` | The reusable AI-engineering plugin; `examples/hms/` is the versioned copy of this root (`CLAUDE.md`, `docs/`, `.claude/skills/`) | Markdown · bash |
 
 **Frontend product code lives ONLY in `webapp/app/(hms)/`, `webapp/components/hms/`, and `webapp/lib/`.**
 Everything else in `webapp/` is untouched **Cruip Mosaic** template demo code — ignore it unless the
@@ -37,8 +38,10 @@ task is about the template.
     other org's record → 404.
 - Identity is Clerk `user_id` (**never email**). The org is **server-derived** — never accept
   `organization_id`/`created_by`/`updated_by` from a request body.
-- Frontend: slug = routing, **id = authorization**; the Clerk token is attached server-side and never
-  hits browser storage; server actions re-check `requireOrg(slug)` ("a bound argument is not a permission").
+- Frontend: slug = routing, **id = authorization**. Backend calls go from the browser: `useApi` gets the
+  Clerk token per request (`getToken()`, never persisted by app code); `OrgGate` resolves the URL slug to
+  an org the user can access, and `useOrgApi`/`useOrgQuery` send its **id** as `X-Org-Id`. The client
+  only selects; the backend `OrgAccessGuard` decides.
 
 ## Key commands
 
@@ -52,10 +55,13 @@ npm run lint                             # oxlint
 npm test                                 # unit (Vitest)
 npm run test:e2e                         # e2e (needs local Postgres)
 
-# webapp
-cd webapp && npm run dev                 # :3000 (needs webapp/.env)
-npm run lint                             # eslint --fix
-# (no test framework yet)
+# webapp (pnpm; `corepack pnpm` if pnpm isn't on PATH)
+cd webapp && pnpm dev                    # :3000 (needs webapp/.env)
+pnpm exec eslint .                       # check-only (the `lint` script runs --fix)
+pnpm test                                # unit + component (Vitest, jsdom)
+
+# verify like CI does (run from each repo)
+bash scripts/verify-ci.sh                # backend: add --no-e2e without local Postgres
 ```
 
 ## Engineering rules
@@ -71,13 +77,17 @@ npm run lint                             # eslint --fix
 7. Never put PHI, Clerk tokens, or secrets in logs. Use fake data in dev.
 8. No speculative features, premature abstractions, or silent architecture changes. If a request
    conflicts with tenant isolation or the V1 boundary, **stop and explain**.
+9. **Git:** branch features off a fresh `origin/main`; open PRs as drafts; never merge or force-push
+   unasked. **No AI attribution** in commit messages or PR descriptions (no `Co-Authored-By` trailer, no
+   "Generated with" line).
 
 ## Testing expectations
 
 - Tests **proportional to risk**, focused on security-sensitive behavior (tenant isolation,
   double-booking, validation). Backend uses Vitest; e2e mock the Clerk guard and set up a tenant via
-  Prisma. Webapp has no test framework yet — the Playwright MCP is the recommended path for E2E smoke
-  tests when needed (see `docs/development/workflow.md`).
+  Prisma. Webapp uses Vitest (jsdom + Testing Library) for unit/component tests; the Playwright MCP is
+  the path for E2E smoke tests when needed (see `docs/development/workflow.md`). CI runs lint, build,
+  tests, and report-only diff coverage on every PR in both repos.
 
 ## Context strategy (token efficiency — a hard requirement)
 

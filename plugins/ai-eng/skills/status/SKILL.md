@@ -1,28 +1,44 @@
 ---
 name: status
-description: Report project status — what's built vs. planned, the current phase, and recent changes. Use when the user asks where the project stands, what's done, what's next, or for a quick status/summary. Read-only and cheap.
-allowed-tools: Read, Bash(cd *), Bash(git status), Bash(git log *), Bash(git -C * status), Bash(git -C * log *)
+description: Report project status — what's built vs. planned, the current phase, and recent changes across the project's repo(s). Syncs each clean repo to its default branch first. Use when the user asks where the project stands, what's done, what's next, or for a quick status/summary.
+allowed-tools: Read, Bash(bash *skills/status/sync-repos.sh*), Bash(git -C * stash *), Bash(git -C * checkout *), Bash(git -C * pull --ff-only*)
 ---
 
 # Status
 
-Give a concise status. Keep it cheap — this is a read, not an investigation.
+Give a concise status. Keep it cheap: one script call, one doc read, then report.
 
-1. **Read `docs/progress/state.md`** — the built-vs-planned index and known follow-ups. This is the
-   primary source. (If the project doesn't have one, orient from `CLAUDE.md` + the git log instead.)
+## 0. Sync the repo(s) (one call)
 
-2. **Check recent activity** in the project's repo(s) — don't read diffs, just orient:
-   ```
-   git log --oneline -8 && git status -s
-   ```
-   For a multi-repo project, run this per repo (e.g. `git -C <repo> log --oneline -8`). `CLAUDE.md`'s repo
-   map lists them.
+From the project root:
 
-3. **Report**, briefly:
-   - **Built:** the working feature areas (from `progress/state.md`).
-   - **Current branch / uncommitted work:** per repo, if any.
-   - **Not built yet / next candidates:** from `progress/state.md` and where the plan/phase sits.
-   - **Open follow-ups:** any recorded items.
+```
+bash "${CLAUDE_PLUGIN_ROOT}/skills/status/sync-repos.sh"
+```
 
-If `docs/progress/state.md` looks out of date versus the git log, say so and offer to refresh it — don't
-silently trust it (code and git rank higher in the source-of-truth hierarchy).
+It syncs the root repo, or, in a multi-repo project, every git repo directly under the root
+(auto-discovered). Per repo it fetches, detects the default branch from `origin/HEAD`, then:
+- **clean, on the default branch** → `pull --ff-only`
+- **clean, on another branch** → switches to the default branch and pulls
+- **dirty** → touches nothing, reports `DIRTY`
+
+It prints a table (repo · result · detail · ahead/behind) and the last 5 commits per repo.
+
+For each `DIRTY` repo, **ask the user** what to do (stash, commit, stay on the branch, or skip). Never
+switch or pull a dirty repo on your own; keep going with the others. Report `FAILED` rows (e.g. a pull
+that can't fast-forward) as they are; don't force anything.
+
+## 1. Read `docs/progress/state.md`
+
+The built-vs-planned index and known follow-ups; the primary source. (If the project doesn't have
+one, orient from `CLAUDE.md` + the commit log instead.)
+
+## 2. Report, briefly
+
+- **Repos:** one line per repo (what the sync did; anything dirty or failed).
+- **Built:** the working feature areas.
+- **Not built yet / next candidates:** from `state.md`, and where the plan/phase sits.
+- **Open follow-ups:** any recorded items.
+
+If the commit log shows merged work `state.md` doesn't list, say so and offer `/ai-eng:docs-sync`.
+Don't silently trust it (code and git rank higher in the source-of-truth hierarchy).
