@@ -51,5 +51,6 @@ Org-scoped (need `X-Org-Id`):
 - `GET|POST /hms/staff/doctors`, `GET|PATCH|DELETE /hms/staff/doctors/:id`,
   `GET /hms/staff/doctors/:id/slots/:date`
 - `GET|POST /hms/patient/appointments`, `GET|PATCH|DELETE /hms/patient/appointments/:id`
+- `GET|PATCH /hms/organization/configuration` (the org's own profile; edit-only, no `:id`/POST)
 
 Full descriptions live in `backend/README.md`.

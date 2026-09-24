@@ -1,0 +1,32 @@
+# Feature: Configurations (organization profile)
+
+The current organization's basic profile — organization info, contact, location. Phase 2 keeps this
+deliberately small: it is **not** a generic settings system, and only the fields the API supports.
+
+## Behavior
+
+- **Edit-only.** An organization is the tenant and always already exists (creating one is what grants
+  access), so there is no create step: `GET` the profile, `PATCH` changes. No `:id` in the path — the
+  organization comes from `X-Org-Id` (like every org-scoped route).
+- Fields live as **columns on the `organizations` row** (migration `..._organization_configuration`):
+  `name` (required), plus nullable `head_name`, `license`, `business_identification_number`, `website`,
+  `helpline_number`, `helpline_email`, `city`, `state`, `pincode`.
+- **Partial PATCH:** only the fields sent are written (a local partial pipe, like doctors/appointments),
+  so an untouched field is never cleared. Validation: `website` is a URL, `helpline_email` an email,
+  `helpline_number` a phone — all only when present. Backend validation is the source of truth.
+- Reached from the **profile dropdown** (between *My Account* and *Sign Out*), **not** the sidebar.
+
+## Where the code is
+
+**Backend** (`backend/src/organization/`): `organization.controller.ts` (`@UseGuards(OrgAccessGuard)` @
+`hms/organization`, `GET|PATCH configuration`, no `:id`), `organization.service.ts` (`get`/`update` by
+`req.org.id`; hand-written snake_case `toResponse()`/`toData()`), `organization.dto.ts`,
+`organization.module.ts`. Registered in `app.module.ts`.
+
+**Frontend** (`webapp/app/(hms)/(shell)/org/[slug]/configuration/`): `page.tsx`, `configuration-form.tsx`
+(client; `useOrgQuery` to load, `saveConfiguration` to PATCH, inline success/field errors),
+`actions.ts`. The dropdown link is in `webapp/components/hms/profile-dropdown.tsx` (shown only when a
+`slug` is in the URL, i.e. inside an organization).
+
+**Tests:** `backend/test/organization-config.e2e-spec.ts` — read/update, partial PATCH, validation, and
+tenant isolation (another org can't see or edit this org's profile).

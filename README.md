@@ -19,14 +19,16 @@ Short requests just work:
 ```
 .claude-plugin/marketplace.json   # this repo is a Claude Code plugin marketplace
 plugins/ai-eng/                    # THE PLUGIN (generic, reusable) — installs into Claude Code
-  skills/                          #   context-router, feature, review, debug, status
+  skills/                          #   context-router, feature, review, debug, status,
+                                   #   ship, announce, docs-sync
   reference/methodology.md         #   the method + the docs/ convention the skills rely on
 templates/                         # PROJECT BOOTSTRAP you copy into your own repo
   CLAUDE.md.template               #   small, stable entry point (placeholders to fill in)
   docs/                            #   the knowledge-base scaffold (one README per section)
 examples/hms/                      # A WORKED EXAMPLE — a real multi-repo NestJS + Next.js product
-  CLAUDE.md, docs/                 #   copy its shape and depth when filling in your own
+  CLAUDE.md, docs/, .claude/skills/ #  the live HMS setup, versioned here (its root isn't a repo)
 scripts/init-project.sh           # copies the template + scaffold into a target repo
+scripts/sync-hms-example.sh       # refreshes examples/hms/ from the live HMS root
 ```
 
 **Two layers, one repo:** the **plugin** (`plugins/ai-eng/`) is generic and works in any project; the
@@ -67,7 +69,20 @@ memory, not a copy of your code.**
 }
 ```
 
-Skills are namespaced as `/ai-eng:<skill>` (`context-router`, `feature`, `review`, `debug`, `status`).
+Skills are namespaced as `/ai-eng:<skill>`:
+
+| Skill | What it does |
+|---|---|
+| `context-router` | Classifies a task and loads only the files/docs it needs. |
+| `feature` | Route → inspect → plan → implement → verify → review → update docs → report. |
+| `review` | Quality gates on the current diff. |
+| `debug` | Symptom → root cause → minimal fix → verify. |
+| `status` | Syncs every repo (multi-repo aware, never touches dirty ones) in one script call, then reports built vs planned. |
+| `ship` | Fresh feature branch off the remote default branch → stage only the feature → verify → commit → push → linked draft PRs. Follows the attribution rule in your `CLAUDE.md`. |
+| `announce` | A short plain team update with PR links and check status (output only). |
+| `docs-sync` | Finds where `docs/` lag the code (merged PRs, routes vs API table, undocumented features) and makes the smallest fixes. |
+
+Chains: `feature` → `ship` → `announce`; `status` → `docs-sync`.
 
 **Try it locally before installing:**
 

@@ -2,7 +2,7 @@
 name: feature
 description: Build or change a feature end-to-end. Use when the user asks to implement, add, or modify functionality in this project. Runs the full workflow — route context, inspect existing code, plan, implement following the project's own conventions, verify, review, and update only affected docs.
 argument-hint: <feature request>
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(git status), Bash(git diff *), Bash(git log *)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(bash *scripts/verify-ci.sh*), Bash(git status), Bash(git diff *), Bash(git log *)
 ---
 
 # Feature workflow
@@ -39,8 +39,12 @@ Keep the change minimal and aligned with existing patterns — reuse before crea
    logic, mirroring the project's existing test pattern. Don't pad low-risk changes. If the project has
    no test framework for a layer, note whether a smoke test (e.g. via a browser/Playwright MCP) is warranted.
 
-8. **Verify.** Run the smallest confident set the project supports (lint, typecheck, build, the relevant
-   tests). Report actual results — if something fails or was skipped, say so plainly.
+8. **Verify.** If the project has a script that mirrors CI (e.g. `scripts/verify-ci.sh`, named in
+   `CLAUDE.md`), run that: it catches the environment gaps a hand-picked command list misses (lockfile
+   drift, generated types). Otherwise run the smallest confident set (lint, typecheck, build, the
+   relevant tests). **Never verify with a lint script that auto-fixes** (`--fix`); it rewrites files
+   and hides the errors. Use the check-only form. Report actual results; if something fails or was
+   skipped, say so plainly.
 
 9. **Review.** Apply the `review` skill's quality gates (correctness, architecture fit, isolation,
    security, performance, UX states, regression).
@@ -51,4 +55,4 @@ Keep the change minimal and aligned with existing patterns — reuse before crea
     (e.g. a README endpoint table) the project keeps.
 
 11. **Report.** What changed (files), what was verified (with results), what was skipped and why, and any
-    doc updated.
+    doc updated. Then offer `/ai-eng:ship` to branch, commit, and open the draft PR(s).
