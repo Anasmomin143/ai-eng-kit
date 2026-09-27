@@ -2,6 +2,13 @@
 
 **Status:** Accepted — reflects the Phase 2 Patient module as built.
 
+> **Amended later in backend#7 (2026-09-21):** the three option tables were dropped — `city`,
+> `identity_type`, `insurance_issuer` are now free text on `Patient` (migration `…_patient_text_options`).
+> Phone numbers are no longer unique (shared by families), patients get an org-scoped patient ID, and
+> **booking no longer upserts patients** — an appointment keeps its own details and links a registered
+> patient by phone only when unambiguous. Decisions 2–5 below still hold; decision 1's option tables and
+> the "appointment upsert" reasoning in 4 are superseded. Current shape: [../features/patients.md](../features/patients.md).
+
 ## Context
 
 The Phase 2 Patient spec (`CLAUDE_PATIENT_API_PHASE_2`) was written against a Django backend and

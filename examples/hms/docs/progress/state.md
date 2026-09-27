@@ -3,7 +3,7 @@
 Snapshot of what's actually built vs. planned. Update this when a feature lands or scope shifts. Keep
 it short — it's an index, not a changelog (git is the changelog).
 
-_Last verified against code: 2026-09-25._
+_Last verified against code: 2026-09-27._
 
 ## Built (working in code)
 
@@ -14,29 +14,35 @@ _Last verified against code: 2026-09-25._
 | Doctors | Full CRUD @ `hms/staff/doctors` + specializations + slots | list/create/edit/delete + form |
 | Appointments | Full CRUD @ `hms/patient/appointments`, booking w/ advisory lock + partial unique index | list/book/edit/delete + dynamic slot picker |
 | Specializations | Read-only, 25 seeded via migration | consumed by doctor form |
-| **Patients** | Full CRUD @ `hms/patient/patients` + city/identity-type/insurance-issuer option APIs (Phase 2) | list/register/edit/delete + two-column form; sidebar links |
-| **Outpatients + prescription PDF** | Full CRUD @ `hms/patient/outpatients`; `GET …/:id/prescription` renders an A4 PDF on demand (`src/reports/`, jsreport + Chrome) | OP list/register/modify; "download prescription" from the list |
+| **Patients** | Full CRUD @ `hms/patient/patients` + `search_patients`; city / identity type / insurance issuer are free-text columns (the option tables were dropped) | list/register/edit/delete + two-column form; sidebar links |
+| **Outpatients + digital prescription** | Full CRUD @ `hms/patient/outpatients`; prescription (JSONB) + `next_visit` saved via the OP PATCH; `GET …/:id/prescription` renders an A4 PDF on demand with the saved prescription, or a blank pad (`src/reports/`, jsreport + Chrome) | OP list/register/modify/detail; **Configure Prescription** modal + Download from the detail page and the list ([features/outpatients.md](../features/outpatients.md)) |
 | **Configurations** | `GET/PATCH /hms/organization/configuration` — the org's own profile on the `organizations` row (edit-only, no `:id`) | `org/[slug]/configuration` page reached from the profile dropdown (not the sidebar) |
 | **CI** | GitHub Actions: `lint` / `build` / `test` / `coverage` workflows (e2e diff-coverage, report-only) | `lint` / `build` / `test` / `coverage` workflows (Vitest diff-coverage, report-only) |
 
-## Roadmap phases (see `roadmap/hms-v1/`)
+## Roadmap (see `roadmap/`)
 
-Product intent is captured in the roadmap. Current work corresponds roughly to its **Phase 2**
-(doctors, appointments). Note the roadmap predates the org pivot and assumes a monorepo + `hospitalId`
-+ more standalone modules — treat it as *intent*, not current architecture
-(see [../decisions/0002-source-of-truth-and-stale-claude-md.md](../decisions/0002-source-of-truth-and-stale-claude-md.md)).
+The roadmap was refreshed on 2026-09-27 to match the code. Its `README.md` is a status dashboard, and
+`hms-v1/ROADMAP.md` + `hms-v1/TRACKING.md` hold the phases and the shipped log. Phases 1–3 are shipped;
+next is **V1 completion** (the first three bullets below), then **V1 release** (hardening + deploy).
+The original 3-week plan is archived at `roadmap/archive/hms-v1-original-plan/`.
 
 ## Not built yet (candidates / future scope)
 
-- **Dashboard / stats** — no aggregation endpoints; org `home` page is a stub (welcome + one card).
-- **Appointment status transitions UI** beyond edit (confirm/complete/cancel/no-show as first-class actions).
-- **Webapp tests** — Vitest (jsdom + Testing Library) covers `lib/utils` and the profile dropdown
-  (Configurations link, org switcher). Forms and lists aren't covered yet, and there are no E2E tests.
+- **Dashboard / stats** — no aggregation endpoints and no org home page (`/home` redirects into the
+  org's Book Appointment page).
+- **Appointment status changes** — `status` isn't in the appointment DTO, so only `ACTIVE` is ever
+  written (the UI already has labels for Completed / Cancelled / No-show).
+- **Staff access** — no invite/remove API or UI; an org is usable only by the user who created it.
+- **Clinic hours enforcement** — `opens_at`/`closes_at`/`closed_weekdays` are stored but slot generation
+  ignores them.
+- **Webapp tests** — Vitest (jsdom + Testing Library) covers `lib/` helpers (utils, phone, honorific),
+  the prescription labels, and the profile dropdown (Configurations link, org switcher). Forms and
+  lists aren't covered yet, and there are no E2E tests.
   No `error.tsx` boundaries in HMS pages.
 - **RLS, roles/permissions** — explicitly out of V1 (see
   [../decisions/0001-org-tenancy-not-hospital-no-rbac.md](../decisions/0001-org-tenancy-not-hospital-no-rbac.md)).
 - **Deferred infra** (per roadmap/old notes): Docker, Redis/BullMQ, S3, OpenAI/pgvector, AWS deploy,
-  Swagger, CORS/Helmet/rate-limiting — add only when a feature needs it.
+  Swagger, Helmet/rate-limiting (CORS is already enabled) — add only when a feature needs it.
 
 ## Known follow-ups (recorded, not yet done)
 

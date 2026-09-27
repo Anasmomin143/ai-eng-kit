@@ -11,6 +11,9 @@ deliberately small: it is **not** a generic settings system, and only the fields
 - Fields live as **columns on the `organizations` row** (migration `..._organization_configuration`):
   `name` (required), plus nullable `head_name`, `license`, `business_identification_number`, `website`,
   `helpline_number`, `helpline_email`, `city`, `state`, `pincode`.
+- **Clinic hours** (migration `..._add_organization_hours`, backend#15 · webapp#12): `opens_at` /
+  `closes_at` (`HH:MM:SS`) and `closed_weekdays` (unique `Weekday` values). **Informational only** —
+  doctor slot generation still uses only the doctor's own `time_slots`.
 - **Partial PATCH:** only the fields sent are written (a local partial pipe, like doctors/appointments),
   so an untouched field is never cleared. Validation: `website` is a URL, `helpline_email` an email,
   `helpline_number` a phone — all only when present. Backend validation is the source of truth.
