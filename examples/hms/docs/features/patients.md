@@ -11,6 +11,20 @@ Register and manage patients in an organization. Each patient gets an org-scoped
   date-range filters.
 - `GET …/patients/search_patients?query=` — patient picker for the booking and OP forms: the first 10
   list matches, contact fields only.
+- **Register from an appointment:** `POST` takes an optional `appointment` (id; POST only — PATCH
+  rejects it, 400). Inside the create transaction the appointment must be in the org (**404**
+  otherwise, same as a missing one) and not linked yet (**409**); then the patient is created and that
+  appointment linked (guarded by `patientId: null`, so a concurrent registration loses and rolls back).
+  `patients/new?appointment=<id>` prefills honorific, name, gender, phones and address from it; an
+  appointment that is already linked shows its patient instead of the form.
+- **OPD history** on the detail page: the patient's OPs, newest first, 10 a page (`?opd_page=`, kept in
+  place without scrolling), loaded from the OP list's `patient` filter (see
+  [outpatients.md](outpatients.md)). Each row shows the OP number and date, doctor, visit number,
+  validity (Active/Expired, the UTC day as in the API's `active` filter) and whether a prescription was
+  written, with **View** (the OP page) and **Download prescription** (the same PDF, or blank pad, as
+  from the OP; busy/error per row). No visits → an empty state with **Register OP**
+  (`outpatients/new?patient=<id>`, which preselects the patient). The prescription is edited from the
+  OP page, not from this list.
 - Create / edit / delete. Delete is a **hard delete** and is **blocked (409) if the patient has
   appointments or OP visits** (FK `Restrict`) — the UI surfaces this as `?error=has-appointments`.
 - **Patient ID** comes from `organizations.patient_counter`, incremented in the create transaction, so a
@@ -38,15 +52,18 @@ Register and manage patients in an organization. Each patient gets an org-scoped
 
 **Frontend** (`webapp/app/(hms)/(shell)/org/[slug]/patients/`):
 - `page.tsx` + `patients-list.tsx` (list) · `new/page.tsx` (register) · `[id]/page.tsx` + `detail.tsx`
-  (read-only detail) · `[id]/edit/page.tsx` (edit) · `[id]/created`, `[id]/updated` (success panels via
+  (read-only detail) + `opd-history.tsx` (its OPD history section; `DetailSection` with `children`) ·
+  `[id]/edit/page.tsx` (edit) · `[id]/created`, `[id]/updated` (success panels via
   `saved.tsx`) · `patient-form.tsx` (two-column form: basic/contact/personal/address on the left,
-  Health / Emergency / Identity / Insurance on the right) · `actions.ts` (`savePatient`, `deletePatient`).
+  Health / Emergency / Identity / Insurance on the right; `NewPatient` reads `?appointment=`; the
+  free-text `address` sits above city/state/pincode) · `actions.ts` (`savePatient`, `deletePatient`).
 
 ## Gotchas
 
 - **Booking never creates or edits a patient.** An appointment keeps its own patient details and links
   to a registered patient only when exactly one patient in the org has that phone
-  (see [appointments.md](appointments.md)).
+  (see [appointments.md](appointments.md)). *Register patient* on the appointment is the explicit way
+  to create and link one.
 - Payload is **HMS-flat** (name/gender/contact under `user`), NOT the Django spec's nested
   `user_post`/`address_post`/`health_insurance_post`. Response is `{ count, results }` / a doctors-style
   `toResponse`, not the Django `{count,next,previous}` / `user_data` shape.

@@ -20,7 +20,7 @@ Request → route context (hms-context) → inspect actual code → plan → imp
 | `hms-review` | `/hms-review` | Quality gates on the current diff (correctness, tenant isolation, security, UX, regression). |
 | `hms-debug` | `/hms-debug <problem>` | Systematic root-cause from the symptom (status code / error), minimal fix, verify. |
 | `hms-status` | `/hms-status` | Syncs **every** repo under `HMS/` to `main` in one script call (asks about dirty ones), then reports built-vs-planned from `docs/progress/state.md`. |
-| `hms-ship` | `/hms-ship <feature>` | Fresh `feature/*` branch off `origin/main` per changed repo → stage only the feature → verify → commit → push → linked draft PRs (no AI attribution). |
+| `hms-ship` | `/hms-ship <feature>` | Fresh `feature/*` branch off `origin/main` per changed repo → stage only the feature → verify → test UI changes in Claude in Chrome, recording GIFs → commit → push → GIFs pushed to the repo's `pr-assets` branch → linked draft PRs created with the GIFs already in the UI PR's description (no browser upload, no AI attribution). |
 | `hms-announce` | `/hms-announce` | Short plain team message with the PR links and check status. Output only. |
 | `hms-dev` | `/hms-dev [up\|down\|restart\|status]` | Preflight (env keys, Postgres, lockfile, migrations), start/stop both servers, health checks. |
 | `hms-seed` | `/hms-seed` | Realistic demo data for your org in the local DB (`npm run db:seed`); dry run first, clear only with a yes. |

@@ -6,6 +6,9 @@ doctor's **prescription** for that visit is configured from the OP and printed a
 ## Behavior
 
 - CRUD @ `hms/patient/outpatients` (list filters, numbering, validity: see `backend/README.md`).
+- `?patient=<id>` lists one patient's OPs, newest first; it feeds the patient page's **OPD history**
+  ([patients.md](patients.md)). It's an extra condition on the org-scoped query, so another org's
+  patient id returns `count: 0`.
 - **Prescription** is stored whole on the OP (`outpatients.prescription` JSONB + `next_visit` date).
   It's written through the ordinary `PATCH /outpatients/:id` with `{ prescription, next_visit }`, so
   nothing else on the OP is touched. Sending `prescription` replaces the previous one, and `null` clears
