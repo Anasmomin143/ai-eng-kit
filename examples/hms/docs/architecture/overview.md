@@ -53,5 +53,5 @@ Built on the **Cruip Mosaic** template. The **HMS product lives only in `app/(hm
 
 ## Not built yet (V1 scope still open)
 
-No standalone patients module, no dashboard/stats endpoints, no doctor-schedule editor beyond slots,
-no RLS, no webapp test framework. See [../progress/state.md](../progress/state.md).
+No dashboard/stats endpoints, no appointment status changes, no staff invites, no doctor-schedule
+editor beyond slots, no RLS. See [../progress/state.md](../progress/state.md).

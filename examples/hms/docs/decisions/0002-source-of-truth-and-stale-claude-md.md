@@ -26,11 +26,11 @@ current behavior, update the stale doc, and note the discrepancy in the response
   [archive/backend-CLAUDE.md.orig](archive/backend-CLAUDE.md.orig); see
   [0003](0003-archived-backend-claude-md.md). Replaced with a correct stub.
 - **`backend/README.md`** references `CLAUDE_AUTH_MULTI_TENANT_HMS.md` — that file does **not** exist.
-- **`roadmap/hms-v1/*`** — assumes a monorepo (`/apps/web`, `/apps/api`), Clerk-based `hospitalId`
-  tenancy, and ~10 modules including patients/specialties/schedules/dashboard/audit as standalone
-  modules. Reality is two separate repos, org tenancy, and a smaller module set. Use the roadmap for
-  *product intent and future scope*, not for current architecture. Do not silently rewrite it; if
-  implementation changes a roadmap assumption, record it in [../progress/state.md](../progress/state.md).
+- **`roadmap/`** — refreshed 2026-09-27 to match the code: `README.md` is a status dashboard,
+  `hms-v1/ROADMAP.md` holds the phases/priorities, `hms-v1/TRACKING.md` the shipped log and decisions.
+  The original 3-week plan (monorepo, `hospitalId` tenancy, ~10 modules) is archived at
+  `roadmap/archive/hms-v1-original-plan/` — never authoritative. The roadmap still ranks below code:
+  if they disagree, the code wins and the roadmap gets updated.
 - **Stale inline comments**: `webapp/.env` mentions `X-Hospital-Id` (code sends `X-Org-Id`).
 
 ## Security note (recorded, not acted on in this setup task)

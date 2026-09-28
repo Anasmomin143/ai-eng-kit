@@ -1,8 +1,8 @@
 ---
 name: hms-ship
-description: Ship finished HMS work — move it onto a fresh feature branch off origin/main in each repo that changed, commit, push, and open linked draft PRs. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
+description: Ship finished HMS work — move it onto a fresh feature branch off origin/main in each repo that changed, test UI changes in Claude in Chrome while recording GIFs, commit, push, publish the GIFs to the repo's pr-assets branch, and open linked draft PRs with the GIFs embedded in the description as proof. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
 argument-hint: <short feature name, e.g. "organization configuration">
-allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*)
+allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(cp *)
 ---
 
 # HMS ship
@@ -11,7 +11,8 @@ Feature: **$ARGUMENTS**. Slug it for branch names (`feature/<kebab-case>`, e.g.
 `feature/organization-configuration`).
 
 Rules (from `CLAUDE.md` rule 9): branch off a **fresh `origin/main`**, PRs are **drafts**, **no AI
-attribution** in commits or PR bodies, never merge, never force-push, never `--no-verify`.
+attribution** in commits or PR bodies (and none in the GIFs), never merge, never force-push, never
+`--no-verify`.
 
 ## 1. Find what changed
 
@@ -44,22 +45,72 @@ changed in the same change.
 If this session hasn't already run it on the final code, run `bash <repo>/scripts/verify-ci.sh`
 (backend: add `--no-e2e` without local Postgres). Don't push red; report the failure instead.
 
-## 5. Commit and push
+## 5. Test in Chrome and record GIFs (any change a user can see)
+
+Do this **before committing**, so a bug found here is fixed in the same commit. Backend-only changes
+skip it: list the API checks (e2e cases) under *Tests / verified* instead.
+
+1. App up: `bash .claude/skills/hms-dev/dev.sh up` (report its ok/FAIL lines).
+2. **Claude in Chrome** (the user's Chrome, already signed in): one ToolSearch for `tabs_context_mcp,
+   tabs_create_mcp, navigate, computer, find, browser_batch, gif_creator, read_network_requests,
+   tabs_close_mcp`. `tabs_context_mcp {createIfEmpty}`, then work in that new tab.
+   Open `http://localhost:3000/home?to=<route>`. **Clerk sign-in page → stop and ask the user to sign
+   in**; never type credentials.
+3. Script the walkthrough from the issue's *Done when* list: the happy path plus the main error path.
+   **Check the demo data first** (read-only SQL or the UI): seed data can have duplicate doctor names
+   or bookings in slots the doctor doesn't offer, which makes a demo prove the wrong thing.
+4. Record **one flow per GIF**: `gif_creator start_recording` → screenshot → actions → screenshot →
+   `stop_recording` → **`export {download: true, filename: "<feature>-<flow>.gif",
+   options: {showWatermark: false}}`** right away. `start_recording` wipes unexported frames, and a
+   GIF holds at most 50 frames. Keep each GIF under ~3 MB (fewer frames, or a higher `quality`
+   number): they live in the repo's `pr-assets` branch, which every full clone downloads.
+5. Click from **full-resolution** screenshots (or `find` refs); coordinates read off a scaled
+   screenshot miss small menu items. A click that "did nothing" is usually a miss: check
+   `read_network_requests` before calling it a bug.
+6. Wrong behaviour → stop, fix, re-run `verify-ci.sh`, re-record. Put back any record you changed only
+   for the demo, and note any record you created (it stays in the local DB).
+7. Close the tabs you opened (`tabs_close_mcp`). The GIFs stay in `~/Downloads` for step 7.
+
+## 6. Commit and push
 
 Conventional message: `type(scope): summary` (feat, fix, test, ci, docs, chore), then a short body on
 what and why. **No `Co-Authored-By`, no "Generated with" line.**
 `git -C <repo> commit -F -` with a heredoc, then `git -C <repo> push -u origin <branch>`.
 
-## 6. Draft PRs
+## 7. Draft PRs, with the GIFs in the description
 
-`gh pr create --repo appzad-org/<repo> --draft --base main --head <branch> --title "<type(scope): summary>" --body "…"`.
-Body: **What** (1–2 lines), **Details** (bullets), **Tests / verified** (what ran, real results). No
-attribution line.
+**Never upload GIFs through Chrome or GitHub's web editor** (slow, token-heavy). Publish them with git,
+then create the PR with them already in the body.
 
-When both repos got a PR, link them: `gh pr edit <n> --repo appzad-org/<repo> --body "…"`, adding
-"Pairs with <other PR URL>" to each.
+1. **Publish the GIFs** to the UI repo's `pr-assets` branch: an orphan branch that only holds demo
+   media and never merges into `main`. Use a throwaway worktree so the feature checkout is untouched
+   (`A` = a folder in the scratchpad; `<branch>` = the feature branch, e.g.
+   `feature/appointment-status`):
+   ```
+   git -C <repo> fetch origin pr-assets      # fails the first time: the branch doesn't exist yet
+   git -C <repo> worktree add --detach "$A" origin/pr-assets   # or, first time: git -C <repo> worktree add --orphan -b pr-assets "$A"
+   mkdir -p "$A/<branch>" && cp ~/Downloads/<feature>-*.gif "$A/<branch>/"
+   git -C "$A" add -A && git -C "$A" commit -m "chore(pr-assets): demo GIFs for <branch>"
+   git -C "$A" push origin HEAD:pr-assets
+   git -C <repo> worktree remove "$A"
+   ```
+   Only fast-forward pushes; never force-push `pr-assets` (other PRs' GIFs live there).
+2. **Create the PR with the GIFs in it**: `gh pr create --repo appzad-org/<repo> --draft --base main
+   --head <branch> --title "<type(scope): summary>" --body-file <file>`. Body: **What** (1–2 lines),
+   **Details** (bullets), **Tests / verified** (what ran, real results, including the Chrome
+   walkthrough), and for the UI PR a **Demo** section, one bold caption per GIF followed by
+   `![<caption>](https://github.com/appzad-org/<repo>/blob/pr-assets/<branch>/<file>.gif?raw=true)`
+   (the `blob/…?raw=true` form renders for anyone with access to the private repo). No attribution
+   line.
+3. Check the links resolve without a browser:
+   `gh api repos/appzad-org/<repo>/contents/<branch>/<file>.gif?ref=pr-assets --jq .size` per GIF.
+4. Backend or other non-UI PRs: no GIFs; create them the same way without the **Demo** section.
 
-## 7. Report
+When both repos got a PR, link them with `gh pr edit --body-file`: "Pairs with <other PR URL>" in each,
+and "Demo GIFs: <UI PR URL>" in the backend PR. Edit from the body file you wrote (or
+`gh pr view --json body`) so the GIF links stay.
 
-Branch, commit hash, and PR URL per repo, plus anything skipped. Then offer `/hms-announce` (and
-`/hms-screenshot <route> <PR#>` for UI changes).
+## 8. Report
+
+Branch, commit hash, PR URL and CI (`gh pr checks`, read once) per repo; which GIFs were embedded
+where; demo data you created or changed; anything skipped. Then offer `/hms-announce`.
