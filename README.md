@@ -21,13 +21,14 @@ Ask in plain words, or invoke a skill by name (`/ai-eng:feature` in Claude Code,
 | "Ship it" | `ship` | Fresh feature branch off the remote default branch → stage only the feature → verify → commit → push → linked draft PRs. Follows the attribution rule in your entry file. |
 | "Write the team update" | `announce` | A short plain team update with PR links and check status (output only). |
 | "Refresh the docs" | `docs-sync` | Finds where `docs/` lag the code (merged PRs, routes vs API table, undocumented features) and makes the smallest fixes. |
+| "Update the kit" | `kit-update` | Pulls the latest kit from its remote (never touches uncommitted work), reports the version and which skills changed, and re-links new skills. |
 
 Chains: `feature` → `ship` → `announce`; `status` → `docs-sync`.
 
 ## One source, thin adapters
 
 ```
-skills/                       # THE KIT — eight Agent Skills folders, the single source of truth
+skills/                       # THE KIT — nine Agent Skills folders, the single source of truth
   <name>/SKILL.md             #   instructions (frontmatter uses only the open spec's fields)
   <name>/scripts|references/  #   anything the skill needs travels inside its own folder
 plugin.json                   # Agent Plugins manifest (the vendor-neutral package format)
@@ -101,7 +102,8 @@ shows them).
 ### Codex, and any agent that reads a skills directory
 
 Copy the skills into the directory the agent scans. `.agents/skills` is the cross-tool convention —
-Codex and Gemini CLI both read it at the project and the user level:
+Codex, Gemini CLI, and Antigravity all read it in the project folder (Codex and Gemini CLI also read
+`~/.agents/skills` for every project):
 
 ```bash
 scripts/install-skills.sh --user              # ~/.agents/skills — every project on this machine
@@ -127,11 +129,55 @@ for real work, open the project in the desktop app's Code tab and use the plugin
 If your tool has no skills support at all, it can still follow the workflow: point it at the file, e.g.
 *"read `skills/feature/SKILL.md` from the ai-engineering-kit and follow it for this task"*.
 
-> **What has been run where.** Claude Code installs the plugin from this layout and loads all eight
-> skills. The Gemini CLI and Codex routes follow those tools' published docs and the open specs
+> **What has been run where.** Claude Code installs the plugin from this layout and loads all nine
+> skills. The Gemini CLI, Codex, and Antigravity routes follow those tools' published docs and the open specs
 > ([Agent Skills](https://agentskills.io/specification), [Agent Plugins](https://agent-plugins.org)),
 > and `scripts/validate.sh` keeps the skills inside those specs — but they have not been run end to end
 > in those tools yet. If one misbehaves, please open an issue.
+
+## One root folder, every agent, nothing to sync
+
+The setup the kit is built for: one root folder on your machine that holds your project's repos **and** a
+checkout of this kit. You open that same folder in whichever agent you want to use.
+
+```
+my-project/                   # open THIS folder in Claude Code, Codex, Antigravity, Gemini CLI, …
+├── AGENTS.md                 # the one entry file (CLAUDE.md / GEMINI.md just import it)
+├── docs/                     # the knowledge base
+├── .agents/skills/           # read by Codex, Gemini CLI, Antigravity
+├── .claude/skills/           # read by Claude Code
+├── ai-engineering-kit/       # this repo, cloned here
+└── backend/  webapp/  …      # your repos
+```
+
+**Link the skills to the checkout instead of copying them:**
+
+```bash
+ai-engineering-kit/scripts/install-skills.sh --project . --link
+```
+
+That fills `.agents/skills/` with links into `ai-engineering-kit/skills/`. For Claude Code, add the
+checkout as a local marketplace, which it reads in place rather than caching:
+
+```
+/plugin marketplace add ./ai-engineering-kit
+/plugin install ai-eng@appzad-ai-eng
+```
+
+Now every agent reads the same files, so:
+
+- **On your machine, nothing needs syncing.** Change a skill while working in Claude Code and it is
+  already changed for Antigravity and Codex — no commit, no push, no pull. An agent that is already
+  running picks it up in a new session (or after reloading its skills).
+- **Other machines get it through git.** Commit and push the kit; a teammate then asks their agent to
+  *update the kit* (the `kit-update` skill), which pulls the checkout and links any skills that are new.
+- **Copies are the exception.** A plugin installed from GitHub, a Gemini extension, skills copied
+  without `--link`, and uploaded zips are snapshots. They change only when updated — `kit-update`
+  tells you the command for each.
+
+A project's **own** skills (ones you wrote for that project, not the kit's) get the same treatment from
+`scripts/init-project.sh --adopt .`: each skill folder under `.claude/skills` or `.agents/skills` is
+linked into the other, so every agent sees it. Re-run it after adding a skill.
 
 ## Adopt it in your project
 
@@ -166,7 +212,8 @@ to other agents:
 scripts/init-project.sh --adopt /path/to/your-repo
 ```
 
-That moves `CLAUDE.md` to `AGENTS.md` and leaves the one-line shim in its place. In Claude Code, update
+That moves `CLAUDE.md` to `AGENTS.md`, leaves the one-line shim in its place, and links the project's
+own skills from `.claude/skills` into `.agents/skills` so other agents find them. In Claude Code, update
 the plugin (`/plugin marketplace update appzad-ai-eng`): it moved from `plugins/ai-eng/` to the repo
 root in 0.3.0, and the skill names (`/ai-eng:feature`, …) are unchanged.
 

@@ -9,9 +9,11 @@
 #   (TARGET_DIR defaults to the current directory)
 #
 # Options:
-#   --adopt    the project already keeps its instructions in CLAUDE.md: move that file to
-#              AGENTS.md and leave a one-line CLAUDE.md that imports it, so other agents read
-#              the same instructions
+#   --adopt    open an existing Claude-only project to every agent: move its CLAUDE.md to
+#              AGENTS.md (leaving a one-line CLAUDE.md that imports it) and link the project's
+#              own skills between .claude/skills and .agents/skills, so each agent sees the
+#              same instructions and the same skills. Skips the docs/ scaffold. Safe to
+#              re-run after adding a project skill.
 #   --skills   also copy the kit's skills into TARGET_DIR/.agents/skills (for agents without a
 #              plugin/extension install; see scripts/install-skills.sh)
 # (bash 3.2 compatible — runs on stock macOS.)
@@ -72,21 +74,47 @@ for shim in CLAUDE.md GEMINI.md; do
   fi
 done
 
-# 3. docs/ scaffold (copy files that don't already exist)
-copied=0
-while IFS= read -r -d '' src; do
-  rel="${src#"$TPL/"}"          # e.g. docs/api/README.md
-  dest="$TARGET/$rel"
-  if [ -e "$dest" ]; then
-    continue
-  fi
-  mkdir -p "$(dirname "$dest")"
-  cp "$src" "$dest"
-  copied=$((copied + 1))
-done < <(find "$TPL/docs" -type f -print0)
-echo "  add   docs/ scaffold   ($copied file(s) added; existing files preserved)"
+# 3. docs/ scaffold (copy files that don't already exist) — an adopted project has its own docs
+if [ "$adopt" = 1 ]; then
+  echo "  skip  docs/ scaffold   (--adopt leaves the project's docs as they are)"
+else
+  copied=0
+  while IFS= read -r -d '' src; do
+    rel="${src#"$TPL/"}"          # e.g. docs/api/README.md
+    dest="$TARGET/$rel"
+    if [ -e "$dest" ]; then
+      continue
+    fi
+    mkdir -p "$(dirname "$dest")"
+    cp "$src" "$dest"
+    copied=$((copied + 1))
+  done < <(find "$TPL/docs" -type f -print0)
+  echo "  add   docs/ scaffold   ($copied file(s) added; existing files preserved)"
+fi
 
-# 4. Skills, vendored into the project (optional)
+# 4. The project's own skills, visible to every agent (--adopt). Claude Code reads
+#    .claude/skills; Codex, Gemini CLI, Antigravity and others read .agents/skills. Each real
+#    skill folder in one gets a relative link in the other; nothing existing is replaced.
+link_skills() {   # link_skills <from dir> <to dir>, both relative to TARGET
+  local from="$1" to="$2" dir name linked=0
+  for dir in "$TARGET/$from"/*/; do
+    [ -f "${dir}SKILL.md" ] || continue
+    dir="${dir%/}"
+    [ -L "$dir" ] && continue                 # already a link; its real folder is the source
+    name="$(basename "$dir")"
+    if [ -e "$TARGET/$to/$name" ] || [ -L "$TARGET/$to/$name" ]; then continue; fi
+    mkdir -p "$TARGET/$to"
+    ln -s "../../$from/$name" "$TARGET/$to/$name"
+    linked=$((linked + 1))
+  done
+  [ "$linked" -eq 0 ] || echo "  link  $linked project skill(s)   $from → $to"
+}
+if [ "$adopt" = 1 ]; then
+  link_skills .claude/skills .agents/skills
+  link_skills .agents/skills .claude/skills
+fi
+
+# 5. The kit's skills, vendored into the project (optional)
 if [ "$skills" = 1 ]; then
   echo
   bash "$KIT_ROOT/scripts/install-skills.sh" --project "$TARGET"

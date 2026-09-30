@@ -14,14 +14,15 @@
 #
 # Options:
 #   --only a,b   only the named skills
-#   --link       symlink to this checkout instead of copying (follows `git pull`)
+#   --link       symlink to this checkout instead of copying: edits and `git pull` here are
+#                live in every agent at once, with nothing to sync
 #   --force      replace a skill that already exists at the destination
 #
 # Non-destructive by default: an existing skill folder is skipped, not overwritten.
 # (bash 3.2 compatible — runs on stock macOS.)
 set -euo pipefail
 
-KIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+KIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 SRC="$KIT_ROOT/skills"
 
 usage() { sed -n '2,/^# (bash/p' "${BASH_SOURCE[0]}" | sed -e 's/^# \{0,1\}//' -e '$d'; }
@@ -74,8 +75,18 @@ if [ -n "$only" ]; then
 fi
 
 mkdir -p "$dest"
-dest="$(cd "$dest" && pwd)"
+dest="$(cd "$dest" && pwd -P)"
 done_count=0 skipped=0
+
+# Where a --link points. When this checkout sits inside the project it is linked into
+# (<root>/ai-engineering-kit next to <root>/.agents/skills), link relatively so the root
+# folder can be moved or mirrored; otherwise link to the absolute path.
+link_base="$SRC"
+case "$dest" in
+  "$(dirname "$KIT_ROOT")"/*/skills)
+    [ "$(dirname "$(dirname "$dest")")" = "$(dirname "$KIT_ROOT")" ] &&
+      link_base="../../$(basename "$KIT_ROOT")/skills" ;;
+esac
 
 for name in $skills; do
   if [ "$mode" = zip ]; then
@@ -99,7 +110,7 @@ for name in $skills; do
     fi
   fi
   if [ "$link" = 1 ]; then
-    ln -s "$SRC/$name" "$target"
+    ln -s "$link_base/$name" "$target"
     echo "  link  $name"
   else
     cp -R "$SRC/$name" "$target"
