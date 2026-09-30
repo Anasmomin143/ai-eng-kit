@@ -11,7 +11,10 @@ reference data.
 - A doctor has M:N **specializations** (chosen from the 25 seeded options) and a `timeSlots` list
   (30-min grid, HH:MM:SS). `age` is computed from `dob`, not stored. Phones are stored as E.164.
 - Optional **signature** (base64 image, drawn or uploaded via `components/hms/signature-pad.tsx`),
-  printed on the OP prescription PDF when set (backend#15 · webapp#12).
+  printed on the OP prescription PDF when set (backend#15 · webapp#12). The backend stores it only if
+  it is a real PNG/JPEG data URL (`checkImage` in `src/common/image.ts`, the same check as the report
+  logo): the PDF renderer would otherwise fetch whatever URL was saved there. Anything else → `400`
+  `message: { signature }`.
 - Slot availability for booking: `GET /hms/staff/doctors/:id/slots/:date` returns the doctor's offered
   slots for that date minus already-booked ones.
 

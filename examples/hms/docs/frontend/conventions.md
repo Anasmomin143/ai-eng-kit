@@ -18,7 +18,8 @@ editing, **ignore these dirs** unless the task is explicitly about the template.
 
 `components/ui/*` are **Mosaic's** components, **not shadcn** (there is no `components.json`). Only
 `popover.tsx`/`calendar.tsx` use Radix (Mosaic's datepicker). HMS pages mostly hand-roll plain
-`<table>`s and forms.
+`<table>`s and forms. Charts go through `components/hms/chart.tsx` (a thin Chart.js wrapper that follows
+the light/dark theme; its `SERIES` colors are the fixed categorical order), not Mosaic's demo charts.
 
 ## Auth & middleware
 
@@ -27,10 +28,15 @@ editing, **ignore these dirs** unless the task is explicitly about the template.
   (`/doctors`, `/appointments`, …) → `/home`.
 - **`/home`** (`app/(hms)/home/home-redirect.tsx`) is the landing page. There's no picker: it goes
   straight into the last-visited org (`localStorage`, `LAST_ORG_KEY`) or the first one the user can
-  access (`?to=` picks the page within it). With no orgs it shows the create-org form. Switching and
+  access, on its **Dashboard** (`?to=` picks another page within it). With no orgs it shows the create-org form. Switching and
   creating orgs happens in the **profile dropdown** (org list + `create-org-modal`).
 - The Clerk token is fetched **per request in the browser** (`useApi` → Clerk `getToken()`) and sent as
   the `Authorization` header. App code never stores it.
+- `CLERK_SECRET_KEY` is server-only: `proxy.ts` (the Clerk middleware) is the one thing that reads it.
+  `.env` is gitignored; `.env.example` lists the keys.
+- `next.config.js` sends the anti-framing and hardening headers on every route (`frame-ancestors
+  'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`) and turns off `X-Powered-By`. There
+  is no script CSP yet (Clerk needs its own allowances).
 
 ## Calling the backend
 
@@ -74,8 +80,8 @@ the backend allows the origin via CORS).
 
 ## States
 
-- `components/hms/loading.tsx` is the shared loading state. There are no `error.tsx` boundaries in HMS:
-  a failed `useQuery` throws to Next's default boundary. Field errors render inline; empty tables show
+- `components/hms/loading.tsx` is the shared loading state. Only the dashboard (the landing page) has an
+  `error.tsx` boundary; elsewhere a failed `useQuery` throws to Next's default boundary. Field errors render inline; empty tables show
   a "No … found." row.
 
 ## Tooling

@@ -217,9 +217,10 @@ own skills from `.claude/skills` into `.agents/skills` so other agents find them
 the plugin (`/plugin marketplace update appzad-ai-eng`): it moved from `plugins/ai-eng/` to the repo
 root in 0.3.0, and the skill names (`/ai-eng:feature`, …) are unchanged.
 
-The [`examples/hms/`](examples/hms/) snapshot still shows that earlier, Claude-first layout (`CLAUDE.md`
-plus project skills under `.claude/skills/`); it mirrors a live project and changes when that project
-does.
+The [`examples/hms/`](examples/hms/) snapshot is a project that went through exactly this: its
+instructions are in `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` are the shims, and its own `hms-*` skills
+sit in `.claude/skills/` with a link to each in `.agents/skills/`. Those project skills were written for
+Claude Code and still use some of its syntax; the kit's own skills under `skills/` are the portable ones.
 
 ## Contributing skills
 

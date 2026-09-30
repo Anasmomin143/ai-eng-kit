@@ -23,7 +23,7 @@ Pick the primary class (a task may add one neighbor when it truly crosses a boun
 
 ## Step 2 — load only this
 
-**Always:** `CLAUDE.md` (already small).
+**Always:** `AGENTS.md` (already small; usually in context already).
 
 | Class | Also load (docs) | Then read (code — only the specific files) |
 |---|---|---|

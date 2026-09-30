@@ -13,6 +13,9 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
   - `GET /me` → `{ id, email, name, createdAt }`. `GET /orgs` → `[{ id, name, slug, created_at }]`.
 - **No Swagger.** The API is documented in `backend/README.md` (accurate) — update that table when you
   add/change an endpoint.
+- **Days are India time** (UTC+05:30) for every org: "today" and any `YYYY-MM-DD` filter on a timestamp
+  go through `src/common/day.ts` (`today()`, `dayRange()`); date-only columns are compared as dates.
+  See [../decisions/0005-hospital-day-is-india-time.md](../decisions/0005-hospital-day-is-india-time.md).
 
 ## Auth & tenancy headers
 
@@ -29,6 +32,10 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
 - `class-validator` + `class-transformer`, one `*.dto.ts` per module. Enums imported from the generated
   Prisma client (`../generated/prisma/enums.js`).
 - Custom regexes: date `YYYY-MM-DD`; time slot `([01]\d|2[0-3]):[03]0:00` (on the 30-min grid).
+- Every list caps `page_size` at 100 (`@Max(100)`).
+- An image sent as a data URL (report logo / letterhead, doctor signature) is checked in the service
+  with `checkImage` (`src/common/image.ts`): real PNG/JPEG bytes only, because the PDF renderer loads
+  it.
 - **PATCH is partial:** the update type is a plain TS `type` (the global pipe ignores it); the controller
   applies a **local partial pipe** built from the create DTO with `skipUndefinedProperties: true`, so
   only the fields actually sent are validated. Pattern: `partialDoctorPipe`, `partialAppointmentPipe`.
@@ -37,6 +44,10 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
 
 - Thrown as Nest built-ins: `BadRequestException` 400, `UnauthorizedException` 401,
   `ForbiddenException` 403, `NotFoundException` 404, `ConflictException` 409. No custom filters.
+- **429** comes only from `@UserThrottle(n)` (`src/common/user-throttle.ts`): `n` calls a minute per
+  signed-in user, on the routes that send an email or render a PDF (invite, resend, prescription PDF,
+  layout preview). Nothing else is rate-limited. See
+  [../decisions/0006-rate-limit-email-and-pdf-routes.md](../decisions/0006-rate-limit-email-and-pdf-routes.md).
 - Prisma error codes are mapped in per-service `dbError()` helpers: **P2002 → 409** (unique;
   target is inspected to tell phone-conflict from slot-conflict), **P2025 → 404**, **P2003 → 409**
   (FK, e.g. "doctor has appointments").
@@ -52,5 +63,6 @@ Org-scoped (need `X-Org-Id`):
   `GET /hms/staff/doctors/:id/slots/:date`
 - `GET|POST /hms/patient/appointments`, `GET|PATCH|DELETE /hms/patient/appointments/:id`
 - `GET|PATCH /hms/organization/configuration` (the org's own profile; edit-only, no `:id`/POST)
+- `GET /hms/dashboard?days=1|7|30|90` (the period's analytics vs the period before, + today's appointments; read-only)
 
 Full descriptions live in `backend/README.md`.

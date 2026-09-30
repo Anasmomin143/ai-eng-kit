@@ -1,0 +1,115 @@
+# AGENTS.md — HMS ("Appzad")
+
+Multi-tenant Hospital Management SaaS. This file is the small, stable entry point, read by every coding
+agent (`CLAUDE.md` and `GEMINI.md` next to it only import it — edit here). Detail lives in
+`docs/` — load it on demand via the `hms-context` skill; **do not read whole repos.**
+
+## What this is
+
+A hospital-side management app. Each **organization is a hospital**; staff manage doctors, patients,
+and appointments within one org. V1 is a complete, usable product built incrementally.
+
+## V1 boundary (do not cross without an explicit new-version decision)
+
+- **Organization tenancy** via the `X-Org-Id` header + `OrganizationAccess` (ACTIVE-or-not).
+- **NO RBAC** — no roles, no permissions in V1. **NO RLS** — isolation is application-level.
+- The architecture stays extensible so roles/RLS can be added later at the `OrganizationAccess` seam
+  **without re-architecting**. See `docs/decisions/0001-org-tenancy-not-hospital-no-rbac.md`.
+- Add infra (Docker, Redis/BullMQ, S3, OpenAI/pgvector, Swagger, rate-limiting) **only when a feature
+  needs it** — not speculatively.
+
+## Repositories (siblings under `HMS/`; not a monorepo)
+
+| Path | What | Stack |
+|---|---|---|
+| `backend/` | REST API, prefix `/api/v1`, port 8080 | NestJS 12 · Prisma 7 · Postgres · **ESM** · **npm** · **Vitest** · **oxlint** |
+| `webapp/` | Web app | Next.js 16 · React 19 · Tailwind v4 · Clerk · **pnpm** (`packageManager`) · **Vitest** (jsdom + Testing Library) |
+| `roadmap/` | Plans (intent, not current architecture) | Markdown |
+| `ai-engineering-kit/` | The reusable AI-engineering plugin; `examples/hms/` is the versioned copy of this root (`AGENTS.md` + its `CLAUDE.md`/`GEMINI.md` shims, `docs/`, `.claude/skills/`, `.agents/skills/` links) | Markdown · bash |
+
+**Frontend product code lives ONLY in `webapp/app/(hms)/`, `webapp/components/hms/`, and `webapp/lib/`.**
+Everything else in `webapp/` is untouched **Cruip Mosaic** template demo code — ignore it unless the
+task is about the template.
+
+## Auth & tenancy (both must be right)
+
+- `Authorization: Bearer <clerk token>` — required on **every** backend route (global `ClerkAuthGuard`).
+- `X-Org-Id: <org uuid>` — required on org-scoped controllers (`@UseGuards(OrgAccessGuard)`).
+  - missing → 400 `organization_required` · no/removed access or unknown org → 403 (no leak) ·
+    other org's record → 404.
+- Identity is Clerk `user_id` (**never email**). The org is **server-derived** — never accept
+  `organization_id`/`created_by`/`updated_by` from a request body.
+- Frontend: slug = routing, **id = authorization**. Backend calls go from the browser: `useApi` gets the
+  Clerk token per request (`getToken()`, never persisted by app code); `OrgGate` resolves the URL slug to
+  an org the user can access, and `useOrgApi`/`useOrgQuery` send its **id** as `X-Org-Id`. The client
+  only selects; the backend `OrgAccessGuard` decides.
+
+## Key commands
+
+```bash
+# backend
+cd backend && npm run start:dev          # :8080 (needs local Postgres + backend/.env)
+npx prisma generate                      # after schema edits
+npx prisma migrate deploy                # apply migrations
+npx prisma migrate dev --name <change>   # new migration
+npm run lint                             # oxlint
+npm test                                 # unit (Vitest)
+npm run test:e2e                         # e2e (needs local Postgres)
+
+# webapp (pnpm; `corepack pnpm` if pnpm isn't on PATH)
+cd webapp && pnpm dev                    # :3000 (needs webapp/.env)
+pnpm exec eslint .                       # check-only (the `lint` script runs --fix)
+pnpm test                                # unit + component (Vitest, jsdom)
+
+# verify like CI does (run from each repo)
+bash scripts/verify-ci.sh                # backend: add --no-e2e without local Postgres
+```
+
+## Engineering rules
+
+1. **Inspect before modifying; reuse before creating; minimum context; smallest change that works.**
+2. **Code is the source of truth.** When a doc disagrees with code, fix the doc and say so
+   (hierarchy: code → schema/migrations → tests → READMEs → `docs/` → roadmap → archived notes).
+3. Backend: **every service query filters by `organizationId`** (there is no RLS safety net). Thin
+   controllers, logic in services. `controller`/`service`/`dto`/`module` per feature.
+4. **ESM backend:** relative imports use `.js` extensions in `.ts` source.
+5. **snake_case** on the API wire; no response envelope (lists are `{ count, results }`).
+6. Validate all external input (global `ValidationPipe`, `whitelist` + `forbidNonWhitelisted`).
+7. Never put PHI, Clerk tokens, or secrets in logs. Use fake data in dev.
+8. No speculative features, premature abstractions, or silent architecture changes. If a request
+   conflicts with tenant isolation or the V1 boundary, **stop and explain**.
+9. **Git:** branch features off a fresh `origin/main`; open PRs as drafts; never merge or force-push
+   unasked. **No AI attribution** in commit messages or PR descriptions (no `Co-Authored-By` trailer, no
+   "Generated with" line).
+
+## Testing expectations
+
+- Tests **proportional to risk**, focused on security-sensitive behavior (tenant isolation,
+  double-booking, validation). Backend uses Vitest; e2e mock the Clerk guard and set up a tenant via
+  Prisma. Webapp uses Vitest (jsdom + Testing Library) for unit/component tests; the Playwright MCP is
+  the path for E2E smoke tests when needed (see `docs/development/workflow.md`). CI runs lint, build,
+  tests, and report-only diff coverage on every PR in both repos.
+
+## Context strategy (token efficiency — a hard requirement)
+
+Start here → route with `hms-context` → read only the named files → expand only on boundary crossing.
+Skip the Mosaic demo dirs and the `roadmap/` repo unless the task is about them. Never load an entire
+repo, never re-summarize the whole project, never duplicate source into docs.
+
+## Where knowledge lives (`docs/`)
+
+- `architecture/overview.md` · `domain/model.md`
+- `api/conventions.md` · `database/conventions.md` · `frontend/conventions.md`
+- `features/doctors.md` · `features/appointments.md`
+- `decisions/*` (why org-not-hospital, source-of-truth, archived stale doc)
+- `progress/state.md` (built vs planned) · `development/workflow.md` (how the skills work)
+
+## Definition of Done (for meaningful work)
+
+- [ ] Requirement met, follows the existing architecture and conventions above.
+- [ ] Tenant isolation intact (queries filtered by `organizationId`; no client `organization_id`;
+      slug re-checked in actions).
+- [ ] Types correct; relevant `lint`/build/tests run and pass (proportional to risk).
+- [ ] No secrets/PHI in logs; input validated.
+- [ ] Only the **affected** `docs/` updated (feature/decision/convention/progress). No source duplicated.
+- [ ] Result reported plainly (what changed, what was verified, anything skipped).

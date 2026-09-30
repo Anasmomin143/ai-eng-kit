@@ -10,7 +10,7 @@ allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), B
 Feature: **$ARGUMENTS**. Slug it for branch names (`feature/<kebab-case>`, e.g.
 `feature/organization-configuration`).
 
-Rules (from `CLAUDE.md` rule 9): branch off a **fresh `origin/main`**, PRs are **drafts**, **no AI
+Rules (from `AGENTS.md` rule 9): branch off a **fresh `origin/main`**, PRs are **drafts**, **no AI
 attribution** in commits or PR bodies (and none in the GIFs), never merge, never force-push, never
 `--no-verify`.
 
