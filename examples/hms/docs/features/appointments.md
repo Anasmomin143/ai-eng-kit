@@ -6,7 +6,10 @@ details it was booked with; it never creates or edits a patient record (see [pat
 ## Behavior
 
 - List with pagination (`page`, `page_size=15`), `search` (matches patient name/phone, doctor name, or
-  token number), `upcoming_appointments`, comma-separated `status`, and `date_from`/`date_to` filters.
+  token number), `upcoming_appointments` (from today, India time), comma-separated `status`, and
+  `date_from`/`date_to` filters.
+- The **dashboard** lists today's appointments by slot, **read-only** (status badge, no actions), and
+  charts the period's appointments by status and slot ([dashboard.md](dashboard.md)).
 - **Book (POST):** validates the doctor exists in the org and the slot is one the doctor offers,
   **links a registered patient only if exactly one patient in the org has that phone** (otherwise
   `patient_id` stays null), assigns a server-side `token_number`, and creates the appointment with

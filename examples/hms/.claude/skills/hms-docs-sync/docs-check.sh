@@ -72,7 +72,8 @@ echo
 echo "== 4. kit examples/hms vs HMS root =="
 KIT="$ROOT/ai-engineering-kit/examples/hms"
 if [ -d "$KIT" ]; then
-  d="$( { diff -q "$ROOT/CLAUDE.md" "$KIT/CLAUDE.md"; diff -rq "$ROOT/docs" "$KIT/docs"; \
+  d="$( { for f in AGENTS.md CLAUDE.md GEMINI.md; do diff -q "$ROOT/$f" "$KIT/$f"; done; \
+          diff -rq "$ROOT/docs" "$KIT/docs"; \
           diff -rq "$ROOT/.claude/skills" "$KIT/.claude/skills"; } 2>&1 )"
   [ -z "$d" ] && echo "   in sync" || echo "$d" | sed 's/^/   /'
 else

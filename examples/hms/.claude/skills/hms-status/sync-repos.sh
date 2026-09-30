@@ -63,12 +63,12 @@ done
 printf '%s\n' "$LOGS"
 
 # Kit drift: the kit's examples/hms is the only versioned copy of the HMS root
-# (CLAUDE.md, docs/, .claude/skills/), so flag when it lags behind.
+# (AGENTS.md + its CLAUDE.md/GEMINI.md shims, docs/, .claude/skills/), so flag when it lags behind.
 KIT="$ROOT/ai-engineering-kit"
 if [ -d "$KIT/examples/hms" ]; then
   drift=$(
     {
-      diff -q "$ROOT/CLAUDE.md" "$KIT/examples/hms/CLAUDE.md"
+      for f in AGENTS.md CLAUDE.md GEMINI.md; do diff -q "$ROOT/$f" "$KIT/examples/hms/$f"; done
       diff -rq "$ROOT/docs" "$KIT/examples/hms/docs"
       diff -rq "$ROOT/.claude/skills" "$KIT/examples/hms/.claude/skills"
     } 2>&1 | wc -l | tr -d ' '

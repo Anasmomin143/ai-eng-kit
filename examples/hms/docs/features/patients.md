@@ -20,7 +20,7 @@ Register and manage patients in an organization. Each patient gets an org-scoped
 - **OPD history** on the detail page: the patient's OPs, newest first, 10 a page (`?opd_page=`, kept in
   place without scrolling), loaded from the OP list's `patient` filter (see
   [outpatients.md](outpatients.md)). Each row shows the OP number and date, doctor, visit number,
-  validity (Active/Expired, the UTC day as in the API's `active` filter) and whether a prescription was
+  validity (Active/Expired, the India-time day as in the API's `active` filter) and whether a prescription was
   written, with **View** (the OP page) and **Download prescription** (the same PDF, or blank pad, as
   from the OP; busy/error per row). No visits → an empty state with **Register OP**
   (`outpatients/new?patient=<id>`, which preselects the patient). The prescription is edited from the

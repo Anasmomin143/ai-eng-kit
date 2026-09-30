@@ -1,0 +1,90 @@
+# AGENTS.md — <PROJECT_NAME>
+
+<!--
+  This is the small, stable entry point for AI-assisted work on this project, read by every coding
+  agent (CLAUDE.md and GEMINI.md next to it are one-line shims that import this file — edit here only).
+  Keep it under ~200 lines. Put detail in docs/ and let the context-router skill load it on demand.
+  Replace every <PLACEHOLDER>. Delete sections that don't apply. See examples/hms/ in the
+  ai-engineering-kit repo for a fully worked instance.
+-->
+
+<ONE_LINE_DESCRIPTION_OF_WHAT_THIS_IS>. This file is the entry point; detail lives in `docs/` — load it
+on demand via the `context-router` skill. **Do not read whole repos.**
+
+## What this is
+
+<TWO_OR_THREE_SENTENCES: the product, who uses it, the current version's scope.>
+
+## Boundaries (do not cross without an explicit decision)
+
+- <BOUNDARY_1, e.g. "No RBAC in V1" / "single-tenant" / "no background jobs yet">
+- <BOUNDARY_2>
+- Add infrastructure (queues, storage, caches, AI) **only when a feature needs it** — not speculatively.
+- <ANY_ISOLATION_OR_SECURITY_RULE_THAT_MUST_HOLD_ON_EVERY_CHANGE>
+
+## Repositories / layout
+
+<!-- If multi-repo, list them. If single-repo, describe the top-level layout instead. -->
+| Path | What | Stack |
+|---|---|---|
+| `<repo-or-dir>/` | <role> | <framework/lang/tooling> |
+| `<repo-or-dir>/` | <role> | <framework/lang/tooling> |
+
+<IF_APPLICABLE: "Product code lives only in <paths>. Everything else (<vendored/template/generated>) is
+not the product — ignore it unless the task is about it." This is the biggest token-saver — state it.>
+
+## Auth & access (if applicable)
+
+- <HOW_REQUESTS_ARE_AUTHENTICATED>
+- <HOW_ACCESS_IS_SCOPED / the tenant or ownership rule that every data access must respect>
+- <WHAT_IS_SERVER_DERIVED_AND_MUST_NEVER_COME_FROM_THE_CLIENT>
+
+## Key commands
+
+```bash
+# <how to run each app / service>
+# <how to build, lint, typecheck>
+# <how to run tests>
+# <how to run/apply DB migrations, if any>
+```
+
+## Engineering rules
+
+1. **Inspect before modifying; reuse before creating; smallest change that works.**
+2. **Code is the source of truth.** When a doc disagrees with code, fix the doc and say so.
+3. <PROJECT_SPECIFIC_RULE, e.g. "every data query is scoped by <tenant key>", "imports use X style">
+4. <CONTRACT/STYLE_RULE, e.g. "API is snake_case; lists are { count, results }">
+5. Validate all external input.
+6. Never put secrets/PII/PHI in logs. Use fake data in dev.
+7. No speculative features, premature abstractions, or silent architecture changes. If a request
+   conflicts with a boundary or security rule, **stop and explain**.
+8. **Git:** <branching rule, e.g. "feature branches off a fresh default branch; PRs open as drafts; never
+   merge or force-push unasked">. <Attribution rule, e.g. "no AI attribution lines in commits or PRs">.
+
+## Testing expectations
+
+- Tests **proportional to risk**, focused on security-sensitive and correctness-critical behavior.
+  <Name the framework(s) and the pattern. Note any layer that has no tests and how to smoke-test it.>
+
+## Context strategy (token efficiency)
+
+Start here → route with the `context-router` skill → read only the named files → expand only on a
+boundary crossing. Skip <excluded dirs> unless the task is about them. Never load an entire repo, never
+re-summarize the whole project, never duplicate source into docs.
+
+## Where knowledge lives (`docs/`)
+
+- `architecture/overview.md` · `domain/model.md`
+- `api/conventions.md` · `database/conventions.md` · `frontend/conventions.md`
+- `features/*.md` · `decisions/*` · `progress/state.md` · `development/workflow.md`
+
+(Create only the files this project actually needs.)
+
+## Definition of Done
+
+- [ ] Requirement met; follows the architecture and conventions above.
+- [ ] <Isolation/security invariant> intact.
+- [ ] Types correct; relevant lint/build/tests run and pass (proportional to risk).
+- [ ] No secrets/PII in logs; input validated.
+- [ ] Only the **affected** `docs/` updated. No source duplicated.
+- [ ] Result reported plainly (what changed, what was verified, anything skipped).

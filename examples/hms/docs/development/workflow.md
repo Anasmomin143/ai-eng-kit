@@ -13,6 +13,11 @@ Request → route context (hms-context) → inspect actual code → plan → imp
 
 ## Skills (in `.claude/skills/`)
 
+The skill folders live in `.claude/skills/` (where Claude Code reads them); `.agents/skills/` holds a
+link to each one so Codex, Gemini CLI and Antigravity find the same skills. After adding a skill, run
+`bash ai-engineering-kit/scripts/init-project.sh --adopt .` from the HMS root to link it. The `/hms-*`
+invocations below are Claude Code's; other agents pick a skill from its description.
+
 | Skill | Invoke | Purpose |
 |---|---|---|
 | `hms-context` | auto, or `/hms-context <task>` | **Context router.** Classifies the task and names the *minimum* files/docs to load. |
@@ -35,7 +40,7 @@ rather than embedding it. Skills auto-trigger on their `description`, or you can
 
 ## Context strategy (token efficiency)
 
-1. Always start from `CLAUDE.md` (small, stable).
+1. Always start from `AGENTS.md` (small, stable; `CLAUDE.md` and `GEMINI.md` just import it).
 2. Let `hms-context` pick the slice for the task class. **Do not read whole repos.**
 3. **Skip** the Cruip Mosaic demo dirs in webapp (everything outside `app/(hms)`, `components/hms`,
    `lib/`) and the `roadmap/` repo unless the task is explicitly about them.

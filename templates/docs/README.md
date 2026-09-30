@@ -1,8 +1,8 @@
 # docs/ — project knowledge base
 
 A **compact index and decision memory**, not a copy of the code. Each file is short: pointers to real
-files, the non-obvious decisions, and the gotchas a future session needs. The `/ai-eng:*` skills load
-these on demand.
+files, the non-obvious decisions, and the gotchas a future session needs. The ai-engineering-kit skills
+(`context-router`, `feature`, `debug`, …) load these on demand, whichever coding agent runs them.
 
 Fill in the files below from your actual code (delete any your project doesn't need). See
 `examples/hms/docs/` in the ai-engineering-kit repo for a worked instance.
@@ -17,7 +17,7 @@ Fill in the files below from your actual code (delete any your project doesn't n
 | `features/<name>.md` | Per-feature behavior + file pointers |
 | `decisions/NNNN-*.md` | Numbered decision records (why, not how) |
 | `progress/state.md` | What's built vs planned; open follow-ups |
-| `development/workflow.md` | How the skills work in this project; tooling/MCP posture |
+| `development/workflow.md` | How the skills work in this project; tooling posture (agents, MCP servers, CLIs) |
 
 **Rules:** code is the source of truth; when a doc disagrees with code, fix the doc. Don't duplicate
 source or dump API responses. Update the smallest relevant doc after meaningful work.
