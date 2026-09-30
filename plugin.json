@@ -1,7 +1,8 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ai-eng",
+  "version": "0.3.0",
   "description": "A token-efficient, context-routed engineering workflow. Classifies each task, loads only the minimum project context, implements to the project's own conventions, verifies, and updates a compact knowledge base. Adapts to any project via a small docs/ convention.",
-  "version": "0.2.0",
   "author": {
     "name": "appzad-org",
     "url": "https://github.com/appzad-org"

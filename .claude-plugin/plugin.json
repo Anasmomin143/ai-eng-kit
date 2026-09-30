@@ -1,0 +1,13 @@
+{
+  "name": "ai-eng",
+  "description": "A token-efficient, context-routed engineering workflow. Classifies each task, loads only the minimum project context, implements to the project's own conventions, verifies, and updates a compact knowledge base. Adapts to any project via a small docs/ convention.",
+  "version": "0.3.0",
+  "author": {
+    "name": "appzad-org",
+    "url": "https://github.com/appzad-org"
+  },
+  "homepage": "https://github.com/appzad-org/ai-engineering-kit",
+  "repository": "https://github.com/appzad-org/ai-engineering-kit",
+  "license": "MIT",
+  "keywords": ["workflow", "context-routing", "token-efficiency", "code-review", "debugging"]
+}

@@ -1,7 +1,8 @@
 ---
 name: announce
 description: Write a short, plain team update (chat-message style) about work that just shipped, with PR links and check status. Use when the user asks for a message, update, or announcement about PRs or a finished feature.
-argument-hint: [what shipped, or PR numbers]
+license: MIT
+compatibility: Uses the GitHub CLI (gh) to look up PRs and check status. Without it, works from the PR links the user provides.
 allowed-tools: Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *)
 ---
 
@@ -11,9 +12,10 @@ Write a message the user can paste. **Output only; never send it anywhere.**
 
 ## Gather
 
-The PRs from this session, or those named in $ARGUMENTS; otherwise the user's open PRs
-(`gh pr list --author @me --state open`, per repo). Get real check states with `gh pr checks`; don't
-guess.
+The PRs from this session, or those the user named when invoking this skill; otherwise the user's open
+PRs (`gh pr list --author @me --state open`, per repo). Get real check states with `gh pr checks`; don't
+guess. If `gh` isn't available, use only the PR links and status the user gives you, and say the check
+status is unverified.
 
 ## Write
 

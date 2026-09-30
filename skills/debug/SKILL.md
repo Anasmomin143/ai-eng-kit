@@ -1,17 +1,18 @@
 ---
 name: debug
 description: Diagnose and fix a bug by root cause. Use when the user reports a problem — an error, a wrong status code, a failing request, or a UI that misbehaves. Classifies the symptom to the likely layer, reproduces it, inspects the specific code path, fixes minimally, and verifies.
-argument-hint: <problem description>
+license: MIT
 allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(curl *), Bash(git log *), Bash(git diff *)
 ---
 
 # Debug
 
-Problem: **$ARGUMENTS**
+The problem is the one the user described when invoking this skill.
 
 Work from symptom → cause → minimal fix. Don't guess-edit; confirm the cause in code first. Use the
-project's `CLAUDE.md` + `docs/` to interpret symptoms (many projects document their status-code and error
-conventions in `docs/api/conventions.md`); the method is in `${CLAUDE_PLUGIN_ROOT}/reference/methodology.md`.
+project's entry file (`AGENTS.md`, or `CLAUDE.md` / `GEMINI.md` when that is where its instructions live)
+and `docs/` to interpret symptoms — many projects document their status-code and error conventions in
+`docs/api/conventions.md`.
 
 ## Step 1 — classify the symptom
 
@@ -30,8 +31,8 @@ Cross-reference the project's own documented conventions — they often name the
 
 ## Step 2 — route context
 
-Use `context-router` to load only the files for that layer. Read the **actual** code path end to end
-(request → handler → data layer, or page → action → API call).
+Use the `context-router` skill to load only the files for that layer. Read the **actual** code path end
+to end (request → handler → data layer, or page → action → API call).
 
 ## Step 3 — reproduce
 

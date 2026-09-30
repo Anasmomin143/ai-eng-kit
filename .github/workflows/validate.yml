@@ -1,0 +1,22 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Portability and manifest checks
+        run: bash scripts/validate.sh
+      - name: Smoke-test the installer and the bootstrapper
+        run: |
+          bash scripts/install-skills.sh --dest "$RUNNER_TEMP/skills"
+          bash scripts/install-skills.sh --zip "$RUNNER_TEMP/dist"
+          mkdir "$RUNNER_TEMP/project"
+          bash scripts/init-project.sh --skills "$RUNNER_TEMP/project"
+          test -f "$RUNNER_TEMP/project/AGENTS.md"
+          test -f "$RUNNER_TEMP/project/.agents/skills/feature/SKILL.md"

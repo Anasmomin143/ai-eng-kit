@@ -1,14 +1,15 @@
-# CLAUDE.md — <PROJECT_NAME>
+# AGENTS.md — <PROJECT_NAME>
 
 <!--
-  This is the small, stable entry point for AI-assisted work on this project.
-  Keep it under ~200 lines. Put detail in docs/ and let the context-router load it on demand.
-  Replace every <PLACEHOLDER>. Delete sections that don't apply. See examples/hms/CLAUDE.md
-  in the ai-engineering-kit repo for a fully worked instance.
+  This is the small, stable entry point for AI-assisted work on this project, read by every coding
+  agent (CLAUDE.md and GEMINI.md next to it are one-line shims that import this file — edit here only).
+  Keep it under ~200 lines. Put detail in docs/ and let the context-router skill load it on demand.
+  Replace every <PLACEHOLDER>. Delete sections that don't apply. See examples/hms/ in the
+  ai-engineering-kit repo for a fully worked instance.
 -->
 
 <ONE_LINE_DESCRIPTION_OF_WHAT_THIS_IS>. This file is the entry point; detail lives in `docs/` — load it
-on demand via the `/ai-eng:context-router` skill. **Do not read whole repos.**
+on demand via the `context-router` skill. **Do not read whole repos.**
 
 ## What this is
 
@@ -57,6 +58,8 @@ not the product — ignore it unless the task is about it." This is the biggest 
 6. Never put secrets/PII/PHI in logs. Use fake data in dev.
 7. No speculative features, premature abstractions, or silent architecture changes. If a request
    conflicts with a boundary or security rule, **stop and explain**.
+8. **Git:** <branching rule, e.g. "feature branches off a fresh default branch; PRs open as drafts; never
+   merge or force-push unasked">. <Attribution rule, e.g. "no AI attribution lines in commits or PRs">.
 
 ## Testing expectations
 
@@ -65,8 +68,8 @@ not the product — ignore it unless the task is about it." This is the biggest 
 
 ## Context strategy (token efficiency)
 
-Start here → route with `/ai-eng:context-router` → read only the named files → expand only on a boundary
-crossing. Skip <excluded dirs> unless the task is about them. Never load an entire repo, never
+Start here → route with the `context-router` skill → read only the named files → expand only on a
+boundary crossing. Skip <excluded dirs> unless the task is about them. Never load an entire repo, never
 re-summarize the whole project, never duplicate source into docs.
 
 ## Where knowledge lives (`docs/`)

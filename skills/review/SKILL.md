@@ -1,16 +1,17 @@
 ---
 name: review
 description: Review pending changes against the project's quality gates before calling work done. Use after implementing a change, or when the user asks to review the diff. Checks correctness, architecture fit, isolation/security, performance, UX states, and regression risk — running the smallest verification that gives confidence.
-argument-hint: [optional path or scope]
+license: MIT
 allowed-tools: Read, Grep, Glob, Bash(cd *), Bash(git status), Bash(git diff *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(bash *scripts/verify-ci.sh*)
 ---
 
 # Review
 
-Review the current diff (or $ARGUMENTS if a scope is given). Start with `git diff` in the affected repo to
-see what actually changed, then check only the gates that apply. Report findings most-important first;
-skip inapplicable gates silently. Ground the project-specific expectations in its `CLAUDE.md` +
-`docs/*/conventions.md` (see `${CLAUDE_PLUGIN_ROOT}/reference/methodology.md`).
+Review the current diff (or the path/scope the user named when invoking this skill). Start with
+`git diff` in the affected repo to see what actually changed, then check only the gates that apply.
+Report findings most-important first; skip inapplicable gates silently. Ground the project-specific
+expectations in its entry file (`AGENTS.md`, or `CLAUDE.md` / `GEMINI.md` when that is where its
+instructions live) and `docs/*/conventions.md`.
 
 ## Gates
 

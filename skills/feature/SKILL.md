@@ -1,23 +1,23 @@
 ---
 name: feature
 description: Build or change a feature end-to-end. Use when the user asks to implement, add, or modify functionality in this project. Runs the full workflow — route context, inspect existing code, plan, implement following the project's own conventions, verify, review, and update only affected docs.
-argument-hint: <feature request>
+license: MIT
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(bash *scripts/verify-ci.sh*), Bash(git status), Bash(git diff *), Bash(git log *)
 ---
 
 # Feature workflow
 
-Request: **$ARGUMENTS**
+The request is the feature the user asked for when invoking this skill.
 
 Follow these steps in order; **skip steps that don't apply** (a frontend-only change does no DB work).
-Keep the change minimal and aligned with existing patterns — reuse before creating. The method and the
-`docs/` convention are in `${CLAUDE_PLUGIN_ROOT}/reference/methodology.md`.
+Keep the change minimal and aligned with existing patterns — reuse before creating. "Entry file" below
+means the project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md` when that is where its instructions live).
 
-1. **Route context.** Use `context-router` to classify the request and load only the relevant files/docs
-   (from `CLAUDE.md` + `docs/`). Do not read whole repos or the project's excluded dirs.
+1. **Route context.** Use the `context-router` skill to classify the request and load only the relevant
+   files/docs (from the entry file + `docs/`). Do not read whole repos or the project's excluded dirs.
 
 2. **Understand the requirement.** Restate it in one line. If it conflicts with a project boundary or a
-   security/isolation rule stated in `CLAUDE.md`, **stop and explain** instead of implementing.
+   security/isolation rule stated in the entry file, **stop and explain** instead of implementing.
 
 3. **Inspect existing implementation.** Read the actual code for the touched feature. Confirm current
    behavior from code, not docs. Note the conventions you must match (from the project's
@@ -37,10 +37,11 @@ Keep the change minimal and aligned with existing patterns — reuse before crea
 
 7. **Tests — proportional to risk.** Add/extend tests for security-sensitive or correctness-critical
    logic, mirroring the project's existing test pattern. Don't pad low-risk changes. If the project has
-   no test framework for a layer, note whether a smoke test (e.g. via a browser/Playwright MCP) is warranted.
+   no test framework for a layer, note whether a smoke test (through whatever browser-automation tool
+   this environment offers) is warranted.
 
-8. **Verify.** If the project has a script that mirrors CI (e.g. `scripts/verify-ci.sh`, named in
-   `CLAUDE.md`), run that: it catches the environment gaps a hand-picked command list misses (lockfile
+8. **Verify.** If the project has a script that mirrors CI (e.g. `scripts/verify-ci.sh`, named in the
+   entry file), run that: it catches the environment gaps a hand-picked command list misses (lockfile
    drift, generated types). Otherwise run the smallest confident set (lint, typecheck, build, the
    relevant tests). **Never verify with a lint script that auto-fixes** (`--fix`); it rewrites files
    and hides the errors. Use the check-only form. Report actual results; if something fails or was
@@ -55,4 +56,4 @@ Keep the change minimal and aligned with existing patterns — reuse before crea
     (e.g. a README endpoint table) the project keeps.
 
 11. **Report.** What changed (files), what was verified (with results), what was skipped and why, and any
-    doc updated. Then offer `/ai-eng:ship` to branch, commit, and open the draft PR(s).
+    doc updated. Then offer the `ship` skill to branch, commit, and open the draft PR(s).

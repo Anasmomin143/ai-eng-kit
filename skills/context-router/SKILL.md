@@ -1,6 +1,7 @@
 ---
 name: context-router
 description: Route a coding task to the minimum context it needs before reading code. Use at the start of any work on this project — building or changing a feature, fixing a bug, reviewing, or answering "how does X work" — to decide which few files and docs to load instead of scanning the repo. Classifies the request (UI, frontend, backend, API, database, auth, testing, security, cross-cutting) and names only the relevant files.
+license: MIT
 allowed-tools: Read, Grep, Glob, Bash(git status), Bash(git log *)
 ---
 
@@ -8,14 +9,16 @@ allowed-tools: Read, Grep, Glob, Bash(git status), Bash(git log *)
 
 Goal: load the **minimum** context for the task, then stop. Never read a whole repo.
 
-This skill is project-agnostic — it learns the project's specifics from that project's own `CLAUDE.md`
-and `docs/` (the convention in `${CLAUDE_PLUGIN_ROOT}/reference/methodology.md`). If those don't exist,
-fall back to reading the code directly and keep the footprint small.
+This skill is project-agnostic — it learns the project's specifics from that project's own entry file
+and `docs/` (the convention in [references/methodology.md](references/methodology.md)). If those don't
+exist, fall back to reading the code directly and keep the footprint small.
 
 ## Step 1 — read the entry point
 
-Read the project's **`CLAUDE.md`** (small, stable). It states the project's boundaries, repo map,
-conventions, and where knowledge lives. Everything below routes relative to what it declares.
+Read the project's **entry file**: `AGENTS.md` at the project root (or `CLAUDE.md` / `GEMINI.md` when
+that is where the project keeps its instructions). It is small and stable, and states the project's
+boundaries, repo map, conventions, and where knowledge lives. Everything below routes relative to what
+it declares. Skip this read if the entry file is already in context.
 
 ## Step 2 — classify the request
 
@@ -31,7 +34,7 @@ Pick the primary class (add one neighbor only when the task truly crosses a boun
 
 ## Step 3 — load only the matching slice
 
-Always: `CLAUDE.md`. Then, by class, load the matching `docs/*` **and** read only the specific source
+Always: the entry file. Then, by class, load the matching `docs/*` **and** read only the specific source
 files those docs point to (not the directory around them):
 
 | Class | Docs to load | Then read (code) |
@@ -58,9 +61,10 @@ frontend code.
 
 ## Step 5 — honor the project's exclusions
 
-`CLAUDE.md` / `docs/development/workflow.md` may name directories to skip (vendored/template/demo code,
-generated output, planning repos, archived docs). **Do not read those unless the task is explicitly about
-them.** Prefer `grep`/targeted reads over broad scans; read code before docs to confirm current behavior.
+The entry file / `docs/development/workflow.md` may name directories to skip (vendored/template/demo
+code, generated output, planning repos, archived docs). **Do not read those unless the task is explicitly
+about them.** Prefer targeted searches and reads over broad scans; read code before docs to confirm
+current behavior.
 
 ## Output
 

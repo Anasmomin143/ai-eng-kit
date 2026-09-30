@@ -1,7 +1,9 @@
 ---
 name: status
 description: Report project status — what's built vs. planned, the current phase, and recent changes across the project's repo(s). Syncs each clean repo to its default branch first. Use when the user asks where the project stands, what's done, what's next, or for a quick status/summary.
-allowed-tools: Read, Bash(bash *skills/status/sync-repos.sh*), Bash(git -C * stash *), Bash(git -C * checkout *), Bash(git -C * pull --ff-only*)
+license: MIT
+compatibility: Requires a shell with git and bash. Without one, skip the sync step and report from docs/progress/state.md only.
+allowed-tools: Read, Bash(bash *status/scripts/sync-repos.sh*), Bash(git -C * stash *), Bash(git -C * checkout *), Bash(git -C * pull --ff-only*)
 ---
 
 # Status
@@ -10,11 +12,15 @@ Give a concise status. Keep it cheap: one script call, one doc read, then report
 
 ## 0. Sync the repo(s) (one call)
 
-From the project root:
+Run the script bundled with this skill, passing the project root:
 
 ```
-bash "${CLAUDE_PLUGIN_ROOT}/skills/status/sync-repos.sh"
+bash <skill-dir>/scripts/sync-repos.sh <project-root>
 ```
+
+`<skill-dir>` is the directory this `SKILL.md` was loaded from — the script is
+[scripts/sync-repos.sh](scripts/sync-repos.sh) next to it. `<project-root>` defaults to the current
+directory.
 
 It syncs the root repo, or, in a multi-repo project, every git repo directly under the root
 (auto-discovered). Per repo it fetches, detects the default branch from `origin/HEAD`, then:
@@ -31,7 +37,8 @@ that can't fast-forward) as they are; don't force anything.
 ## 1. Read `docs/progress/state.md`
 
 The built-vs-planned index and known follow-ups; the primary source. (If the project doesn't have
-one, orient from `CLAUDE.md` + the commit log instead.)
+one, orient from its entry file — `AGENTS.md`, or `CLAUDE.md` / `GEMINI.md` — plus the commit log
+instead.)
 
 ## 2. Report, briefly
 
@@ -40,5 +47,5 @@ one, orient from `CLAUDE.md` + the commit log instead.)
 - **Not built yet / next candidates:** from `state.md`, and where the plan/phase sits.
 - **Open follow-ups:** any recorded items.
 
-If the commit log shows merged work `state.md` doesn't list, say so and offer `/ai-eng:docs-sync`.
+If the commit log shows merged work `state.md` doesn't list, say so and offer the `docs-sync` skill.
 Don't silently trust it (code and git rank higher in the source-of-truth hierarchy).
