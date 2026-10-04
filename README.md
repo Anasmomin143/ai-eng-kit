@@ -42,7 +42,7 @@ scripts/
   init-project.sh             # bootstrap a project: AGENTS.md + shims + docs/
   install-skills.sh           # copy, link, or zip the skills for tools without a plugin install
   validate.sh                 # portability checks (CI runs it on every PR)
-  sync-hms-example.sh         # refreshes examples/hms/ from the live HMS root
+  sync-hms-example.sh         # refreshes examples/hms/ from the live HMS root (--to-root: the reverse)
 examples/hms/                 # A WORKED EXAMPLE — a real multi-repo NestJS + Next.js product
 AGENTS.md                     # instructions for agents working on the kit itself
 ```
