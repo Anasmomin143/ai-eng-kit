@@ -1,6 +1,8 @@
 # 0001 — Organization tenancy (not "hospital"); no RBAC and no RLS in V1
 
-**Status:** Accepted — reflects shipped code as of 2026-09-21.
+**Status:** Accepted, and reflects the shipped code as of 2026-09-21. **Point 2 is amended by
+[0007](0007-org-scoped-roles-staff-access.md)** (2026-09-29): `OrganizationAccess` now has two
+org-scoped admin roles, added at the seam described below. Points 1 and 3 stand.
 
 ## Decision
 

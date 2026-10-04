@@ -2,7 +2,7 @@
 name: hms-debug
 description: Diagnose and fix an HMS bug by root cause. Use when the user reports an HMS problem — an error, a wrong status code, a failing request, a page that misbehaves (e.g. "appointment API returns 500", "doctor list is empty", "form shows the wrong error"). Classifies the symptom to the likely layer, reproduces, inspects the specific code path, fixes minimally, and verifies.
 argument-hint: <problem description>
-allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx prisma *), Bash(curl *), Bash(git log *), Bash(git diff *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*)
+allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx prisma *), Bash(curl *), Bash(git log *), Bash(git diff *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(gh issue view *), Bash(bash .claude/skills/hms-ticket/status.sh*)
 ---
 
 # HMS debug
@@ -10,6 +10,11 @@ allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm tes
 Problem: **$ARGUMENTS**
 
 Work from symptom → cause → minimal fix. Don't guess-edit; confirm the cause in code first.
+
+**From an issue?** When the problem names one (`#53`, `backend#53`, or a URL; a bare `#53` is
+`appzad-org/backend`), read it with `gh issue view` and mark it picked up:
+`bash .claude/skills/hms-ticket/status.sh "In progress" <ref>`. Keep the ref: `hms-ship` posts the
+root cause and fix on it and moves it to *In review*.
 
 ## Step 1 — classify the symptom (HMS-specific signatures)
 
@@ -48,5 +53,6 @@ Add a regression test if the bug was in security-sensitive or booking/validation
 
 ## Step 6 — report
 
-Root cause (with `file:line`), the fix, how you verified it, and whether a doc needs a one-line update
-(e.g. a newly-discovered gotcha → the relevant `docs/*/conventions.md`).
+**Root cause** and **Fix**, 1–2 lines each (root cause with `file:line`): `hms-ship` posts exactly
+these two on the issue. Then how you verified it, and whether a doc needs a one-line update (e.g. a
+newly-discovered gotcha → the relevant `docs/*/conventions.md`). Offer `/hms-ship` to open the PR.

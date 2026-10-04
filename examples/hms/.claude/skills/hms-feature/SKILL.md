@@ -2,7 +2,7 @@
 name: hms-feature
 description: Build or change an HMS feature end-to-end (e.g. "book appointment cancellation", "add a doctor fee filter"). Use when the user asks to implement, add, or modify HMS functionality. Runs the full workflow — route context, inspect existing code, plan, implement across backend and/or webapp following the project's conventions, verify, review, and update only affected docs.
 argument-hint: <feature request>
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx prisma *), Bash(pnpm *), Bash(corepack pnpm *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(git status), Bash(git diff *), Bash(git log *)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx prisma *), Bash(pnpm *), Bash(corepack pnpm *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(git status), Bash(git diff *), Bash(git log *), Bash(gh issue view *), Bash(bash .claude/skills/hms-ticket/status.sh*)
 ---
 
 # HMS feature workflow
@@ -12,11 +12,19 @@ Request: **$ARGUMENTS**
 Follow these steps in order. **Skip steps that don't apply** (a frontend-only change does no DB work).
 Keep the change minimal and aligned with existing patterns — reuse before creating.
 
+0. **Picked an issue?** When the request names one (`#53`, `backend#53`, or a URL; a bare `#53` is
+   `appzad-org/backend`), read it (`gh issue view <n> --repo appzad-org/<repo>`): it is the
+   requirement, and its *Acceptance criteria* are the definition of done. Then mark it picked up:
+   `bash .claude/skills/hms-ticket/status.sh "In progress" <ref>`. Keep the ref for `hms-ship`
+   (*In review*) and `hms-announce` (*Ready to test*). A `needs: gh auth refresh -s project` line
+   doesn't block the work; tell the user once.
+
 1. **Route context.** Use `hms-context` to classify the request and load only the relevant files/docs.
    Do not read whole repos or the Mosaic/roadmap dirs.
 
 2. **Understand the requirement.** Restate it in one line. If it conflicts with the V1 boundary
-   (no RBAC/RLS) or tenant isolation, **stop and explain** instead of implementing.
+   (no roles beyond decision 0007's two admin roles, no permissions, no RLS) or tenant isolation,
+   **stop and explain** instead of implementing.
 
 3. **Inspect existing implementation.** Read the actual code for the touched feature (from step 1).
    Confirm current behavior from code, not docs. Note the conventions you must match

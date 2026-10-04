@@ -36,7 +36,8 @@ reference data, follow that pattern (seed in a migration) unless you introduce a
   (`appointments_active_slot ... WHERE status = 'ACTIVE'`) in migration
   `20260918190000_organization_access`. Reading only the Prisma schema will miss it. Appointment booking
   also uses **`pg_advisory_xact_lock`** inside a transaction for token numbering, relying on this index
-  as the final conflict guard (→ 409).
+  as the final conflict guard (→ 409). Staff invitations have another index like it: one `PENDING`
+  invitation per `(organization_id, lower(email))`, in migration `20260928192937_staff_access_management`.
 - **Per-org uniqueness** (`[organizationId, registrationNumber]`, `[organizationId, phoneNumber]`) is
   deliberate — a global unique was removed to avoid leaking another org's data via a 409.
 - **FKs are `onDelete: Restrict`** for appointments/patients → deleting a doctor with appointments is a

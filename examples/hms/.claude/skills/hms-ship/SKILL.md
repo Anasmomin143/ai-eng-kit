@@ -2,7 +2,7 @@
 name: hms-ship
 description: Ship finished HMS work — move it onto a fresh feature branch off origin/main in each repo that changed, test UI changes in Claude in Chrome while recording GIFs, commit, push, publish the GIFs to the repo's pr-assets branch, and open linked draft PRs with the GIFs embedded in the description as proof. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
 argument-hint: <short feature name, e.g. "organization configuration">
-allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(cp *)
+allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(cp *), Bash(gh issue view *), Bash(gh issue comment *), Bash(bash .claude/skills/hms-ticket/status.sh*)
 ---
 
 # HMS ship
@@ -33,6 +33,10 @@ For `backend` and `webapp` (and any other repo the user names):
   ```
   If `stash pop` conflicts, stop and tell the user (the stash is kept); don't resolve it silently.
 
+**Stacked PRs** (a PR whose base is another feature branch) lose their work when the base merges first:
+backend#56 and webapp#38 merged into an already-merged branch and never reached `main`. Once the base
+PR merges, retarget before anything else merges: `gh pr edit <n> --repo appzad-org/<repo> --base main`.
+
 ## 3. Stage only this feature
 
 Show `git -C <repo> status --short` and stage the feature's files by path. **Never stage** `.env*`,
@@ -54,7 +58,7 @@ skip it: list the API checks (e2e cases) under *Tests / verified* instead.
 2. **Claude in Chrome** (the user's Chrome, already signed in): one ToolSearch for `tabs_context_mcp,
    tabs_create_mcp, navigate, computer, find, browser_batch, gif_creator, read_network_requests,
    tabs_close_mcp`. `tabs_context_mcp {createIfEmpty}`, then work in that new tab.
-   Open `http://localhost:3000/home?to=<route>`. **Clerk sign-in page → stop and ask the user to sign
+   Open `http://localhost:5173/home?to=<route>`. **Clerk sign-in page → stop and ask the user to sign
    in**; never type credentials.
 3. Script the walkthrough from the issue's *Done when* list: the happy path plus the main error path.
    **Check the demo data first** (read-only SQL or the UI): seed data can have duplicate doctor names
@@ -101,7 +105,9 @@ then create the PR with them already in the body.
    walkthrough), and for the UI PR a **Demo** section, one bold caption per GIF followed by
    `![<caption>](https://github.com/appzad-org/<repo>/blob/pr-assets/<branch>/<file>.gif?raw=true)`
    (the `blob/…?raw=true` form renders for anyone with access to the private repo). No attribution
-   line.
+   line. **Working from an issue:** link it in the body: `Closes appzad-org/backend#<n>` in the PR
+   that completes it (the UI PR when both repos change), `Part of appzad-org/backend#<n>` in the
+   other one.
 3. Check the links resolve without a browser:
    `gh api repos/appzad-org/<repo>/contents/<branch>/<file>.gif?ref=pr-assets --jq .size` per GIF.
 4. Backend or other non-UI PRs: no GIFs; create them the same way without the **Demo** section.
@@ -110,7 +116,22 @@ When both repos got a PR, link them with `gh pr edit --body-file`: "Pairs with <
 and "Demo GIFs: <UI PR URL>" in the backend PR. Edit from the body file you wrote (or
 `gh pr view --json body`) so the GIF links stay.
 
-## 8. Report
+## 8. Issue status and root cause
+
+- **Status:** `bash .claude/skills/hms-ticket/status.sh "In review" <issue ref>`. No issue: pass the
+  PR URL(s) instead, so the PRs themselves are on the board. A `needs: gh auth refresh -s project`
+  line doesn't fail the ship; report it.
+- **Bug fix** (the issue is labeled `bug`, or the work came through `hms-debug`): post the root cause
+  and fix on the issue, 1–2 lines each, no more:
+  ```
+  Root cause: <1–2 lines, with file:line>
+  Fix: <1–2 lines> (<PR URLs>)
+  ```
+  Write it to a scratch file, then `gh issue comment <n> --repo appzad-org/<repo> --body-file <file>`.
+  No issue: put the same two lines at the top of the PR body's **Details** instead.
+
+## 9. Report
 
 Branch, commit hash, PR URL and CI (`gh pr checks`, read once) per repo; which GIFs were embedded
-where; demo data you created or changed; anything skipped. Then offer `/hms-announce`.
+where; the issue's new status and the root-cause comment link (bug fixes); demo data you created or
+changed; anything skipped. Then offer `/hms-announce` (marks the PRs ready, *Ready to test*).

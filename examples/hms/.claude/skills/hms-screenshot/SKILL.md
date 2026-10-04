@@ -23,8 +23,8 @@ unasked.
 ## 2. Capture
 
 1. `tabs_context_mcp` (createIfEmpty), then `tabs_create_mcp` for a fresh tab.
-2. Navigate to `http://localhost:3000/home?to=<route>`. `/home` forwards into the user's last-visited
-   org, so no slug is needed.
+2. Navigate to `http://localhost:5173/home?to=<route>`. `/home` forwards to the user's first org's
+   host (`{slug}.localhost:5173`), so no slug is needed.
 3. Wait for the data to load (screenshot until the loading spinner is gone), scroll to the top, take
    the screenshot, and show it to the user.
 

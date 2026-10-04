@@ -40,5 +40,5 @@ The built-vs-planned index and known follow-ups. Primary source for the report.
 - **Open follow-ups:** the recorded items (e.g. rotate the committed Clerk secret).
 
 **Staleness:** if the commit log shows merged work that `state.md` doesn't list, or the script reports
-kit-example drift, say so and offer `/hms-docs-sync`. Don't silently trust the doc (code and git rank
-higher in the source-of-truth hierarchy).
+kit-example drift, say so and offer `/hms-docs-sync` (stale docs) or `/hms-sync` (kit drift; it syncs
+both ways). Don't silently trust the doc (code and git rank higher in the source-of-truth hierarchy).

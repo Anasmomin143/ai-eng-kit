@@ -26,12 +26,14 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
   - Record belongs to another org → **404** (filtered out by the service query)
 - **Never accept `organization_id` / `created_by` / `updated_by` from the body** — the pipe rejects
   unknown fields (400), and the server sets these from `req.org.id` / `req.auth`.
+- A new user's first request creates their user row from Clerk. If Clerk fails → **503
+  `user_sync_unavailable`**: nothing is created, and the next request retries.
 
 ## DTOs & validation
 
 - `class-validator` + `class-transformer`, one `*.dto.ts` per module. Enums imported from the generated
   Prisma client (`../generated/prisma/enums.js`).
-- Custom regexes: date `YYYY-MM-DD`; time slot `([01]\d|2[0-3]):[03]0:00` (on the 30-min grid).
+- Custom regexes: date `YYYY-MM-DD`; time slot `([01]\d|2[0-3]):[0-5][05]:00` (5-minute steps).
 - Every list caps `page_size` at 100 (`@Max(100)`).
 - An image sent as a data URL (report logo / letterhead, doctor signature) is checked in the service
   with `checkImage` (`src/common/image.ts`): real PNG/JPEG bytes only, because the PDF renderer loads
@@ -43,7 +45,9 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
 ## Errors
 
 - Thrown as Nest built-ins: `BadRequestException` 400, `UnauthorizedException` 401,
-  `ForbiddenException` 403, `NotFoundException` 404, `ConflictException` 409. No custom filters.
+  `ForbiddenException` 403, `NotFoundException` 404, `ConflictException` 409. The one global filter,
+  `SafeExceptionFilter`, turns any **non-HTTP** error into a plain 500 and logs it as class, code and
+  stack only, because a Prisma error message can carry patient data.
 - **429** comes only from `@UserThrottle(n)` (`src/common/user-throttle.ts`): `n` calls a minute per
   signed-in user, on the routes that send an email or render a PDF (invite, resend, prescription PDF,
   layout preview). Nothing else is rate-limited. See
@@ -57,12 +61,20 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
 
 ## Endpoint map (current)
 
-Org-independent: `GET /me`, `GET /orgs`, `POST /orgs`, `GET /hms/specializations`.
+Public (no token): `GET /health`.
+Org-independent: `GET /me`, `GET /orgs`, `POST /orgs` (`SUPER_ADMIN` somewhere), `GET /hms/specializations`.
 Org-scoped (need `X-Org-Id`):
 - `GET|POST /hms/staff/doctors`, `GET|PATCH|DELETE /hms/staff/doctors/:id`,
   `GET /hms/staff/doctors/:id/slots/:date`
 - `GET|POST /hms/patient/appointments`, `GET|PATCH|DELETE /hms/patient/appointments/:id`
+- `GET|POST /hms/patient/patients`, `GET /hms/patient/patients/search_patients`,
+  `GET|PATCH|DELETE /hms/patient/patients/:id`
+- `GET|POST /hms/patient/outpatients`, `GET|PATCH|DELETE /hms/patient/outpatients/:id`,
+  `GET /hms/patient/outpatients/:id/prescription` (PDF)
+- `GET|PUT /hms/organization/report-layouts/:type`, `POST …/:type/preview` (only `op_prescription`)
 - `GET|PATCH /hms/organization/configuration` (the org's own profile; edit-only, no `:id`/POST)
 - `GET /hms/dashboard?days=1|7|30|90` (the period's analytics vs the period before, + today's appointments; read-only)
+- `GET /hms/organization/members`, `DELETE …/members/:userId`, `GET|POST /hms/organization/invitations`,
+  `POST …/invitations/:id/resend`, `DELETE …/invitations/:id` (also behind `OrgAdminGuard`)
 
 Full descriptions live in `backend/README.md`.

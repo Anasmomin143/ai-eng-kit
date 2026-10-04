@@ -12,9 +12,12 @@ and appointments within one org. V1 is a complete, usable product built incremen
 ## V1 boundary (do not cross without an explicit new-version decision)
 
 - **Organization tenancy** via the `X-Org-Id` header + `OrganizationAccess` (ACTIVE-or-not).
-- **NO RBAC** — no roles, no permissions in V1. **NO RLS** — isolation is application-level.
-- The architecture stays extensible so roles/RLS can be added later at the `OrganizationAccess` seam
-  **without re-architecting**. See `docs/decisions/0001-org-tenancy-not-hospital-no-rbac.md`.
+- **Two org-scoped roles only** (`SUPER_ADMIN`, `ADMIN` on `OrganizationAccess`). They gate staff
+  access (members/invitations) and org creation, nothing else: every member is an admin, and all other
+  routes ask only ACTIVE-or-not. **No permission system. NO RLS**: isolation is application-level.
+- The roles were added at the `OrganizationAccess` seam without re-architecting. Any further role,
+  permission, or RLS is a new-version decision. See `docs/decisions/0001-org-tenancy-not-hospital-no-rbac.md`
+  and `docs/decisions/0007-org-scoped-roles-staff-access.md`.
 - Add infra (Docker, Redis/BullMQ, S3, OpenAI/pgvector, Swagger, rate-limiting) **only when a feature
   needs it** — not speculatively.
 
@@ -40,9 +43,10 @@ task is about the template.
 - Identity is Clerk `user_id` (**never email**). The org is **server-derived** — never accept
   `organization_id`/`created_by`/`updated_by` from a request body.
 - Frontend: slug = routing, **id = authorization**. Backend calls go from the browser: `useApi` gets the
-  Clerk token per request (`getToken()`, never persisted by app code); `OrgGate` resolves the URL slug to
-  an org the user can access, and `useOrgApi`/`useOrgQuery` send its **id** as `X-Org-Id`. The client
-  only selects; the backend `OrgAccessGuard` decides.
+  Clerk token per request (`getToken()`, never persisted by app code); each org is served at
+  `{slug}.<root domain>`, `OrgGate` resolves the host's slug to an org the user can access, and
+  `useOrgApi`/`useOrgQuery` send its **id** as `X-Org-Id`. The client only selects; the backend
+  `OrgAccessGuard` decides.
 
 ## Key commands
 
@@ -57,7 +61,7 @@ npm test                                 # unit (Vitest)
 npm run test:e2e                         # e2e (needs local Postgres)
 
 # webapp (pnpm; `corepack pnpm` if pnpm isn't on PATH)
-cd webapp && pnpm dev                    # :3000 (needs webapp/.env)
+cd webapp && pnpm dev                    # :5173 (needs webapp/.env)
 pnpm exec eslint .                       # check-only (the `lint` script runs --fix)
 pnpm test                                # unit + component (Vitest, jsdom)
 
