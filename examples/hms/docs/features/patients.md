@@ -25,6 +25,9 @@ Register and manage patients in an organization. Each patient gets an org-scoped
   from the OP; busy/error per row). No visits → an empty state with **Register OP**
   (`outpatients/new?patient=<id>`, which preselects the patient). The prescription is edited from the
   OP page, not from this list.
+- **Duplicate warning** on registration: if a patient with the same name *and* mobile already exists,
+  the form warns but still lets you save. A shared phone alone isn't a duplicate (families share one).
+  See `findDuplicate`/`isDuplicate` in `actions.ts` (webapp#34).
 - Create / edit / delete. Delete is a **hard delete** and is **blocked (409) if the patient has
   appointments or OP visits** (FK `Restrict`) — the UI surfaces this as `?error=has-appointments`.
 - **Patient ID** comes from `organizations.patient_counter`, incremented in the create transaction, so a
@@ -56,7 +59,7 @@ Register and manage patients in an organization. Each patient gets an org-scoped
   `[id]/edit/page.tsx` (edit) · `[id]/created`, `[id]/updated` (success panels via
   `saved.tsx`) · `patient-form.tsx` (two-column form: basic/contact/personal/address on the left,
   Health / Emergency / Identity / Insurance on the right; `NewPatient` reads `?appointment=`; the
-  free-text `address` sits above city/state/pincode) · `actions.ts` (`savePatient`, `deletePatient`).
+  free-text `address` sits above city/state/pincode) · `actions.ts` (`savePatient`, `findDuplicate`, `deletePatient`).
 
 ## Gotchas
 

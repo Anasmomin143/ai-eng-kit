@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Start / stop / check the HMS dev servers (backend :8080, webapp :3000).
+# Start / stop / check the HMS dev servers (backend :8080, webapp :5173).
 #
 #   bash .claude/skills/hms-dev/dev.sh up        # preflight, migrate, start both, health-check
-#   bash .claude/skills/hms-dev/dev.sh down      # stop only what runs on :8080 / :3000
+#   bash .claude/skills/hms-dev/dev.sh down      # stop only what runs on :8080 / :5173
 #   bash .claude/skills/hms-dev/dev.sh restart
 #   bash .claude/skills/hms-dev/dev.sh status
 #
@@ -17,7 +17,7 @@ DIR="${HMS_DEV_DIR:-$ROOT/.dev-logs}"
 mkdir -p "$DIR"
 
 BACKEND_PORT=8080
-WEBAPP_PORT=3000
+WEBAPP_PORT=5173
 BACKEND_ENV_KEYS="PORT RDB_HOST RDB_PORT RDB_NAME RDB_USER RDB_PASSWORD CLERK_SECRET_KEY CLERK_AUTHORIZED_PARTIES"
 WEBAPP_ENV_KEYS="NEXT_PUBLIC_API_URL NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY"
 
@@ -94,7 +94,8 @@ probe() { # url codes...
 
 health() {
   local b w
-  b="$(probe "http://localhost:$BACKEND_PORT/api/v1" 401)"
+  # /me, not /health: a 401 there proves both that the backend is up and that the Clerk guard is on.
+  b="$(probe "http://localhost:$BACKEND_PORT/api/v1/me" 401)"
   w="$(probe "http://localhost:$WEBAPP_PORT/" 307 200)"
   # 401: backend up and the Clerk guard is on. 307/200: webapp up (redirects to sign-in or home).
   [ "$b" = "401" ] && say "ok    backend  http://localhost:$BACKEND_PORT/api/v1  ($b)" || say "WARN  backend answered $b (expected 401)"

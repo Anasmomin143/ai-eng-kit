@@ -17,8 +17,8 @@ first; if a gate doesn't apply, skip it silently.
 2. **Architecture fit** — matches existing patterns? Thin controller / service logic;
    `controller`/`service`/`dto`/`module` layout; ESM `.js` imports. Frontend: thin `page.tsx` around a
    client component, reads via `useOrgQuery`, writes via a `saveX(api, form)` helper in `actions.ts`
-   with `useOrgApi()`. No new abstraction or infra that isn't needed. No RBAC/RLS introduced (V1
-   boundary).
+   with `useOrgApi()`. No new abstraction or infra that isn't needed. No new roles, permissions,
+   or RLS beyond the two admin roles of decision 0007 (V1 boundary).
 3. **Tenant isolation** (the critical one — there is no RLS safety net):
    - Every new/changed backend Prisma query is **filtered by `organizationId`**.
    - No endpoint accepts `organization_id`/`created_by`/`updated_by` from the body.

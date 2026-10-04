@@ -26,13 +26,20 @@ PlatformUser ──< OrganizationAccess >── Organization
   `city`, `state`, `pincode` — all nullable) and **clinic hours** (`opensAt`, `closesAt`,
   `closedWeekdays` — informational, not enforced), edited in place via
   `GET|PATCH /hms/organization/configuration`. `patientCounter` hands out patient numbers.
-- **`OrganizationAccess`** (`organization_access`) — join of user↔org, unique `[userId, organizationId]`,
-  `status` ∈ {`ACTIVE`, `REMOVED`}. **This is the whole access model — no roles, no permissions.**
+- **`OrganizationAccess`** (`organization_access`): the user↔org join, unique `[userId, organizationId]`.
+  `status` ∈ {`ACTIVE`, `REMOVED`}, and `role` ∈ {`SUPER_ADMIN`, `ADMIN`}, org-scoped. Every member is an
+  admin. It also records who added or removed the member (`createdBy`, `removedBy`; a null `createdBy`
+  marks the org's creator). There are no permissions. See
+  [../decisions/0007-org-scoped-roles-staff-access.md](../decisions/0007-org-scoped-roles-staff-access.md).
+- **`OrganizationInvitation`** (`organization_invitations`): a pending invite for an email with no HMS
+  account yet. `status` ∈ {`PENDING`, `ACCEPTED`, `REVOKED`}, the `role` it grants, and the Clerk
+  invitation id. It is activated on the user's first sign-in. See
+  [../features/staff-access.md](../features/staff-access.md).
 - **`Specialization`** (`specializations`) — reference data, global (same for every org). **25 rows
   seeded inside migration `20260917025624_doctors`** (id 8 = "General Practitioner/Family Physician").
   M:N with Doctor.
 - **`Doctor`** (`doctors`) — belongs to one org. Has `registrationNumber`, `fee`, `experience`,
-  `timeSlots String[]` (HH:MM:SS, 30-min grid), M:N specializations, optional `signature` (base64
+  `timeSlots String[]` (HH:MM:SS, 5-minute steps), M:N specializations, optional `signature` (base64
   image, printed on prescriptions), audit cols. `age` is **computed** from `dob` (helper `age()` in
   `doctors.service.ts`), not stored.
 - **`Patient`** (`patients`) — belongs to one org; full CRUD at `hms/patient/patients`. `patientNumber`
@@ -53,7 +60,8 @@ PlatformUser ──< OrganizationAccess >── Organization
 ## Enums
 
 `UserStatus {active, suspended}` · `Gender {MALE, FEMALE, NOT_TO_SAY}` ·
-`OrganizationAccessStatus {ACTIVE, REMOVED}` · `Weekday {MONDAY … SUNDAY}` ·
+`OrganizationAccessStatus {ACTIVE, REMOVED}` · `OrganizationAccessRole {SUPER_ADMIN, ADMIN}` ·
+`OrganizationInvitationStatus {PENDING, ACCEPTED, REVOKED}` · `Weekday {MONDAY … SUNDAY}` ·
 `Honorific {Mr, Mrs, Ms, Master, Baby, Bo}` · `Occupation` · `BloodGroup` ·
 `AppointmentStatus {ACTIVE, COMPLETED, CANCELLED, NO_SHOW}` · `VisitMode {DIRECT, FOLLOW_UP, APPOINTMENT}` ·
 `ReferenceType {DIRECT, REFERRAL}` · `PaymentMode {SELF, CASH, CARD, UPI, NETBNK, CHEQUE}`.
@@ -71,5 +79,5 @@ PlatformUser ──< OrganizationAccess >── Organization
 
 ## Not modeled yet
 
-No lab, pharmacy, billing beyond the OP bill, invitations, departments, or roles/permissions. These
+No lab, pharmacy, billing beyond the OP bill, departments, non-admin roles, or permissions. These
 are roadmap/future scope (see `roadmap/hms-v1/ROADMAP.md`).

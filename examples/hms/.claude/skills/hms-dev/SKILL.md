@@ -1,6 +1,6 @@
 ---
 name: hms-dev
-description: Start, stop, restart, or check the HMS dev servers (backend :8080, webapp :3000) with a preflight (env keys, Postgres, lockfile, Prisma migrations) and health checks. Use when the user says run/start/restart the app, "is it running", or before anything that needs the app up (screenshots, manual testing).
+description: Start, stop, restart, or check the HMS dev servers (backend :8080, webapp :5173) with a preflight (env keys, Postgres, lockfile, Prisma migrations) and health checks. Use when the user says run/start/restart the app, "is it running", or before anything that needs the app up (screenshots, manual testing).
 argument-hint: [up|down|restart|status]
 allowed-tools: Read, Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(tail *)
 ---
@@ -24,7 +24,7 @@ What the script does:
   Already-running servers are left alone.
 - **Health**: waits for the ports, then polls until backend answers 401 (up, Clerk guard on) and the
   webapp answers 307/200.
-- **Stop**: kills only its own process groups and whatever listens on :8080/:3000. Never matches by
+- **Stop**: kills only its own process groups and whatever listens on :8080/:5173. Never matches by
   process name, so other projects' dev servers are safe.
 
 Report the script's `ok`/`FAIL`/`WARN` lines plainly. On `FAIL`, show the last lines of the named log

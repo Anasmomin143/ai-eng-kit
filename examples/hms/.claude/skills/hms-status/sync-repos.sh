@@ -28,6 +28,14 @@ for dir in "$ROOT"/*/; do
   branch="$(g rev-parse --abbrev-ref HEAD)"
   changes="$(g status --porcelain | wc -l | tr -d ' ')"
 
+  # A pull across a commit that stops tracking a file deletes the local copy, even though it is
+  # gitignored from then on (backend#34/webapp#21 did this to .env). Keep local env files across
+  # the switch/pull and put back any that disappear.
+  keep="$(mktemp -d)"
+  for f in "$dir"/.env*; do
+    [ -f "$f" ] && [ "${f##*/}" != ".env.example" ] && cp -p "$f" "$keep/"
+  done
+
   if [ "$changes" -gt 0 ]; then
     result="DIRTY"
     detail="on $branch, $changes uncommitted change(s)"
@@ -44,6 +52,14 @@ for dir in "$ROOT"/*/; do
       result="FAILED"; detail="switch/pull: ${err%%$'\n'*}"
     fi
   fi
+
+  restored=""
+  for f in "$keep"/.env*; do
+    [ -f "$f" ] || continue
+    [ -e "$dir/${f##*/}" ] || { cp -p "$f" "$dir/"; restored="$restored ${f##*/}"; }
+  done
+  rm -rf "$keep"
+  [ -n "$restored" ] && detail="$detail; restored$restored"
 
   now="$(g rev-parse --abbrev-ref HEAD)"
   counts="$(g rev-list --left-right --count "$now...origin/$now" 2>/dev/null)"
@@ -64,8 +80,9 @@ printf '%s\n' "$LOGS"
 
 # Kit drift: the kit's examples/hms is the only versioned copy of the HMS root
 # (AGENTS.md + its CLAUDE.md/GEMINI.md shims, docs/, .claude/skills/), so flag when it lags behind.
+# hms-sync (HMS_SYNC_SKIP_KIT=1) does its own, two-way, kit step.
 KIT="$ROOT/ai-engineering-kit"
-if [ -d "$KIT/examples/hms" ]; then
+if [ -d "$KIT/examples/hms" ] && [ -z "${HMS_SYNC_SKIP_KIT:-}" ]; then
   drift=$(
     {
       for f in AGENTS.md CLAUDE.md GEMINI.md; do diff -q "$ROOT/$f" "$KIT/examples/hms/$f"; done
@@ -77,6 +94,6 @@ if [ -d "$KIT/examples/hms" ]; then
   if [ "$drift" -eq 0 ]; then
     echo "kit example: in sync with the HMS root"
   else
-    echo "kit example: $drift difference(s) -> run: bash ai-engineering-kit/scripts/sync-hms-example.sh"
+    echo "kit example: $drift difference(s) -> run /hms-sync (bash .claude/skills/hms-sync/sync.sh)"
   fi
 fi

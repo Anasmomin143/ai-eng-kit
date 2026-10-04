@@ -24,16 +24,24 @@ invocations below are Claude Code's; other agents pick a skill from its descript
 | `hms-feature` | `/hms-feature <request>` | End-to-end feature workflow (route → build → verify → review → doc update → report). |
 | `hms-review` | `/hms-review` | Quality gates on the current diff (correctness, tenant isolation, security, UX, regression). |
 | `hms-debug` | `/hms-debug <problem>` | Systematic root-cause from the symptom (status code / error), minimal fix, verify. |
+| `hms-ticket` | `/hms-ticket <what>` | Writes a ticket from the code (Summary, Current/Expected behavior, Backend, Frontend, Acceptance criteria, Out of scope) and, on a yes, creates it **always in `appzad-org/backend`**, whichever repos it touches; puts it on the board. |
 | `hms-status` | `/hms-status` | Syncs **every** repo under `HMS/` to `main` in one script call (asks about dirty ones), then reports built-vs-planned from `docs/progress/state.md`. |
-| `hms-ship` | `/hms-ship <feature>` | Fresh `feature/*` branch off `origin/main` per changed repo → stage only the feature → verify → test UI changes in Claude in Chrome, recording GIFs → commit → push → GIFs pushed to the repo's `pr-assets` branch → linked draft PRs created with the GIFs already in the UI PR's description (no browser upload, no AI attribution). |
-| `hms-announce` | `/hms-announce` | Short plain team message with the PR links and check status. Output only. |
+| `hms-ship` | `/hms-ship <feature>` | Fresh `feature/*` branch off `origin/main` per changed repo → stage only the feature → verify → test UI changes in Claude in Chrome, recording GIFs → commit → push → GIFs pushed to the repo's `pr-assets` branch → linked draft PRs created with the GIFs already in the UI PR's description (no browser upload, no AI attribution) → issue to *In review*, and for a bug a root cause + fix comment on it (1–2 lines each). |
+| `hms-announce` | `/hms-announce` | Marks PRs with passing checks ready (out of draft) and their issue *Ready to test*, then writes a short plain team message with the PR links. The message is output only. |
+| `hms-sync` | `/hms-sync` | Every repo to its default branch and pulled (asks about dirty ones), the kit's `examples/hms` synced with the HMS root in whichever direction changed (conflicts reported, never overwritten), and merged PRs that never reached `main` flagged. |
 | `hms-dev` | `/hms-dev [up\|down\|restart\|status]` | Preflight (env keys, Postgres, lockfile, migrations), start/stop both servers, health checks. |
 | `hms-seed` | `/hms-seed` | Realistic demo data for your org in the local DB (`npm run db:seed`); dry run first, clear only with a yes. |
 | `hms-docs-sync` | `/hms-docs-sync` | Drift report (merged PRs vs `state.md`, routes vs README, missing feature docs, kit copy), then smallest doc fixes. |
 | `hms-screenshot` | `/hms-screenshot <route> [PR#]` | Screenshot a page from your logged-in Chrome; optionally attach it to a PR comment (asks before posting). |
 
-Typical chains: `hms-feature` → `hms-ship` → `hms-announce` (+ `hms-screenshot` for UI);
-`hms-status` → `hms-docs-sync`.
+Typical chains: `hms-ticket` → `hms-feature <issue>` (or `hms-debug <issue>`) → `hms-ship` →
+`hms-announce` (+ `hms-screenshot` for UI); `hms-sync` → `hms-status` → `hms-docs-sync`.
+
+**Issue status.** Issues move on the team's GitHub Project board (Status field):
+picked up (`hms-feature`/`hms-debug`) → *In progress*; PR opened (`hms-ship`) → *In review*;
+announced (`hms-announce`) → *Ready to test*. Closing it stays with the tester. All of them call
+`.claude/skills/hms-ticket/status.sh`, which needs the gh `project` scope once:
+`gh auth refresh -s project`. A missing scope is reported, never blocks the work.
 
 Each skill is intentionally small and pulls detail from `docs/` on demand (progressive disclosure)
 rather than embedding it. Skills auto-trigger on their `description`, or you can call them by name.
@@ -76,7 +84,7 @@ rather than embedding it. Skills auto-trigger on their `description`, or you can
 cd backend && npx prisma generate && npx prisma migrate deploy && npm run start:dev   # :8080
 
 # webapp   (needs webapp/.env with API_URL + Clerk keys)
-cd webapp && npm run dev                                                              # :3000
+cd webapp && pnpm dev                                                                 # :5173
 ```
 
 Backend tests: `npm test` (unit, Vitest), `npm run test:e2e` (needs local Postgres). Lint: `npm run lint`

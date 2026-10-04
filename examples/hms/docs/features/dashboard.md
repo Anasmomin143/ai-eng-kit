@@ -23,8 +23,8 @@ It informs; it never edits. Work (booking, status changes) happens on the lists.
   and its list agree. OPs saved without a payment or visit mode can't be filtered to, so those chips
   aren't links.
 - **Collections** count each OP's payable amount, or its final amount when none was entered.
-  Collections are **visible to every staff member** (V1 has no roles). Hide them behind a role when
-  roles arrive.
+  Collections are **visible to every staff member** (every member is an admin; there is no lower
+  role yet). Hide them behind a role when a non-admin role arrives.
 - States: skeletons while loading, the last period dimmed while another loads, and a route `error.tsx`
   with **Try again** if the load fails.
 

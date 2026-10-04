@@ -23,13 +23,20 @@ the light/dark theme; its `SERIES` colors are the fixed categorical order), not 
 
 ## Auth & middleware
 
+- **Each org has its own hostname**: `{slug}.<root domain>` (`NEXT_PUBLIC_ROOT_DOMAIN`, locally
+  `localhost:5173`; parsing and URL helpers in `lib/org-host.ts`). Pages still live under
+  `app/(hms)/(shell)/org/[slug]/`. Links inside an org are host-relative (no `/org/<slug>` prefix), and
+  another org is another host, so switching is a full page load (`orgUrl()`).
 - **`proxy.ts` is the middleware** (Next 16 renamed `middleware.ts` → `proxy.ts`). It requires a Clerk
-  session on all routes except `/sign-in*` and `/sign-up*`, and redirects legacy bare paths
-  (`/doctors`, `/appointments`, …) → `/home`.
-- **`/home`** (`app/(hms)/home/home-redirect.tsx`) is the landing page. There's no picker: it goes
-  straight into the last-visited org (`localStorage`, `LAST_ORG_KEY`) or the first one the user can
-  access, on its **Dashboard** (`?to=` picks another page within it). With no orgs it shows the create-org form. Switching and
-  creating orgs happens in the **profile dropdown** (org list + `create-org-modal`).
+  session on all routes except `/sign-in*` and `/sign-up*`. On an org host it rewrites `/<path>` to
+  `/org/<slug>/<path>`. It 308-redirects `www.<org>.<root>` to `<org>.<root>`. It returns **404** for
+  unknown hosts and for old `/org/...` URLs, so each page has one URL. On the root host it redirects
+  legacy bare paths (`/doctors`, `/appointments`, …) → `/home`.
+- **`/home`** (`app/(hms)/home/home-redirect.tsx`, root host) is the landing page. There's no picker:
+  it goes to the **first** org the user can access, on its **Dashboard** (`?to=` picks another page
+  within it). There's no "last visited" org, because `localStorage` is per host. With no orgs it shows
+  **No Organization Access** (`components/hms/no-org-access.tsx`). Switching and creating orgs happens
+  in the **profile dropdown** (org list + `create-org-modal`).
 - The Clerk token is fetched **per request in the browser** (`useApi` → Clerk `getToken()`) and sent as
   the `Authorization` header. App code never stores it.
 - `CLERK_SECRET_KEY` is server-only: `proxy.ts` (the Clerk middleware) is the one thing that reads it.
@@ -50,8 +57,10 @@ the backend allows the origin via CORS).
 - **`lib/org.tsx`**: `OrgContext` + `useOrg()`; `useOrgApi()` / `useOrgQuery()` are `useApi`/`useQuery`
   bound to the current org's **id**. **Slug is routing; id is authorization.**
 - **`components/hms/org-gate.tsx`**: every page under `org/[slug]` renders inside `OrgGate`, which
-  resolves the slug through `GET /orgs` (only the user's orgs) and 404s if it isn't one of them, so
-  there's never a fallback org. The client only selects; the backend `OrgAccessGuard` decides.
+  resolves the host's slug through `GET /orgs` (only the user's orgs). When the slug isn't one of them
+  it shows **No Organization Access**, which lists only the user's own orgs, so an unknown slug and a
+  forbidden one look the same. There's never a fallback org. The client only selects; the backend
+  `OrgAccessGuard` decides.
 
 ## Rendering & mutation pattern
 
@@ -80,16 +89,17 @@ the backend allows the origin via CORS).
 
 ## States
 
-- `components/hms/loading.tsx` is the shared loading state. Only the dashboard (the landing page) has an
-  `error.tsx` boundary; elsewhere a failed `useQuery` throws to Next's default boundary. Field errors render inline; empty tables show
-  a "No … found." row.
+- `components/hms/loading.tsx` is the shared loading state. A failed `useQuery` throws to
+  `app/(hms)/error.tsx`, an error card with **Try again** / **Go to home**. The dashboard keeps its own
+  route `error.tsx`. Field errors render inline; empty tables show a "No … found." row. Deleting the
+  last row on the last page steps back a page.
 
 ## Tooling
 
 - **pnpm** (`packageManager` field; use `corepack pnpm` if pnpm isn't on PATH). CI installs with
   `--frozen-lockfile`, so keep `pnpm-lock.yaml` in sync after dependency changes (`package-lock.json`
   also exists but CI ignores it).
-- Scripts: `dev` (`next dev --turbopack`), `build`, `start`, `lint` (**runs `eslint --fix`**, so for
+- Scripts: `dev` (`next dev --turbopack -p 5173`), `build`, `start`, `lint` (**runs `eslint --fix`**, so for
   checking use `pnpm exec eslint .`), `format`, `test` / `test:cov` (Vitest).
 - **Vitest** runs in jsdom with Testing Library (`vitest.config.ts`, `vitest.setup.ts`). Tests sit next
   to the code as `*.test.ts(x)`; mock Clerk and `next/navigation` as in
