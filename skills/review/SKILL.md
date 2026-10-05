@@ -18,7 +18,9 @@ instructions live) and `docs/*/conventions.md`.
 1. **Correctness** — satisfies the requirement and handles the obvious edge cases.
 2. **Architecture fit** — matches the project's established patterns (module layout, contract shape,
    data-fetch/mutation pattern, import style); no new abstraction or infra that isn't needed; no boundary
-   the project declared off-limits is crossed.
+   the project declared off-limits is crossed. Flag what could be deleted: a reinvented standard-library
+   or framework feature, an unneeded dependency, a speculative abstraction, an option nobody uses (where,
+   what to cut, what replaces it).
 3. **Isolation / tenancy** (if the project is multi-tenant or has access boundaries) — every new/changed
    data access respects the isolation rule the project states (e.g. scoping every query by the tenant
    key); no client-supplied field can override server-derived identity/tenant; access re-checked where

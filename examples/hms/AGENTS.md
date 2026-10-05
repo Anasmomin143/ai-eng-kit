@@ -72,6 +72,11 @@ bash scripts/verify-ci.sh                # backend: add --no-e2e without local P
 ## Engineering rules
 
 1. **Inspect before modifying; reuse before creating; minimum context; smallest change that works.**
+   Before writing code, stop at the first step that holds: does it need building at all → does it
+   already exist in this codebase → does the standard library or platform do it → does an installed
+   dependency do it → only then write the minimum code. Never trim validation, `organizationId`
+   scoping, error handling, or the tests the testing rules below ask for. Mark a deliberate shortcut
+   with a `// ponytail: <limit>; <upgrade path>` comment.
 2. **Code is the source of truth.** When a doc disagrees with code, fix the doc and say so
    (hierarchy: code → schema/migrations → tests → READMEs → `docs/` → roadmap → archived notes).
 3. Backend: **every service query filters by `organizationId`** (there is no RLS safety net). Thin
