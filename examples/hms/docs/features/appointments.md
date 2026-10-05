@@ -10,16 +10,26 @@ details it was booked with; it never creates or edits a patient record (see [pat
   `date_from`/`date_to` filters.
 - The **dashboard** lists today's appointments by slot, **read-only** (status badge, no actions), and
   charts the period's appointments by status and slot ([dashboard.md](dashboard.md)).
-- **Book (POST):** validates the doctor exists in the org and the slot is one the doctor offers,
-  **links a registered patient only if exactly one patient in the org has that phone** (otherwise
-  `patient_id` stays null), assigns a server-side `token_number`, and creates the appointment with
-  `status = ACTIVE`. The booking form's patient picker uses `patients/search_patients`. Booking is **concurrency-safe**: a transaction takes a
+- **No past slots:** a slot whose start (`appointment_date` + `time_slot`, India time) is at or
+  before now is rejected with **400** `Appointment date and time cannot be in the past`, keyed
+  `{ appointment_date }` for a past day or `{ time_slot }` for an earlier slot today. The slots
+  endpoint never offers one (a past date returns `[]`).
+- **Book (POST):** two steps in the UI. **1. Search patient** (`patients/search_patients`, debounced):
+  pick a registered patient, or *Continue without patient* for a direct appointment. **2. Appointment**
+  form, prefilled from the picked patient's full record (`patients/:id`) and still editable; a chip
+  shows who was picked, with *Change* back to step 1. The backend validates the doctor exists in the
+  org, the slot is one the doctor offers and has not started, and links **the picked `patient`**
+  (must be in this org, else **404** `{ patient: "Patient not found" }`) or, without one, **a
+  registered patient only if exactly one patient in the org has that phone** (otherwise `patient_id`
+  stays null). It assigns a server-side `token_number` and creates the appointment with
+  `status = ACTIVE`. Booking is **concurrency-safe**: a transaction takes a
   `pg_advisory_xact_lock` for token sequencing and relies on the **partial unique index**
   (`WHERE status='ACTIVE'`) as the final guard → **409** ("This appointment slot is no longer
   available.") if the slot is already taken.
 - **Edit (PATCH):** partial; re-checks availability when doctor/date/slot changes (409 on conflict).
-  Only an `ACTIVE` appointment can change doctor/date/slot (400 per changed field otherwise); unchanged
-  values, which the edit form always resends, are fine, so patient details stay editable.
+  Only an `ACTIVE` appointment can change doctor/date/slot (400 per changed field otherwise), and only
+  to a slot that has not started; unchanged values, which the edit form always resends, are fine, so
+  patient details of a past appointment stay editable. PATCH never takes `patient`.
   Only a **changed** phone number re-runs the patient link — the edit form resends the phone every
   time, so an unchanged one keeps the link (including one made by registering from the appointment).
 - **Response:** `patient` holds the booked details (incl. `honorific`) plus the link — `patient.id` and
@@ -48,9 +58,11 @@ details it was booked with; it never creates or edits a patient record (see [pat
 - `appointments.dto.ts` — `AppointmentDto`, `AppointmentListQuery`.
 
 **Frontend** (`webapp/app/(hms)/(shell)/org/[slug]/appointments/`):
-- `page.tsx` + `appointments-list.tsx` (list) · `new/page.tsx` (book) · `[id]/page.tsx` + `detail.tsx`
+- `page.tsx` + `appointments-list.tsx` (list) · `new/page.tsx` (book: `NewAppointment` holds the
+  step, `patient-step.tsx` is step 1) · `[id]/page.tsx` + `detail.tsx`
   (read-only detail) · `[id]/edit/page.tsx` (edit) · `[id]/created`, `[id]/updated` (success panels via
-  `saved.tsx`) · `appointment-form.tsx` (client form: patient picker + dynamic slot picker) ·
+  `saved.tsx`) · `appointment-form.tsx` (client form: picked-patient chip + dynamic slot picker; the
+  date picker disables days before today, India time) ·
   `actions.ts` (`saveAppointment`, `setAppointmentStatus`, `deleteAppointment`, `getSlots`).
   `patientAction()` (in `appointment-form.tsx`) is the shared Register / View patient menu item;
   `status.tsx` holds the status change shared by list and detail: `useStatusChange()` (confirm,
@@ -63,7 +75,8 @@ details it was booked with; it never creates or edits a patient record (see [pat
 
 - The slot-conflict guarantee is the **SQL-only partial unique index** — not visible in
   `schema.prisma` (see [../database/conventions.md](../database/conventions.md)).
-- The frontend maps **409 → `time_slot` conflict** and **404 → unknown `doctor`** into field errors; keep
-  those status meanings stable.
+- The frontend maps **409 → `time_slot` conflict** and a plain-string **404 → unknown `doctor`** into
+  field errors; field-keyed messages (`{ patient }`, `{ appointment_date }`, `{ time_slot }`) pass
+  straight through. Keep those meanings stable.
 - Phones may be shared by several patients, so a phone links a patient only when it is unambiguous;
   booking never modifies the patient record.

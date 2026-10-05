@@ -51,7 +51,9 @@ All backend calls go **from the browser** straight to `NEXT_PUBLIC_API_URL` (vis
 the backend allows the origin via CORS).
 
 - **`lib/api.ts`**: `useApi()` returns `api(path, init, orgId?)`, which adds the token and, when given,
-  `X-Org-Id`. Base `${API_URL}/api/v1`, `cache: "no-store"`, returns the **raw `Response`**.
+  `X-Org-Id`. Base `${API_URL}/api/v1`, `cache: "no-store"`, returns the **raw `Response`**. Bodies
+  are JSON (`Content-Type: application/json`) except a `FormData` body (a file upload, e.g. Support),
+  whose multipart `Content-Type` the browser sets.
   `useQuery<T>(path, orgId?, notFoundOn400?)` GETs JSON, dedupes identical in-flight requests, and throws
   on non-2xx (with `notFoundOn400`, a 400/404 becomes the 404 page).
 - **`lib/org.tsx`**: `OrgContext` + `useOrg()`; `useOrgApi()` / `useOrgQuery()` are `useApi`/`useQuery`
