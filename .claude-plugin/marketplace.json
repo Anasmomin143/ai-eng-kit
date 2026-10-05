@@ -5,15 +5,28 @@
     "url": "https://github.com/appzad-org"
   },
   "metadata": {
-    "description": "AI engineering kit: a token-efficient, context-routed workflow for building software with any coding agent. Ships one portable set of skills plus a project-bootstrap template and a worked HMS example."
+    "description": "AI engineering kit: a token-efficient, context-routed workflow for building software with any coding agent. Ships one portable set of skills plus a project-bootstrap template and a worked HMS example, and lists Ponytail as an optional companion."
   },
   "plugins": [
     {
       "name": "ai-eng",
       "source": "./",
-      "description": "Context-routing engineering workflow — feature, review, debug, multi-repo status, ship (branch + draft PRs), announce, docs-sync, and a context router that loads only the minimum project context per task.",
+      "description": "Context-routing engineering workflow — feature, review, debug, multi-repo status, ship (branch + draft PRs), announce, docs-sync, and a context router that loads only the minimum project context per task — plus TDD, security, performance, and CI/CD skills from addyosmani/agent-skills.",
       "category": "workflow",
-      "keywords": ["workflow", "context", "token-efficiency", "review", "debug"]
+      "keywords": ["workflow", "context", "token-efficiency", "review", "debug", "tdd", "security"]
+    },
+    {
+      "name": "ponytail",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/DietrichGebert/ponytail.git",
+        "ref": "v4.12.0",
+        "sha": "e15862bb04d04285233a164460ced063941d9ef5"
+      },
+      "description": "Optional companion (third-party): always-on YAGNI guardrail that steers the agent to the simplest solution that works. Its hooks add its ruleset to every session and subagent; needs node.",
+      "category": "productivity",
+      "homepage": "https://github.com/DietrichGebert/ponytail",
+      "license": "MIT"
     }
   ]
 }

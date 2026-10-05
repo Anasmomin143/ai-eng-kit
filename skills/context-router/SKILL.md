@@ -2,7 +2,7 @@
 name: context-router
 description: Route a coding task to the minimum context it needs before reading code. Use at the start of any work on this project — building or changing a feature, fixing a bug, reviewing, or answering "how does X work" — to decide which few files and docs to load instead of scanning the repo. Classifies the request (UI, frontend, backend, API, database, auth, testing, security, cross-cutting) and names only the relevant files.
 license: MIT
-allowed-tools: Read, Grep, Glob, Bash(git status), Bash(git log *)
+allowed-tools: Read, Grep, Glob, Bash(git status), Bash(git log *), Bash(graphify query *)
 ---
 
 # Context router
@@ -52,6 +52,13 @@ written into a skill or remembered from earlier; features get added and a hardco
 
 If a needed doc is missing, read the code directly and keep it minimal — and note that a doc could be
 added later.
+
+**Code graph, if the project has one.** When the docs don't name the files you need, or the question is
+about connections ("what calls this", "what breaks if this changes"), check for a Graphify graph
+(`graphify-out/graph.json` at the project root or in the repo you're working in). If it exists and the
+`graphify` CLI is installed, ask it first — `graphify query "<what you need>"` — then read only the few
+files it points to that the task needs. Otherwise use a targeted code search. Never build or rebuild the
+graph unless the user asks.
 
 ## Step 4 — expand only on a real boundary crossing
 
