@@ -25,6 +25,7 @@ for dir in "$ROOT"/*/; do
   default="$(g symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
   default="${default#origin/}"
   [ -n "$default" ] || default="main"
+  g rev-parse --verify --quiet origin/develop >/dev/null && default="develop"
   branch="$(g rev-parse --abbrev-ref HEAD)"
   changes="$(g status --porcelain | wc -l | tr -d ' ')"
 

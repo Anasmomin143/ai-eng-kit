@@ -77,6 +77,6 @@ migrations). If `graphify-out/graph.json` exists, refresh it with `graphify upda
 
 11. **Report.** What changed (files), what was verified (with results), what was skipped and why, and any
     doc updated. Update `backend/README.md`'s endpoint table if you added/changed an endpoint. Then offer
-    `/hms-ship` to branch, commit, and open the draft PRs.
+    `/hms-ship` to branch, commit, and open the PRs.
 
 See `docs/development/workflow.md` for the rationale.
