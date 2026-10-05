@@ -35,7 +35,7 @@ edit it, and there are no replies or statuses. AppZad support reads tickets **in
 flagged as soon as it's picked; on success the shared `SuccessCard` says "Ticket submitted" with
 *Back to Dashboard*), `actions.ts` (`attachmentError`, `submitTicket`: builds the `FormData`, maps
 413 to the attachment field). `lib/api.ts` leaves a `FormData` body's `Content-Type` to the browser
-(it carries the multipart boundary). Sidebar: **Help → Support**, last section.
+(it carries the multipart boundary). Sidebar: **Support**, the Settings sidebar's last item (not in the main sidebar).
 
 **Tests:** `backend/test/support.e2e-spec.ts` (with and without a file, org + author on the row,
 413, wrong type or bytes, field validation, CRLF, `organization_required`, non-member 403, no read

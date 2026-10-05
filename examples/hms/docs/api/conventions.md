@@ -10,7 +10,9 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
   camelCase to clients.
 - **No response envelope.** Handlers return raw objects/values. There is no `{ success, data }` wrapper.
   - List endpoints return **`{ count, results: [...] }`**.
-  - `GET /me` → `{ id, email, name, createdAt }`. `GET /orgs` → `[{ id, name, slug, created_at }]`.
+  - `GET /me` and `PATCH /me` → `{ id, email, name, phone_number, createdAt }` (`createdAt` is a legacy
+    camelCase key, kept so the shape doesn't break). `PATCH /me` takes only `name` and `phone_number`
+    (E.164) and updates the caller's own row, found from the token. `GET /orgs` → `[{ id, name, slug, created_at }]`.
 - **No Swagger.** The API is documented in `backend/README.md` (accurate) — update that table when you
   add/change an endpoint.
 - **Days are India time** (UTC+05:30) for every org: "today" and any `YYYY-MM-DD` filter on a timestamp
@@ -62,7 +64,7 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
 ## Endpoint map (current)
 
 Public (no token): `GET /health`.
-Org-independent: `GET /me`, `GET /orgs`, `POST /orgs` (`SUPER_ADMIN` somewhere), `GET /hms/specializations`.
+Org-independent: `GET|PATCH /me`, `GET /orgs`, `POST /orgs` (`SUPER_ADMIN` somewhere), `GET /hms/specializations`.
 Org-scoped (need `X-Org-Id`):
 - `GET|POST /hms/staff/doctors`, `GET|PATCH|DELETE /hms/staff/doctors/:id`,
   `GET /hms/staff/doctors/:id/slots/:date`

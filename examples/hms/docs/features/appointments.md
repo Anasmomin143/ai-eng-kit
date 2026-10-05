@@ -34,8 +34,8 @@ details it was booked with; it never creates or edits a patient record (see [pat
   time, so an unchanged one keeps the link (including one made by registering from the appointment).
 - **Response:** `patient` holds the booked details (incl. `honorific`) plus the link — `patient.id` and
   `patient.patient_id` (`P-000012`) of the registered patient, or `null` for both.
-- **Register patient:** an unlinked appointment offers *Register patient* in the ••• menu (list and
-  detail page; the list tags those rows *Not registered*). It opens `patients/new?appointment=<id>`
+- **Register patient:** an unlinked appointment offers *Register patient* in the detail page's Actions
+  menu (the list tags those rows *Not registered*). It opens `patients/new?appointment=<id>`
   prefilled from the appointment; saving creates the patient and links **only that appointment**, even
   if others share the phone (see [patients.md](patients.md)). A linked one offers *View patient*.
 - **Delete:** hard delete (204).
@@ -43,9 +43,8 @@ details it was booked with; it never creates or edits a patient record (see [pat
   No-show, `webapp/lib/appointment-status.ts`). Booking always writes `ACTIVE` (POST rejects `status`);
   PATCH `{ status }` changes it. Only `ACTIVE` holds the slot, so any other status frees it for a new
   booking; making one `ACTIVE` again hits the partial index → **409** if the slot was retaken.
-- **Changing the status** (list and detail page): click the status badge to pick any status, or use
-  the ••• menu, which offers every status but the current one (*Reactivate*, *Mark completed*, *Mark
-  no-show*, *Cancel appointment*, each with its icon). Cancelling asks first. Reactivating into a slot
+- **Changing the status** (list and detail page): click the status badge to pick any status (the •••
+  menus no longer change it). Cancelling asks first. Reactivating into a slot
   that was booked again shows a red banner naming it (409). The list has a Status filter.
 
 ## Where the code is
@@ -64,10 +63,10 @@ details it was booked with; it never creates or edits a patient record (see [pat
   `saved.tsx`) · `appointment-form.tsx` (client form: picked-patient chip + dynamic slot picker; the
   date picker disables days before today, India time) ·
   `actions.ts` (`saveAppointment`, `setAppointmentStatus`, `deleteAppointment`, `getSlots`).
-  `patientAction()` (in `appointment-form.tsx`) is the shared Register / View patient menu item;
+  The Register / View patient menu item is in `detail.tsx`.
   `status.tsx` holds the status change shared by list and detail: `useStatusChange()` (confirm,
-  busy, 409 banner), `StatusMenu` (the clickable badge) and `statusActions()` (the ••• items). Each
-  status's label, colors, icon and action wording live in one table, `webapp/lib/appointment-status.ts`.
+  busy, 409 banner) and `StatusMenu` (the clickable badge). Each status's label, colors and icon
+  live in one table, `webapp/lib/appointment-status.ts`.
 - `getSlots` is a plain client helper (not a Server Action) called as doctor+date change; renders
   available slots as selectable buttons (submit disabled until a slot is chosen).
 

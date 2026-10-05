@@ -46,8 +46,8 @@ doctor's **prescription** for that visit is configured from the OP and printed a
   The medicine editor is its own `<form>` beside the prescription form, because forms can't nest.
 - `prescription.ts`: types, option codes/labels, `scheduleLabel`/`durationLabel`.
 - `actions.ts`: `savePrescription()` (an entirely empty prescription is sent as `null`).
-- Entry points: the detail page's Actions menu and its **Prescription** summary card (`detail.tsx`), and
-  the list row's `•••` menu (`outpatients-list.tsx`).
+- Entry points: the detail page's Actions menu and its **Prescription** summary card (`detail.tsx`). The
+  list row's `•••` menu is View / Modify / Delete / Download only (`outpatients-list.tsx`).
 
 ## Gotchas
 

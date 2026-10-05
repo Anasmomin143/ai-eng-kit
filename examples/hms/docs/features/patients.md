@@ -17,7 +17,7 @@ Register and manage patients in an organization. Each patient gets an org-scoped
   appointment linked (guarded by `patientId: null`, so a concurrent registration loses and rolls back).
   `patients/new?appointment=<id>` prefills honorific, name, gender, phones and address from it; an
   appointment that is already linked shows its patient instead of the form.
-- **OPD history** on the detail page: the patient's OPs, newest first, 10 a page (`?opd_page=`, kept in
+- **OPD history** in a dialog from the detail page's Actions menu (*OPD History*): the patient's OPs, newest first, 10 a page (`?opd_page=`, kept in
   place without scrolling), loaded from the OP list's `patient` filter (see
   [outpatients.md](outpatients.md)). Each row shows the OP number and date, doctor, visit number,
   validity (Active/Expired, the India-time day as in the API's `active` filter) and whether a prescription was
@@ -55,7 +55,7 @@ Register and manage patients in an organization. Each patient gets an org-scoped
 
 **Frontend** (`webapp/app/(hms)/(shell)/org/[slug]/patients/`):
 - `page.tsx` + `patients-list.tsx` (list) · `new/page.tsx` (register) · `[id]/page.tsx` + `detail.tsx`
-  (read-only detail) + `opd-history.tsx` (its OPD history section; `DetailSection` with `children`) ·
+  (read-only detail) + `opd-history.tsx` (the OPD history section; `DetailSection` with `children`, shown in `OpdHistoryModal`) ·
   `[id]/edit/page.tsx` (edit) · `[id]/created`, `[id]/updated` (success panels via
   `saved.tsx`) · `patient-form.tsx` (two-column form: basic/contact/personal/address on the left,
   Health / Emergency / Identity / Insurance on the right; `NewPatient` reads `?appointment=`; the

@@ -39,8 +39,8 @@ OrgAdminGuard)`; `staff-access.service.ts`; `InviteDto`). Also `src/orgs/org-adm
 details are in `backend/README.md`.
 
 **Frontend:** `webapp/app/(hms)/(shell)/org/[slug]/staff/` (`page.tsx`, `staff-list.tsx` with the
-members and invitations table and row actions, `invite-modal.tsx`, `actions.ts`). The sidebar's
-*Staff Management › Users & Access* links to it. The profile dropdown's *Create organization* is in
+members and invitations table and row actions, `invite-modal.tsx`, `actions.ts`); that `page.tsx` only redirects, and
+`settings/users/page.tsx` renders the list. The Settings sidebar's *Users & Access* links to it. The profile dropdown's *Create organization* is in
 `components/hms/profile-dropdown.tsx`, and the zero-org page is `app/(hms)/home/home-redirect.tsx`.
 
 **Tests:** `backend/test/staff-access.e2e-spec.ts` (invite paths, Clerk mocked; removal guards;

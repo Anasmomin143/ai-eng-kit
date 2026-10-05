@@ -19,7 +19,7 @@ PlatformUser ──< OrganizationAccess >── Organization
 
 - **`PlatformUser`** (`platform_users`) — identity. `clerkUserId` (`@unique`) is the external identity
   (**never email**). `status` ∈ {`active`, `suspended`}. Created lazily on first `GET /me`
-  (`UsersService.findOrCreate`).
+  (`UsersService.findOrCreate`); the user edits their own `name` and `phoneNumber` with `PATCH /me`.
 - **`Organization`** (`organizations`) — **the tenant. An organization is a hospital.** `slug @unique`
   (routing), `id` (authorization). Also carries its **configuration** (basic hospital profile:
   `headName`, `license`, `businessIdentificationNumber`, `website`, `helplineNumber`, `helplineEmail`,
