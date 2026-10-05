@@ -1,6 +1,6 @@
 ---
 name: hms-status
-description: Report HMS project status — what's built vs. planned and recent changes across ALL HMS repos (backend, webapp, roadmap, ai-engineering-kit). Syncs each clean repo to main first. Use when the user asks where the project stands, what's done, what's next, or for a quick status/summary.
+description: Report HMS project status — what's built vs. planned and recent changes across ALL HMS repos (backend, webapp, roadmap, ai-engineering-kit). Syncs each clean repo to develop first. Use when the user asks where the project stands, what's done, what's next, or for a quick status/summary.
 allowed-tools: Read, Bash(bash .claude/skills/hms-status/sync-repos.sh*), Bash(git -C * stash *), Bash(git -C * checkout *), Bash(git -C * pull --ff-only*)
 ---
 

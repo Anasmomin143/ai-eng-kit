@@ -94,6 +94,7 @@ for dir in "$ROOT"/*/; do
   default="$(git -C "$dir" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
   default="${default#origin/}"
   [ -n "$default" ] || default="main"
+  git -C "$dir" rev-parse --verify --quiet origin/develop >/dev/null && default="develop"
   if ! prs="$(gh pr list --repo "$slug" --state merged --search "merged:>=$since" --limit 100 \
     --json number,title,baseRefName,mergeCommit \
     --jq ".[] | select(.baseRefName != \"$default\") | \"\(.number) \(.mergeCommit.oid) \(.baseRefName) \(.title)\"" 2>&1)"; then

@@ -1,6 +1,6 @@
 ---
 name: hms-sync
-description: Sync all HMS repos and the AI engineering kit in one call — every repo (backend, webapp, roadmap, ai-engineering-kit) to its default branch and pulled, the kit's examples/hms copy of the HMS root synced in whichever direction changed, and merged PRs that never reached main flagged. Use when the user says sync, pull, or update everything / all repos / all branches / the kit.
+description: Sync all HMS repos and the AI engineering kit in one call — every repo (backend, webapp, roadmap, ai-engineering-kit) to its default branch and pulled, the kit's examples/hms copy of the HMS root synced in whichever direction changed, and merged PRs that never reached develop flagged. Use when the user says sync, pull, or update everything / all repos / all branches / the kit.
 allowed-tools: Read, Bash(bash .claude/skills/hms-sync/sync.sh*), Bash(git -C * stash *), Bash(git -C * checkout *), Bash(git -C * pull --ff-only*), Bash(git -C * status*), Bash(git -C * diff *)
 ---
 
@@ -38,12 +38,12 @@ It prints three sections:
   stash or commit, run `git -C <repo> checkout <default> && git -C <repo> pull --ff-only` for that
   repo. Report `FAILED` rows as they are.
 - **`ROOT -> KIT`, or `KIT DIRTY` matching the root:** offer to commit it in the kit on a fresh branch
-  off `origin/main` (e.g. `docs/sync-hms-example`), then open a **draft** PR with no AI attribution.
+  off `origin/develop` (e.g. `docs/sync-hms-example`), then open a **draft** PR with no AI attribution.
   Do it only on a yes.
 - **`KIT -> ROOT`:** say which skills or docs changed. Changed skills load in a new session.
 - **`CONFLICT`:** show both lists. Per file, ask which side wins, or have the user merge it by hand.
   Then re-run the script. Never copy either way over the other on your own.
-- **`STRANDED`:** the work isn't on `main`. Offer to recover it: a fresh branch off `origin/main`,
+- **`STRANDED`:** the work isn't on `develop`. Offer to recover it: a fresh branch off `origin/develop`,
   cherry-pick the PR's commits, and a new draft PR. Do it only on a yes.
 
 ## 3. Report, briefly

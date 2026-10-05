@@ -1,6 +1,6 @@
 ---
 name: hms-ship
-description: Ship finished HMS work — move it onto a fresh feature branch off origin/main in each repo that changed, test UI changes in Claude in Chrome while recording GIFs, commit, push, publish the GIFs to the repo's pr-assets branch, and open linked draft PRs with the GIFs embedded in the description as proof. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
+description: Ship finished HMS work — move it onto a fresh feature branch off origin/develop in each repo that changed, test UI changes in Claude in Chrome while recording GIFs, commit, push, publish the GIFs to the repo's pr-assets branch, and open linked draft PRs with the GIFs embedded in the description as proof. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
 argument-hint: <short feature name, e.g. "organization configuration">
 allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(cp *), Bash(gh issue view *), Bash(gh issue comment *), Bash(bash .claude/skills/hms-ticket/status.sh*)
 ---
@@ -10,7 +10,7 @@ allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), B
 Feature: **$ARGUMENTS**. Slug it for branch names (`feature/<kebab-case>`, e.g.
 `feature/organization-configuration`).
 
-Rules (from `AGENTS.md` rule 9): branch off a **fresh `origin/main`**, PRs are **drafts**, **no AI
+Rules (from `AGENTS.md` rule 9): branch off a **fresh `origin/develop`** and PR into `develop` only (never `main`), PRs are **drafts**, **no AI
 attribution** in commits or PR bodies (and none in the GIFs), never merge, never force-push, never
 `--no-verify`.
 
@@ -23,19 +23,19 @@ For `backend` and `webapp` (and any other repo the user names):
 
 - **Already on a feature branch whose PR is open and the changes belong to it**
   (`gh pr list --head <branch> --state open`): stay; this becomes another commit on that PR.
-- **Otherwise** (on `main`, or on an old/merged branch): carry the changes over to a fresh branch.
+- **Otherwise** (on `develop`, or on an old/merged branch): carry the changes over to a fresh branch.
   **Never branch off another feature branch**; that would drag its commits into this PR.
   ```
-  git -C <repo> fetch origin main
+  git -C <repo> fetch origin develop
   git -C <repo> stash push -u -m "ship: <slug>"
-  git -C <repo> checkout -b feature/<slug> origin/main
+  git -C <repo> checkout -b feature/<slug> origin/develop
   git -C <repo> stash pop
   ```
   If `stash pop` conflicts, stop and tell the user (the stash is kept); don't resolve it silently.
 
 **Stacked PRs** (a PR whose base is another feature branch) lose their work when the base merges first:
-backend#56 and webapp#38 merged into an already-merged branch and never reached `main`. Once the base
-PR merges, retarget before anything else merges: `gh pr edit <n> --repo appzad-org/<repo> --base main`.
+backend#56 and webapp#38 merged into an already-merged branch and never reached `develop`. Once the base
+PR merges, retarget before anything else merges: `gh pr edit <n> --repo appzad-org/<repo> --base develop`.
 
 ## 3. Stage only this feature
 
@@ -99,7 +99,7 @@ then create the PR with them already in the body.
    git -C <repo> worktree remove "$A"
    ```
    Only fast-forward pushes; never force-push `pr-assets` (other PRs' GIFs live there).
-2. **Create the PR with the GIFs in it**: `gh pr create --repo appzad-org/<repo> --draft --base main
+2. **Create the PR with the GIFs in it**: `gh pr create --repo appzad-org/<repo> --draft --base develop
    --head <branch> --title "<type(scope): summary>" --body-file <file>`. Body: **What** (1–2 lines),
    **Details** (bullets), **Tests / verified** (what ran, real results, including the Chrome
    walkthrough), and for the UI PR a **Demo** section, one bold caption per GIF followed by
