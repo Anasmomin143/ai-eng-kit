@@ -87,8 +87,8 @@ bash scripts/verify-ci.sh                # backend: add --no-e2e without local P
 7. Never put PHI, Clerk tokens, or secrets in logs. Use fake data in dev.
 8. No speculative features, premature abstractions, or silent architecture changes. If a request
    conflicts with tenant isolation or the V1 boundary, **stop and explain**.
-9. **Git:** branch features off a fresh `origin/main`; open PRs as drafts; never merge or force-push
-   unasked. **No AI attribution** in commit messages or PR descriptions (no `Co-Authored-By` trailer, no
+9. **Git:** branch features off a fresh `origin/develop` and PR into `develop` (never `main`); open PRs
+   ready for review, not as drafts; never merge or force-push unasked. **No AI attribution** in commit messages or PR descriptions (no `Co-Authored-By` trailer, no
    "Generated with" line).
 
 ## Testing expectations
@@ -97,7 +97,7 @@ bash scripts/verify-ci.sh                # backend: add --no-e2e without local P
   double-booking, validation). Backend uses Vitest; e2e mock the Clerk guard and set up a tenant via
   Prisma. Webapp uses Vitest (jsdom + Testing Library) for unit/component tests; the Playwright MCP is
   the path for E2E smoke tests when needed (see `docs/development/workflow.md`). CI runs lint, build,
-  tests, and report-only diff coverage on every PR in both repos.
+  tests, and report-only diff coverage on every PR into `main` or `develop` in both repos.
 
 ## Context strategy (token efficiency — a hard requirement)
 

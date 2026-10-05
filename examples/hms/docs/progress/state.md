@@ -21,7 +21,7 @@ _Last verified against code: 2026-10-05._
 | **Dashboard** | `GET /hms/dashboard?days=1\|7\|30\|90`: the period's totals vs the period before, daily trends, breakdowns (status, slot, payment mode, visit mode), top doctors, patients seen, today's appointments | the org's home (`org/[slug]/dashboard`; sidebar's first item, logo, `/home`): read-only analytics with a period picker, tiles with % change, Chart.js charts, today's appointments; numbers and legend chips link to their filtered lists ([features/dashboard.md](../features/dashboard.md)) |
 | **Configurations** | `GET/PATCH /hms/organization/configuration` — the org's own profile on the `organizations` row (edit-only, no `:id`) | `org/[slug]/configuration` page reached from the profile dropdown (not the sidebar) |
 | **Support** | `POST /hms/support/tickets` (multipart; write-only, no GET): subject, description, one optional PNG/JPEG/PDF ≤ 2 MB stored as bytes in `support_tickets`; AppZad reads tickets in the database (backend#50) | sidebar **Help → Support** (`org/[slug]/support`): the form with client-side type/size checks, then a "Ticket submitted" panel ([features/support.md](../features/support.md)) |
-| **CI** | GitHub Actions: `lint` / `build` / `test` / `coverage` workflows (e2e diff-coverage, report-only) | `lint` / `build` / `test` / `coverage` workflows (Vitest diff-coverage, report-only) |
+| **CI** | GitHub Actions: `lint` / `build` / `test` / `coverage` workflows (e2e diff-coverage, report-only) on PRs into and pushes to `main` and `develop` | `lint` / `build` / `test` / `coverage` workflows (Vitest diff-coverage, report-only), same branches; `deploy` stays on `main` only |
 | **Deployment** | `Dockerfile` (Chrome libs for jsreport), public `GET /health`, optional `RDB_SSLMODE` (Neon); global `SafeExceptionFilter` keeps PHI out of unhandled-error logs; production runbook + first-org SQL bootstrap in `backend/README.md` (Railway + Neon + Clerk) | Vercel production deploy on every push to `main` (`.github/workflows/deploy.yml`, Vercel CLI); production variables documented in `.env.example`; `pnpm-lock.yaml` is the only lockfile; `.env.production` ignored |
 
 Days are India time everywhere ("today", created-date filters, OP numbers):
@@ -73,7 +73,7 @@ follow-ups). The roadmap repo's tracking hasn't caught up with items 6–7 yet. 
 - **Stranded stack: PAT patient IDs and age-or-DOB registration never reached `main`.** backend#56 /
   webapp#38 merged into `feature/no-org-access-signup-fix` after it had already merged (backend#55,
   webapp#37), and backend#57 / webapp#39 merged on top of them (`feature/patient-code-timestamp-id`).
-  New patients still get `P-000001`. They need new PRs against `main`; `/hms-sync` lists them.
+  New patients still get `P-000001`. They need new PRs against `develop`; `/hms-sync` lists them.
 - **Two docs trees.** `appzad-org/docs` on GitHub started from a 2026-09-29 copy of this `docs/` and has
   moved on separately. Its decision numbers differ (its 0004 is org roles, its 0005 is PAT IDs) and it
   has an open org-hostname decision (docs#1). Pick one source and merge the other into it.
