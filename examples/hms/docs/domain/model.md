@@ -56,6 +56,9 @@ PlatformUser ──< OrganizationAccess >── Organization
   org, `validity`, visit mode / reference, vitals, one bill (discounts, totals, payment mode), an
   optional `parentId` for follow-up visits, and the **prescription** (JSONB) + `nextVisit`. See
   [../features/outpatients.md](../features/outpatients.md).
+- **`SupportTicket`** (`support_tickets`) — a member's ticket to AppZad: subject, description and an
+  optional PNG/JPEG/PDF stored as bytes (`attachmentData`, max 2 MB). Write-only through the API;
+  AppZad reads it in the database. See [../features/support.md](../features/support.md).
 
 ## Enums
 

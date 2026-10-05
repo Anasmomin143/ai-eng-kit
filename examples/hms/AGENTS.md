@@ -104,7 +104,7 @@ repo, never re-summarize the whole project, never duplicate source into docs.
 
 - `architecture/overview.md` · `domain/model.md`
 - `api/conventions.md` · `database/conventions.md` · `frontend/conventions.md`
-- `features/doctors.md` · `features/appointments.md`
+- `features/*.md` — one per feature (e.g. `doctors.md`, `appointments.md`, `support.md`); list the dir
 - `decisions/*` (why org-not-hospital, source-of-truth, archived stale doc)
 - `progress/state.md` (built vs planned) · `development/workflow.md` (how the skills work)
 
