@@ -26,13 +26,19 @@ invocations below are Claude Code's; other agents pick a skill from its descript
 | `hms-debug` | `/hms-debug <problem>` | Systematic root-cause from the symptom (status code / error), minimal fix, verify. |
 | `hms-ticket` | `/hms-ticket <what>` | Writes a ticket from the code (Summary, Current/Expected behavior, Backend, Frontend, Acceptance criteria, Out of scope) and, on a yes, creates it **always in `appzad-org/backend`**, whichever repos it touches; puts it on the board. |
 | `hms-status` | `/hms-status` | Syncs **every** repo under `HMS/` to `main` in one script call (asks about dirty ones), then reports built-vs-planned from `docs/progress/state.md`. |
-| `hms-ship` | `/hms-ship <feature>` | Fresh `feature/*` branch off `origin/main` per changed repo → stage only the feature → verify → test UI changes in Claude in Chrome, recording GIFs → commit → push → GIFs pushed to the repo's `pr-assets` branch → linked draft PRs created with the GIFs already in the UI PR's description (no browser upload, no AI attribution) → issue to *In review*, and for a bug a root cause + fix comment on it (1–2 lines each). |
+| `hms-ship` | `/hms-ship <feature>` | Fresh `feature/*` branch off `origin/main` per changed repo → stage only the feature → verify → test UI changes in Claude in Chrome, recording GIFs → commit → push → GIFs pushed to the repo's `pr-assets` branch → linked draft PRs created with the GIFs already in the UI PR's description (no browser upload, no AI attribution) → local GIFs deleted from `~/Downloads` once their published copies check out → issue to *In review*, and for a bug a root cause + fix comment on it (1–2 lines each). |
 | `hms-announce` | `/hms-announce` | Marks PRs with passing checks ready (out of draft) and their issue *Ready to test*, then writes a short plain team message with the PR links. The message is output only. |
 | `hms-sync` | `/hms-sync` | Every repo to its default branch and pulled (asks about dirty ones), the kit's `examples/hms` synced with the HMS root in whichever direction changed (conflicts reported, never overwritten), and merged PRs that never reached `main` flagged. |
-| `hms-dev` | `/hms-dev [up\|down\|restart\|status]` | Preflight (env keys, Postgres, lockfile, migrations), start/stop both servers, health checks. |
+| `hms-dev` | `/hms-dev [up\|down\|restart\|status\|preflight]` | Preflight (env keys, Postgres, dependencies, lockfile, migrations), start/stop both servers, health checks. `preflight` alone brings the environment up to date without starting anything. |
 | `hms-seed` | `/hms-seed` | Realistic demo data for your org in the local DB (`npm run db:seed`); dry run first, clear only with a yes. |
 | `hms-docs-sync` | `/hms-docs-sync` | Drift report (merged PRs vs `state.md`, routes vs README, missing feature docs, kit copy), then smallest doc fixes. |
 | `hms-screenshot` | `/hms-screenshot <route> [PR#]` | Screenshot a page from your logged-in Chrome; optionally attach it to a PR comment (asks before posting). |
+| `test-driven-development`, `security-and-hardening`, `performance-optimization`, `ci-cd-and-automation` | auto, by description | General workflows for what the `hms-*` skills don't cover. Copied from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) 0.6.12 (`a06bc63`, MIT; keep each folder's `LICENSE`). Only the TDD and security `description` lines were narrowed, so they load for risky work instead of on every change. Don't edit the bodies; to update, re-copy the folders from a newer tag and re-apply those two lines. |
+
+**Start of work.** `hms-feature` and `hms-debug` begin with the `hms-sync` script, so everyone works
+from current code, skills and `AGENTS.md`. They skip it when the work continues a branch that has an
+open PR. Next comes `hms-dev preflight` when the work needs the app, database or tests, then
+`graphify update .` if you have a graph.
 
 Typical chains: `hms-ticket` → `hms-feature <issue>` (or `hms-debug <issue>`) → `hms-ship` →
 `hms-announce` (+ `hms-screenshot` for UI); `hms-sync` → `hms-status` → `hms-docs-sync`.
@@ -76,6 +82,17 @@ rather than embedding it. Skills auto-trigger on their `description`, or you can
 - **Recommended, not yet configured:** the **Playwright MCP** for webapp end-to-end smoke tests (the
   frontend has no test framework) — use it for the booking flow when UI regressions matter. It's UI-only.
 - **Do not** wire a production-database or secret-bearing MCP. Keep the MCP surface minimal.
+- **Graphify (optional, local):** a code graph that `hms-context` queries for "what calls this / what
+  breaks if this changes". To set it up once per machine:
+  - Install it with `uv tool install graphifyy==0.9.76`. The package name has two y's.
+  - From the HMS root, run `graphify extract . --code-only`. Nothing leaves the machine.
+  - The root `.graphifyignore` keeps the graph to product code, leaving out Mosaic demo, kit, roadmap
+    and docs. `graphify-out/` lands at the HMS root, outside every repo, so it never makes a repo
+    dirty.
+  - Keep `--code-only`: without it, Graphify sends docs to whichever model provider has an API key in
+    your environment.
+  - Don't run `graphify install` or `graphify <agent> install`. They edit `AGENTS.md`/`CLAUDE.md` and
+    add hooks.
 
 ## Running locally (quick reference; full steps in each README)
 

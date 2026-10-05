@@ -2,7 +2,7 @@
 name: hms-feature
 description: Build or change an HMS feature end-to-end (e.g. "book appointment cancellation", "add a doctor fee filter"). Use when the user asks to implement, add, or modify HMS functionality. Runs the full workflow — route context, inspect existing code, plan, implement across backend and/or webapp following the project's conventions, verify, review, and update only affected docs.
 argument-hint: <feature request>
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx prisma *), Bash(pnpm *), Bash(corepack pnpm *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(git status), Bash(git diff *), Bash(git log *), Bash(gh issue view *), Bash(bash .claude/skills/hms-ticket/status.sh*)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx prisma *), Bash(pnpm *), Bash(corepack pnpm *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(git status), Bash(git diff *), Bash(git log *), Bash(gh issue view *), Bash(bash .claude/skills/hms-ticket/status.sh*), Bash(bash .claude/skills/hms-sync/sync.sh*), Bash(bash .claude/skills/hms-dev/dev.sh preflight*), Bash(graphify update .)
 ---
 
 # HMS feature workflow
@@ -11,6 +11,15 @@ Request: **$ARGUMENTS**
 
 Follow these steps in order. **Skip steps that don't apply** (a frontend-only change does no DB work).
 Keep the change minimal and aligned with existing patterns — reuse before creating.
+
+**Start from current code** (new work only). Run `bash .claude/skills/hms-sync/sync.sh` and act on
+its output as `hms-sync` says. It pulls every repo and the kit, copies new `AGENTS.md` and skills into
+the HMS root, never touches a repo with uncommitted work, and asks about conflicts. Skip it when this
+work continues a branch that already has an open PR (review fixes, a bug in that PR), because it
+would switch that repo to `main`. If it copied a new `AGENTS.md` or skills, re-read `AGENTS.md`;
+changed skills apply from the next session. When the work needs the app, the database or tests, also
+run `bash .claude/skills/hms-dev/dev.sh preflight` (dependencies, lockfile, Prisma client,
+migrations). If `graphify-out/graph.json` exists, refresh it with `graphify update .` (code only).
 
 0. **Picked an issue?** When the request names one (`#53`, `backend#53`, or a URL; a bare `#53` is
    `appzad-org/backend`), read it (`gh issue view <n> --repo appzad-org/<repo>`): it is the
@@ -68,6 +77,6 @@ Keep the change minimal and aligned with existing patterns — reuse before crea
 
 11. **Report.** What changed (files), what was verified (with results), what was skipped and why, and any
     doc updated. Update `backend/README.md`'s endpoint table if you added/changed an endpoint. Then offer
-    `/hms-ship` to branch, commit, and open the draft PRs.
+    `/hms-ship` to branch, commit, and open the PRs.
 
 See `docs/development/workflow.md` for the rationale.

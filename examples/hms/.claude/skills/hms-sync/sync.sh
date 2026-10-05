@@ -20,7 +20,10 @@ SYNC_EXAMPLE="$KIT/scripts/sync-hms-example.sh"
 # Root vs kit example, one line per difference (same comparison as sync-repos.sh).
 drift_list() {
   {
-    for f in AGENTS.md CLAUDE.md GEMINI.md; do diff -q "$ROOT/$f" "$EX/$f"; done
+    for f in AGENTS.md CLAUDE.md GEMINI.md .graphifyignore; do
+      [ -e "$ROOT/$f" ] || [ -e "$EX/$f" ] || continue   # absent on both sides: nothing to compare
+      diff -q "$ROOT/$f" "$EX/$f"
+    done
     diff -rq "$ROOT/docs" "$EX/docs"
     diff -rq "$ROOT/.claude/skills" "$EX/.claude/skills"
   } 2>&1 | sed "s|$ROOT/||g"
@@ -91,6 +94,7 @@ for dir in "$ROOT"/*/; do
   default="$(git -C "$dir" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
   default="${default#origin/}"
   [ -n "$default" ] || default="main"
+  git -C "$dir" rev-parse --verify --quiet origin/develop >/dev/null && default="develop"
   if ! prs="$(gh pr list --repo "$slug" --state merged --search "merged:>=$since" --limit 100 \
     --json number,title,baseRefName,mergeCommit \
     --jq ".[] | select(.baseRefName != \"$default\") | \"\(.number) \(.mergeCommit.oid) \(.baseRefName) \(.title)\"" 2>&1)"; then

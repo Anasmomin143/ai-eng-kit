@@ -1,6 +1,6 @@
 ---
 name: hms-ship
-description: Ship finished HMS work — move it onto a fresh feature branch off origin/main in each repo that changed, test UI changes in Claude in Chrome while recording GIFs, commit, push, publish the GIFs to the repo's pr-assets branch, and open linked draft PRs with the GIFs embedded in the description as proof. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
+description: Ship finished HMS work — move it onto a fresh feature branch off origin/develop in each repo that changed, test UI changes in Claude in Chrome while recording GIFs, commit, push, publish the GIFs to the repo's pr-assets branch, and open linked PRs with the GIFs embedded in the description as proof. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
 argument-hint: <short feature name, e.g. "organization configuration">
 allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(cp *), Bash(gh issue view *), Bash(gh issue comment *), Bash(bash .claude/skills/hms-ticket/status.sh*)
 ---
@@ -10,7 +10,7 @@ allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), B
 Feature: **$ARGUMENTS**. Slug it for branch names (`feature/<kebab-case>`, e.g.
 `feature/organization-configuration`).
 
-Rules (from `AGENTS.md` rule 9): branch off a **fresh `origin/main`**, PRs are **drafts**, **no AI
+Rules (from `AGENTS.md` rule 9): branch off a **fresh `origin/develop`** and PR into `develop` only (never `main`), PRs are **not drafts**, **no AI
 attribution** in commits or PR bodies (and none in the GIFs), never merge, never force-push, never
 `--no-verify`.
 
@@ -23,19 +23,19 @@ For `backend` and `webapp` (and any other repo the user names):
 
 - **Already on a feature branch whose PR is open and the changes belong to it**
   (`gh pr list --head <branch> --state open`): stay; this becomes another commit on that PR.
-- **Otherwise** (on `main`, or on an old/merged branch): carry the changes over to a fresh branch.
+- **Otherwise** (on `develop`, or on an old/merged branch): carry the changes over to a fresh branch.
   **Never branch off another feature branch**; that would drag its commits into this PR.
   ```
-  git -C <repo> fetch origin main
+  git -C <repo> fetch origin develop
   git -C <repo> stash push -u -m "ship: <slug>"
-  git -C <repo> checkout -b feature/<slug> origin/main
+  git -C <repo> checkout -b feature/<slug> origin/develop
   git -C <repo> stash pop
   ```
   If `stash pop` conflicts, stop and tell the user (the stash is kept); don't resolve it silently.
 
 **Stacked PRs** (a PR whose base is another feature branch) lose their work when the base merges first:
-backend#56 and webapp#38 merged into an already-merged branch and never reached `main`. Once the base
-PR merges, retarget before anything else merges: `gh pr edit <n> --repo appzad-org/<repo> --base main`.
+backend#56 and webapp#38 merged into an already-merged branch and never reached `develop`. Once the base
+PR merges, retarget before anything else merges: `gh pr edit <n> --repo appzad-org/<repo> --base develop`.
 
 ## 3. Stage only this feature
 
@@ -81,7 +81,7 @@ Conventional message: `type(scope): summary` (feat, fix, test, ci, docs, chore),
 what and why. **No `Co-Authored-By`, no "Generated with" line.**
 `git -C <repo> commit -F -` with a heredoc, then `git -C <repo> push -u origin <branch>`.
 
-## 7. Draft PRs, with the GIFs in the description
+## 7. PRs, with the GIFs in the description
 
 **Never upload GIFs through Chrome or GitHub's web editor** (slow, token-heavy). Publish them with git,
 then create the PR with them already in the body.
@@ -99,7 +99,7 @@ then create the PR with them already in the body.
    git -C <repo> worktree remove "$A"
    ```
    Only fast-forward pushes; never force-push `pr-assets` (other PRs' GIFs live there).
-2. **Create the PR with the GIFs in it**: `gh pr create --repo appzad-org/<repo> --draft --base main
+2. **Create the PR with the GIFs in it**: `gh pr create --repo appzad-org/<repo> --base develop
    --head <branch> --title "<type(scope): summary>" --body-file <file>`. Body: **What** (1–2 lines),
    **Details** (bullets), **Tests / verified** (what ran, real results, including the Chrome
    walkthrough), and for the UI PR a **Demo** section, one bold caption per GIF followed by
@@ -108,8 +108,15 @@ then create the PR with them already in the body.
    line. **Working from an issue:** link it in the body: `Closes appzad-org/backend#<n>` in the PR
    that completes it (the UI PR when both repos change), `Part of appzad-org/backend#<n>` in the
    other one.
-3. Check the links resolve without a browser:
-   `gh api repos/appzad-org/<repo>/contents/<branch>/<file>.gif?ref=pr-assets --jq .size` per GIF.
+3. Check the links resolve without a browser, then remove the local copies. Once a GIF is on
+   `pr-assets` with the same size, `~/Downloads` doesn't need it:
+   ```
+   find ~/Downloads -maxdepth 1 -name '<feature>-*.gif' | while read -r f; do
+     size="$(gh api "repos/appzad-org/<repo>/contents/<branch>/$(basename "$f")?ref=pr-assets" --jq .size)"
+     [ "$size" = "$(wc -c < "$f" | tr -d ' ')" ] && rm -- "${f:?}" || echo "kept: $f"
+   done
+   ```
+   A GIF that fails the check stays in `~/Downloads`: its link is broken, so fix that first.
 4. Backend or other non-UI PRs: no GIFs; create them the same way without the **Demo** section.
 
 When both repos got a PR, link them with `gh pr edit --body-file`: "Pairs with <other PR URL>" in each,
@@ -133,5 +140,5 @@ and "Demo GIFs: <UI PR URL>" in the backend PR. Edit from the body file you wrot
 ## 9. Report
 
 Branch, commit hash, PR URL and CI (`gh pr checks`, read once) per repo; which GIFs were embedded
-where; the issue's new status and the root-cause comment link (bug fixes); demo data you created or
-changed; anything skipped. Then offer `/hms-announce` (marks the PRs ready, *Ready to test*).
+where, and any kept in `~/Downloads`; the issue's new status and the root-cause comment link (bug fixes); demo data you created or
+changed; anything skipped. Then offer `/hms-announce` (team update, sets *Ready to test*).
