@@ -22,17 +22,13 @@ Ask in plain words, or invoke a skill by name (`/ai-eng:feature` in Claude Code,
 | "Write the team update" | `announce` | A short plain team update with PR links and check status (output only). |
 | "Refresh the docs" | `docs-sync` | Finds where `docs/` lag the code (merged PRs, routes vs API table, undocumented features) and makes the smallest fixes. |
 | "Update the kit" | `kit-update` | Pulls the latest kit from its remote (never touches uncommitted work), reports the version and which skills changed, and re-links new skills. |
-| "Write the tests first for this billing logic" | `test-driven-development` | Red-green-refactor for correctness-critical logic; reproduces a bug with a failing test before fixing it. *(from addyosmani/agent-skills)* |
-| "Is this login flow safe?" | `security-and-hardening` | Hardening for auth, access control, secrets, personal data, and dependencies (OWASP Top Ten). *(from addyosmani/agent-skills)* |
-| "The patient list is slow" | `performance-optimization` | Measure first, then fix the bottleneck — N+1 queries, bundle size, Core Web Vitals. *(from addyosmani/agent-skills)* |
-| "Set up CI for this repo" | `ci-cd-and-automation` | Build, test, and deploy pipelines with automated quality gates. *(from addyosmani/agent-skills)* |
 
 Chains: `feature` → `ship` → `announce`; `status` → `docs-sync`.
 
 ## One source, thin adapters
 
 ```
-skills/                       # THE KIT — 13 Agent Skills folders, the single source of truth
+skills/                       # THE KIT — nine Agent Skills folders, the single source of truth
   <name>/SKILL.md             #   instructions (frontmatter uses only the open spec's fields)
   <name>/scripts|references/  #   anything the skill needs travels inside its own folder
 plugin.json                   # Agent Plugins manifest (the vendor-neutral package format)
@@ -133,7 +129,7 @@ for real work, open the project in the desktop app's Code tab and use the plugin
 If your tool has no skills support at all, it can still follow the workflow: point it at the file, e.g.
 *"read `skills/feature/SKILL.md` from the ai-engineering-kit and follow it for this task"*.
 
-> **What has been run where.** Claude Code installs the plugin from this layout and loads all 13
+> **What has been run where.** Claude Code installs the plugin from this layout and loads all nine
 > skills. The Gemini CLI, Codex, and Antigravity routes follow those tools' published docs and the open specs
 > ([Agent Skills](https://agentskills.io/specification), [Agent Plugins](https://agent-plugins.org)),
 > and `scripts/validate.sh` keeps the skills inside those specs — but they have not been run end to end
@@ -145,7 +141,7 @@ Two outside projects round the kit out. Each is optional; the kit works without 
 
 | Tool | What it adds | How it is wired in |
 |---|---|---|
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT) | `test-driven-development`, `security-and-hardening`, `performance-optimization`, `ci-cd-and-automation` | Copied into `skills/` from release 0.6.12, so they install with the kit in every agent. Only the TDD and security `description` lines were narrowed, so those two load for risky work instead of on every change. The rest of the pack is left out: it overlaps the kit's own skills and the agents' built-in review tools. |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT) | TDD, security hardening, performance, and CI/CD workflows | Not bundled with the kit's own skills. The HMS example carries four of them as project skills (`examples/hms/.claude/skills/`), from release 0.6.12, with the TDD and security `description` lines narrowed so those two load for risky work instead of on every change. To use them the same way, copy those folders into your project's `.claude/skills`. The rest of the pack overlaps the kit's skills and the agents' built-in review tools. |
 | [Graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0 / MIT) | A queryable map of the code | The `context-router` skill queries `graphify-out/graph.json` when one exists. You build the graph; nothing builds it for you. |
 
 **Graphify** (Python 3.10+)

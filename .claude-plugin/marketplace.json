@@ -11,9 +11,9 @@
     {
       "name": "ai-eng",
       "source": "./",
-      "description": "Context-routing engineering workflow — feature, review, debug, multi-repo status, ship (branch + draft PRs), announce, docs-sync, and a context router that loads only the minimum project context per task — plus TDD, security, performance, and CI/CD skills from addyosmani/agent-skills.",
+      "description": "Context-routing engineering workflow — feature, review, debug, multi-repo status, ship (branch + draft PRs), announce, docs-sync, and a context router that loads only the minimum project context per task.",
       "category": "workflow",
-      "keywords": ["workflow", "context", "token-efficiency", "review", "debug", "tdd", "security"]
+      "keywords": ["workflow", "context", "token-efficiency", "review", "debug"]
     }
   ]
 }

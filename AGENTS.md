@@ -53,10 +53,6 @@ bash scripts/install-skills.sh --dest /tmp/skills-check   # smoke-test the insta
 - Keep skills short and procedural; move long reference material into the skill's `references/`.
 - Bump `version` in `.claude-plugin/plugin.json`, `plugin.json`, and `gemini-extension.json` together.
 - When a skill is added, renamed, or removed, update the table in `README.md`.
-- **Vendored skills:** `test-driven-development`, `security-and-hardening`, `performance-optimization`,
-  and `ci-cd-and-automation` are copies of `addyosmani/agent-skills` 0.6.12 (`a06bc63`, MIT; the
-  `LICENSE` in each folder must stay). Don't edit their bodies. Only the TDD and security `description`
-  lines differ from upstream. To update, re-copy the folders from a newer tag and re-apply those two lines.
 - Scripts stay bash 3.2 compatible (stock macOS) and non-destructive by default.
 - **Git:** branch off a fresh `origin/main`; open PRs as drafts; never merge or force-push unasked. No AI
   attribution in commit messages or PR descriptions.

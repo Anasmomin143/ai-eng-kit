@@ -20,7 +20,10 @@ SYNC_EXAMPLE="$KIT/scripts/sync-hms-example.sh"
 # Root vs kit example, one line per difference (same comparison as sync-repos.sh).
 drift_list() {
   {
-    for f in AGENTS.md CLAUDE.md GEMINI.md; do diff -q "$ROOT/$f" "$EX/$f"; done
+    for f in AGENTS.md CLAUDE.md GEMINI.md .graphifyignore; do
+      [ -e "$ROOT/$f" ] || [ -e "$EX/$f" ] || continue   # absent on both sides: nothing to compare
+      diff -q "$ROOT/$f" "$EX/$f"
+    done
     diff -rq "$ROOT/docs" "$EX/docs"
     diff -rq "$ROOT/.claude/skills" "$EX/.claude/skills"
   } 2>&1 | sed "s|$ROOT/||g"

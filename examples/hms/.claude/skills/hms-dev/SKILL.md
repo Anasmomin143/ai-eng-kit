@@ -1,7 +1,7 @@
 ---
 name: hms-dev
 description: Start, stop, restart, or check the HMS dev servers (backend :8080, webapp :5173) with a preflight (env keys, Postgres, lockfile, Prisma migrations) and health checks. Use when the user says run/start/restart the app, "is it running", or before anything that needs the app up (screenshots, manual testing).
-argument-hint: [up|down|restart|status]
+argument-hint: [up|down|restart|status|preflight]
 allowed-tools: Read, Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(tail *)
 ---
 
@@ -10,16 +10,17 @@ allowed-tools: Read, Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(tail *)
 Run from the HMS root:
 
 ```
-bash .claude/skills/hms-dev/dev.sh <up|down|restart|status>
+bash .claude/skills/hms-dev/dev.sh <up|down|restart|status|preflight>
 ```
 
 Pick the action from the request: "run/start" → `up`, "restart" → `restart`, "stop" → `down`,
-"is it running?" → `status`. No argument → `status`.
+"is it running?" → `status`, "is my environment up to date?" → `preflight`. No argument → `status`.
 
 What the script does:
-- **Preflight** (`up`): required `.env` keys present in both repos (checked by name, values never
-  printed), Postgres reachable, dependencies installed, webapp `pnpm-lock.yaml` in sync with
-  `package.json`, `prisma generate` + `migrate deploy`.
+- **Preflight** (`up`, or `preflight` alone, which starts nothing): required `.env` keys present in
+  both repos (checked by name, values never printed), Postgres reachable, backend dependencies
+  reinstalled when `package-lock.json` changed, webapp `pnpm-lock.yaml` in sync with `package.json`,
+  `prisma generate` + `migrate deploy`.
 - **Start**: each server detached in its own process group; logs and pids in `HMS/.dev-logs/`.
   Already-running servers are left alone.
 - **Health**: waits for the ports, then polls until backend answers 401 (up, Clerk guard on) and the

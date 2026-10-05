@@ -1,5 +1,5 @@
 {
   "name": "ai-eng",
   "version": "0.4.0",
-  "description": "A token-efficient, context-routed engineering workflow: feature, review, debug, status, ship, announce, docs-sync, and a context router that loads only the minimum project context per task, plus TDD, security, performance, and CI/CD skills from addyosmani/agent-skills."
+  "description": "A token-efficient, context-routed engineering workflow: feature, review, debug, status, ship, announce, docs-sync, and a context router that loads only the minimum project context per task."
 }
