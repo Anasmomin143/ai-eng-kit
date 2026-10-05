@@ -2,7 +2,7 @@
 # sync-hms-example.sh — refresh examples/hms/ from the live HMS project root (or, with --to-root,
 # the live root from examples/hms/).
 #
-# The HMS root (its entry file(s), docs/, and project skills) is not itself a git
+# The HMS root (its entry file(s), .graphifyignore, docs/, and project skills) is not itself a git
 # repo, so this kit's examples/hms/ is the versioned copy of it. Run after changing
 # any of those, then commit the result in this repo. Run with --to-root after pulling
 # a teammate's examples/hms changes, to bring them into the live root.
@@ -29,8 +29,9 @@ if [ "$TO_ROOT" = 1 ]; then FROM="$DEST"; TO="$HMS_ROOT"; else FROM="$HMS_ROOT";
 CHANGES="$(mktemp)"
 trap 'rm -f "$CHANGES"' EXIT
 
-# Entry files: mirror whichever the source has, and drop one it no longer has.
-for f in AGENTS.md CLAUDE.md GEMINI.md; do
+# Entry files and the root .graphifyignore: mirror whichever the source has, and drop one it no
+# longer has.
+for f in AGENTS.md CLAUDE.md GEMINI.md .graphifyignore; do
   if [ -e "$FROM/$f" ]; then
     rsync -ai "$FROM/$f" "$TO/$f" >>"$CHANGES"
   elif [ -e "$TO/$f" ]; then

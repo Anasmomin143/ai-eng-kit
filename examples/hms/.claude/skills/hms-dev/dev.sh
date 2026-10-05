@@ -5,6 +5,7 @@
 #   bash .claude/skills/hms-dev/dev.sh down      # stop only what runs on :8080 / :5173
 #   bash .claude/skills/hms-dev/dev.sh restart
 #   bash .claude/skills/hms-dev/dev.sh status
+#   bash .claude/skills/hms-dev/dev.sh preflight # env, Postgres, deps, Prisma; starts nothing
 #
 # Servers run detached in their own process groups; logs and pids go to
 # $HMS_DEV_DIR (default: <HMS root>/.dev-logs). Never prints .env values.
@@ -50,7 +51,12 @@ preflight() {
   pg_isready -q -h "$host" -p "$port" || fail "Postgres not reachable at $host:$port (start it, e.g. brew services start postgresql)"
   say "ok    Postgres reachable at $host:$port"
 
-  [ -d "$ROOT/backend/node_modules" ] || (cd "$ROOT/backend" && npm ci) || fail "backend npm ci"
+  # npm ci when node_modules is missing or older than the lockfile (a pull brought new dependencies).
+  local installed="$ROOT/backend/node_modules/.package-lock.json"
+  if [ ! -e "$installed" ] || [ "$ROOT/backend/package-lock.json" -nt "$installed" ]; then
+    (cd "$ROOT/backend" && npm ci >"$DIR/backend-install.log" 2>&1) ||
+      fail "backend npm ci (see $DIR/backend-install.log)"
+  fi
   (cd "$ROOT/webapp" && $PNPM install --frozen-lockfile --prefer-offline >"$DIR/webapp-install.log" 2>&1) \
     || fail "webapp: pnpm-lock.yaml is out of sync with package.json (see $DIR/webapp-install.log)"
   say "ok    dependencies installed, webapp lockfile in sync"
@@ -147,5 +153,6 @@ case "${1:-status}" in
   down) down ;;
   restart) down; up ;;
   status) status ;;
-  *) say "usage: dev.sh up|down|restart|status"; exit 2 ;;
+  preflight) preflight ;;
+  *) say "usage: dev.sh up|down|restart|status|preflight"; exit 2 ;;
 esac

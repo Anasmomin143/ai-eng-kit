@@ -2,7 +2,7 @@
 name: hms-debug
 description: Diagnose and fix an HMS bug by root cause. Use when the user reports an HMS problem — an error, a wrong status code, a failing request, a page that misbehaves (e.g. "appointment API returns 500", "doctor list is empty", "form shows the wrong error"). Classifies the symptom to the likely layer, reproduces, inspects the specific code path, fixes minimally, and verifies.
 argument-hint: <problem description>
-allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx prisma *), Bash(curl *), Bash(git log *), Bash(git diff *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(gh issue view *), Bash(bash .claude/skills/hms-ticket/status.sh*)
+allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx prisma *), Bash(curl *), Bash(git log *), Bash(git diff *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(gh issue view *), Bash(bash .claude/skills/hms-ticket/status.sh*), Bash(bash .claude/skills/hms-sync/sync.sh*), Bash(bash .claude/skills/hms-dev/dev.sh preflight*), Bash(graphify update .)
 ---
 
 # HMS debug
@@ -10,6 +10,15 @@ allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm tes
 Problem: **$ARGUMENTS**
 
 Work from symptom → cause → minimal fix. Don't guess-edit; confirm the cause in code first.
+
+**Start from current code** (new work only). Run `bash .claude/skills/hms-sync/sync.sh` and act on
+its output as `hms-sync` says. It pulls every repo and the kit, copies new `AGENTS.md` and skills into
+the HMS root, never touches a repo with uncommitted work, and asks about conflicts. Skip it when the
+bug is in a branch that already has an open PR, because it would switch that repo to `main`. If it
+copied a new `AGENTS.md` or skills, re-read `AGENTS.md`; changed skills apply from the next session.
+When reproducing needs the app, the database or tests, also run
+`bash .claude/skills/hms-dev/dev.sh preflight` (dependencies, lockfile, Prisma client, migrations).
+If `graphify-out/graph.json` exists, refresh it with `graphify update .` (code only).
 
 **From an issue?** When the problem names one (`#53`, `backend#53`, or a URL; a bare `#53` is
 `appzad-org/backend`), read it with `gh issue view` and mark it picked up:

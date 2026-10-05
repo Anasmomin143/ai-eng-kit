@@ -20,7 +20,7 @@ It prints three sections:
    pulled), `DIRTY` (uncommitted work; nothing touched), or `FAILED` (e.g. a pull that can't
    fast-forward), plus the last 5 commits. The kit is one of these repos, so it gets pulled here too.
 2. **kit example**: the kit's `examples/hms` is the only versioned copy of the HMS root (`AGENTS.md`
-   and its shims, `docs/`, `.claude/skills/`):
+   and its shims, `.graphifyignore`, `docs/`, `.claude/skills/`):
    - `in sync`: nothing to do.
    - `ROOT -> KIT`: the root changed, so it was copied into the kit and left **uncommitted**.
    - `KIT -> ROOT`: the pull brought a teammate's `examples/hms` changes, so they were copied into the

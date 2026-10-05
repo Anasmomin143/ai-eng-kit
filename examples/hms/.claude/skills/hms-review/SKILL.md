@@ -18,7 +18,9 @@ first; if a gate doesn't apply, skip it silently.
    `controller`/`service`/`dto`/`module` layout; ESM `.js` imports. Frontend: thin `page.tsx` around a
    client component, reads via `useOrgQuery`, writes via a `saveX(api, form)` helper in `actions.ts`
    with `useOrgApi()`. No new abstraction or infra that isn't needed. No new roles, permissions,
-   or RLS beyond the two admin roles of decision 0007 (V1 boundary).
+   or RLS beyond the two admin roles of decision 0007 (V1 boundary). Flag what could be deleted: a
+   reinvented standard-library or framework feature, an unneeded dependency, a speculative
+   abstraction, an option nobody uses (where, what to cut, what replaces it).
 3. **Tenant isolation** (the critical one — there is no RLS safety net):
    - Every new/changed backend Prisma query is **filtered by `organizationId`**.
    - No endpoint accepts `organization_id`/`created_by`/`updated_by` from the body.

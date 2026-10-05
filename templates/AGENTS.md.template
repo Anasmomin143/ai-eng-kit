@@ -50,7 +50,12 @@ not the product — ignore it unless the task is about it." This is the biggest 
 
 ## Engineering rules
 
-1. **Inspect before modifying; reuse before creating; smallest change that works.**
+1. **Inspect before modifying; reuse before creating; smallest change that works.** Before writing
+   code, stop at the first step that holds: does it need building at all → does it already exist in
+   this codebase → does the standard library or platform do it → does an installed dependency do it →
+   only then write the minimum code. Never trim validation, access/tenant checks, error handling, or the
+   tests the testing rules ask for. Mark a deliberate shortcut with a comment naming its limit and
+   upgrade path.
 2. **Code is the source of truth.** When a doc disagrees with code, fix the doc and say so.
 3. <PROJECT_SPECIFIC_RULE, e.g. "every data query is scoped by <tenant key>", "imports use X style">
 4. <CONTRACT/STYLE_RULE, e.g. "API is snake_case; lists are { count, results }">

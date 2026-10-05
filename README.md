@@ -135,6 +135,40 @@ If your tool has no skills support at all, it can still follow the workflow: poi
 > and `scripts/validate.sh` keeps the skills inside those specs — but they have not been run end to end
 > in those tools yet. If one misbehaves, please open an issue.
 
+## Companion tools
+
+Two outside projects round the kit out. Each is optional; the kit works without them.
+
+| Tool | What it adds | How it is wired in |
+|---|---|---|
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT) | TDD, security hardening, performance, and CI/CD workflows | Not bundled with the kit's own skills. The HMS example carries four of them as project skills (`examples/hms/.claude/skills/`), from release 0.6.12, with the TDD and security `description` lines narrowed so those two load for risky work instead of on every change. To use them the same way, copy those folders into your project's `.claude/skills`. The rest of the pack overlaps the kit's skills and the agents' built-in review tools. |
+| [Graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0 / MIT) | A queryable map of the code | The `context-router` skill queries `graphify-out/graph.json` when one exists. You build the graph; nothing builds it for you. |
+
+**Graphify** (Python 3.10+)
+
+```bash
+uv tool install graphifyy==0.9.76  # the tested version; the package name has two y's
+graphify extract . --code-only     # local tree-sitter parse: no API key, nothing leaves the machine
+```
+
+Keep `--code-only`. Without it, Graphify sends docs and images to whichever model provider has an API key
+in your environment.
+
+Run it in the folder your agent opens and add `graphify-out/` to `.gitignore`. Graphify skips whatever
+`.gitignore` excludes. Put anything else agents should skip in a `.graphifyignore` (same syntax): generated
+code, and the vendored or demo directories your entry file names. Unignored generated code drowns the
+results. After pulling changes, refresh with `graphify update .` (code only, no LLM). Skip
+`graphify install` and `graphify <agent> install`: they add hooks and append rules to `CLAUDE.md` /
+`AGENTS.md`, and the context router already uses the graph.
+
+**Not included: Ponytail.** Its useful part, a short "simplest thing that works" checklist, is built in
+instead: it is rule 1 of the `AGENTS.md` template, and the `review` skill flags what could be deleted.
+That costs no plugin, no hooks, and about 100 tokens instead of about 2k per session.
+
+**Not included: OmniRoute.** Out of the box it sends prompts to keyless third-party providers, and its
+subscription pooling and TLS impersonation break providers' terms, so it does not fit proprietary or
+regulated code.
+
 ## One root folder, every agent, nothing to sync
 
 The setup the kit is built for: one root folder on your machine that holds your project's repos **and** a

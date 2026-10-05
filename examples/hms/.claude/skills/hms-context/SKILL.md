@@ -1,7 +1,7 @@
 ---
 name: hms-context
 description: Route an HMS task to the minimum context it needs before reading code. Use at the start of any HMS work — building or changing a feature, fixing a bug, reviewing, or answering "how does X work" — to decide which few files and docs to load instead of scanning the repos. Classifies the request (UI, frontend, backend, API, database, auth/tenancy, testing, security, cross-cutting) and names only the relevant files.
-allowed-tools: Read, Grep, Glob, Bash(git status), Bash(git log *)
+allowed-tools: Read, Grep, Glob, Bash(git status), Bash(git log *), Bash(graphify query *)
 ---
 
 # HMS context router
@@ -38,6 +38,12 @@ Pick the primary class (a task may add one neighbor when it truly crosses a boun
 Find the feature doc by listing `docs/features/` and picking by topic (e.g. booking →
 `appointments.md`, org profile → `configurations.md`). Don't rely on a remembered list; features are
 added often. No doc for the topic → read the code directly.
+
+**Code graph, if you have one.** When the table doesn't name the files you need, or the question is
+about connections ("what calls this", "what breaks if this changes"), and `graphify-out/graph.json`
+exists at the HMS root with the `graphify` CLI installed, ask it first:
+`graphify query "<what you need>"`. Then read only the few files it points to that the task needs. No
+graph → targeted search. Don't build one yourself; setup is in `docs/development/workflow.md`.
 
 ## Step 3 — expand only on a real boundary crossing
 

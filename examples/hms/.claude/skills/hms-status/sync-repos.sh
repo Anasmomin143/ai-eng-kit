@@ -79,13 +79,17 @@ done
 printf '%s\n' "$LOGS"
 
 # Kit drift: the kit's examples/hms is the only versioned copy of the HMS root
-# (AGENTS.md + its CLAUDE.md/GEMINI.md shims, docs/, .claude/skills/), so flag when it lags behind.
+# (AGENTS.md + its CLAUDE.md/GEMINI.md shims, .graphifyignore, docs/, .claude/skills/), so flag when
+# it lags behind.
 # hms-sync (HMS_SYNC_SKIP_KIT=1) does its own, two-way, kit step.
 KIT="$ROOT/ai-engineering-kit"
 if [ -d "$KIT/examples/hms" ] && [ -z "${HMS_SYNC_SKIP_KIT:-}" ]; then
   drift=$(
     {
-      for f in AGENTS.md CLAUDE.md GEMINI.md; do diff -q "$ROOT/$f" "$KIT/examples/hms/$f"; done
+      for f in AGENTS.md CLAUDE.md GEMINI.md .graphifyignore; do
+        [ -e "$ROOT/$f" ] || [ -e "$KIT/examples/hms/$f" ] || continue   # absent on both sides
+        diff -q "$ROOT/$f" "$KIT/examples/hms/$f"
+      done
       diff -rq "$ROOT/docs" "$KIT/examples/hms/docs"
       diff -rq "$ROOT/.claude/skills" "$KIT/examples/hms/.claude/skills"
     } 2>&1 | wc -l | tr -d ' '
