@@ -38,13 +38,13 @@ It prints three sections:
   stash or commit, run `git -C <repo> checkout <default> && git -C <repo> pull --ff-only` for that
   repo. Report `FAILED` rows as they are.
 - **`ROOT -> KIT`, or `KIT DIRTY` matching the root:** offer to commit it in the kit on a fresh branch
-  off `origin/develop` (e.g. `docs/sync-hms-example`), then open a **draft** PR with no AI attribution.
+  off `origin/develop` (e.g. `docs/sync-hms-example`), then open a PR with no AI attribution.
   Do it only on a yes.
 - **`KIT -> ROOT`:** say which skills or docs changed. Changed skills load in a new session.
 - **`CONFLICT`:** show both lists. Per file, ask which side wins, or have the user merge it by hand.
   Then re-run the script. Never copy either way over the other on your own.
 - **`STRANDED`:** the work isn't on `develop`. Offer to recover it: a fresh branch off `origin/develop`,
-  cherry-pick the PR's commits, and a new draft PR. Do it only on a yes.
+  cherry-pick the PR's commits, and a new PR. Do it only on a yes.
 
 ## 3. Report, briefly
 

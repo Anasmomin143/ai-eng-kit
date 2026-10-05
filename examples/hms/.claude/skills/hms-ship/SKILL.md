@@ -1,6 +1,6 @@
 ---
 name: hms-ship
-description: Ship finished HMS work — move it onto a fresh feature branch off origin/develop in each repo that changed, test UI changes in Claude in Chrome while recording GIFs, commit, push, publish the GIFs to the repo's pr-assets branch, and open linked draft PRs with the GIFs embedded in the description as proof. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
+description: Ship finished HMS work — move it onto a fresh feature branch off origin/develop in each repo that changed, test UI changes in Claude in Chrome while recording GIFs, commit, push, publish the GIFs to the repo's pr-assets branch, and open linked PRs with the GIFs embedded in the description as proof. Use when the user says ship it, commit and open a PR, create a branch and PR, or "raise PRs" for backend/webapp changes.
 argument-hint: <short feature name, e.g. "organization configuration">
 allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash backend/scripts/verify-ci.sh*), Bash(bash webapp/scripts/verify-ci.sh*), Bash(bash .claude/skills/hms-dev/dev.sh*), Bash(cp *), Bash(gh issue view *), Bash(gh issue comment *), Bash(bash .claude/skills/hms-ticket/status.sh*)
 ---
@@ -10,7 +10,7 @@ allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), B
 Feature: **$ARGUMENTS**. Slug it for branch names (`feature/<kebab-case>`, e.g.
 `feature/organization-configuration`).
 
-Rules (from `AGENTS.md` rule 9): branch off a **fresh `origin/develop`** and PR into `develop` only (never `main`), PRs are **drafts**, **no AI
+Rules (from `AGENTS.md` rule 9): branch off a **fresh `origin/develop`** and PR into `develop` only (never `main`), PRs are **not drafts**, **no AI
 attribution** in commits or PR bodies (and none in the GIFs), never merge, never force-push, never
 `--no-verify`.
 
@@ -81,7 +81,7 @@ Conventional message: `type(scope): summary` (feat, fix, test, ci, docs, chore),
 what and why. **No `Co-Authored-By`, no "Generated with" line.**
 `git -C <repo> commit -F -` with a heredoc, then `git -C <repo> push -u origin <branch>`.
 
-## 7. Draft PRs, with the GIFs in the description
+## 7. PRs, with the GIFs in the description
 
 **Never upload GIFs through Chrome or GitHub's web editor** (slow, token-heavy). Publish them with git,
 then create the PR with them already in the body.
@@ -99,7 +99,7 @@ then create the PR with them already in the body.
    git -C <repo> worktree remove "$A"
    ```
    Only fast-forward pushes; never force-push `pr-assets` (other PRs' GIFs live there).
-2. **Create the PR with the GIFs in it**: `gh pr create --repo appzad-org/<repo> --draft --base develop
+2. **Create the PR with the GIFs in it**: `gh pr create --repo appzad-org/<repo> --base develop
    --head <branch> --title "<type(scope): summary>" --body-file <file>`. Body: **What** (1–2 lines),
    **Details** (bullets), **Tests / verified** (what ran, real results, including the Chrome
    walkthrough), and for the UI PR a **Demo** section, one bold caption per GIF followed by
@@ -141,4 +141,4 @@ and "Demo GIFs: <UI PR URL>" in the backend PR. Edit from the body file you wrot
 
 Branch, commit hash, PR URL and CI (`gh pr checks`, read once) per repo; which GIFs were embedded
 where, and any kept in `~/Downloads`; the issue's new status and the root-cause comment link (bug fixes); demo data you created or
-changed; anything skipped. Then offer `/hms-announce` (marks the PRs ready, *Ready to test*).
+changed; anything skipped. Then offer `/hms-announce` (team update, sets *Ready to test*).
