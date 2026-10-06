@@ -17,7 +17,8 @@ deliberately small: it is **not** a generic settings system, and only the fields
 - **Partial PATCH:** only the fields sent are written (a local partial pipe, like doctors/appointments),
   so an untouched field is never cleared. Validation: `website` is a URL, `helpline_email` an email,
   `helpline_number` a phone — all only when present. Backend validation is the source of truth.
-- Reached from the **profile dropdown** (between *My Account* and *Sign Out*), **not** the sidebar.
+- Reached from the **Settings** sidebar's *Configurations* (`/settings/configuration`; the old
+  `/configuration` redirects).
 
 ## Where the code is
 
@@ -28,8 +29,8 @@ deliberately small: it is **not** a generic settings system, and only the fields
 
 **Frontend** (`webapp/app/(hms)/(shell)/org/[slug]/configuration/`): `page.tsx`, `configuration-form.tsx`
 (client; `useOrgQuery` to load, `saveConfiguration` to PATCH, inline success/field errors),
-`actions.ts`. The dropdown link is in `webapp/components/hms/profile-dropdown.tsx` (shown only when a
-`slug` is in the URL, i.e. inside an organization).
+`actions.ts`; that `page.tsx` only redirects, and `settings/configuration/page.tsx` renders the form. The
+link is in `webapp/components/hms/sidebar.tsx` (`settingsSections`).
 
 **Tests:** `backend/test/organization-config.e2e-spec.ts` — read/update, partial PATCH, validation, and
 tenant isolation (another org can't see or edit this org's profile).
