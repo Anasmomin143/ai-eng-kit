@@ -75,7 +75,8 @@ Org-scoped (need `X-Org-Id`):
   `GET /hms/patient/outpatients/:id/prescription` (PDF)
 - `GET|PUT /hms/organization/report-layouts/:type`, `POST …/:type/preview` (only `op_prescription`)
 - `GET|PATCH /hms/organization/configuration` (the org's own profile; edit-only, no `:id`/POST)
-- `GET /hms/dashboard?days=1|7|30|90` (the period's analytics vs the period before, + today's appointments; read-only)
+- `GET /hms/dashboard?days=1|7|30|90` or `?date_from=&date_to=` (≤ 90 days ending by today) (the period's analytics vs
+  the period before, + today's appointments; read-only)
 - `POST /hms/support/tickets` (`multipart/form-data`; write-only, no GET; see `../features/support.md`)
 - `GET /hms/organization/members`, `DELETE …/members/:userId`, `GET|POST /hms/organization/invitations`,
   `POST …/invitations/:id/resend`, `DELETE …/invitations/:id` (also behind `OrgAdminGuard`)
