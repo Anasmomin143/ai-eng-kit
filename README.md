@@ -18,7 +18,7 @@ Ask in plain words, or invoke a skill by name (`/ai-eng:feature` in Claude Code,
 | "Review my changes" | `review` | Quality gates on the current diff. |
 | "The appointment API returns 500" | `debug` | Symptom → root cause → minimal fix → verify. |
 | "Where does the project stand?" | `status` | Syncs every repo (multi-repo aware, never touches dirty ones) in one script call, then reports built vs planned. |
-| "Ship it" | `ship` | Fresh feature branch off the remote default branch → stage only the feature → verify → commit → push → linked draft PRs. Follows the attribution rule in your entry file. |
+| "Ship it" | `ship` | Fresh feature branch off the remote default branch → stage only the feature → verify → commit → push → linked draft PRs → a comment on the issue with its checkboxes ticked where the work meets them. Follows the attribution rule in your entry file. |
 | "Write the team update" | `announce` | A short plain team update with PR links and check status (output only). |
 | "Refresh the docs" | `docs-sync` | Finds where `docs/` lag the code (merged PRs, routes vs API table, undocumented features) and makes the smallest fixes. |
 | "Update the kit" | `kit-update` | Pulls the latest kit from its remote (never touches uncommitted work), reports the version and which skills changed, and re-links new skills. |

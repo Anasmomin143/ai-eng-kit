@@ -25,7 +25,7 @@ migrations). If `graphify-out/graph.json` exists, refresh it with `graphify upda
    `appzad-org/backend`), read it (`gh issue view <n> --repo appzad-org/<repo>`): it is the
    requirement, and its *Acceptance criteria* are the definition of done. Then mark it picked up:
    `bash .claude/skills/hms-ticket/status.sh "In progress" <ref>`. Keep the ref for `hms-ship`
-   (*In review*) and `hms-announce` (*Ready to test*). A `needs: gh auth refresh -s project` line
+   (*In review*, and a comment ticking the issue's checkboxes the work meets) and `hms-announce` (*Ready to test*). A `needs: gh auth refresh -s project` line
    doesn't block the work; tell the user once.
 
 1. **Route context.** Use `hms-context` to classify the request and load only the relevant files/docs.
