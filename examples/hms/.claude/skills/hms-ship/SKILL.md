@@ -102,7 +102,8 @@ then create the PR with them already in the body.
 2. **Create the PR with the GIFs in it**: `gh pr create --repo appzad-org/<repo> --base develop
    --head <branch> --title "<type(scope): summary>" --body-file <file>`. Body: **What** (1–2 lines),
    **Details** (bullets), **Tests / verified** (what ran, real results, including the Chrome
-   walkthrough), and for the UI PR a **Demo** section, one bold caption per GIF followed by
+   walkthrough), **Done when** when working from an issue (the same checkbox list as the step 8
+   comment), and for the UI PR a **Demo** section, one bold caption per GIF followed by
    `![<caption>](https://github.com/appzad-org/<repo>/blob/pr-assets/<branch>/<file>.gif?raw=true)`
    (the `blob/…?raw=true` form renders for anyone with access to the private repo). No attribution
    line. **Working from an issue:** link it in the body: `Closes appzad-org/backend#<n>` in the PR
@@ -123,8 +124,15 @@ When both repos got a PR, link them with `gh pr edit --body-file`: "Pairs with <
 and "Demo GIFs: <UI PR URL>" in the backend PR. Edit from the body file you wrote (or
 `gh pr view --json body`) so the GIF links stay.
 
-## 8. Issue status and root cause
+## 8. Issue status, checkboxes and root cause
 
+- **Checkboxes** (working from an issue): every ship posts a comment with the checkboxes from the
+  issue's description (*Done when* / *Acceptance criteria*, and any other checklist in it), copied
+  word for word. Tick (`- [x]`) each one that is **met and verified**, by this work (verify-ci, e2e
+  cases, the Chrome walkthrough) or by work already merged. Leave the rest `- [ ]` with a short why
+  (production-only, a person's action such as rotating a key, a follow-up). Head it
+  `**Done when — status after <PR URLs>**`. Don't edit the issue description. Write the comment to a
+  scratch file, then run `gh issue comment <n> --repo appzad-org/<repo> --body-file <file>`.
 - **Status:** `bash .claude/skills/hms-ticket/status.sh "In review" <issue ref>`. No issue: pass the
   PR URL(s) instead, so the PRs themselves are on the board. A `needs: gh auth refresh -s project`
   line doesn't fail the ship; report it.
@@ -140,5 +148,5 @@ and "Demo GIFs: <UI PR URL>" in the backend PR. Edit from the body file you wrot
 ## 9. Report
 
 Branch, commit hash, PR URL and CI (`gh pr checks`, read once) per repo; which GIFs were embedded
-where, and any kept in `~/Downloads`; the issue's new status and the root-cause comment link (bug fixes); demo data you created or
+where, and any kept in `~/Downloads`; the issue's new status, the checkbox comment link (what's ticked, what's still open), and the root-cause comment link (bug fixes); demo data you created or
 changed; anything skipped. Then offer `/hms-announce` (team update, sets *Ready to test*).

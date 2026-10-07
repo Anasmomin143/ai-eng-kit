@@ -95,8 +95,9 @@ bash scripts/verify-ci.sh                # backend: add --no-e2e without local P
 
 - Tests **proportional to risk**, focused on security-sensitive behavior (tenant isolation,
   double-booking, validation). Backend uses Vitest; e2e mock the Clerk guard and set up a tenant via
-  Prisma. Webapp uses Vitest (jsdom + Testing Library) for unit/component tests; the Playwright MCP is
-  the path for E2E smoke tests when needed (see `docs/development/workflow.md`). CI runs lint, build,
+  Prisma. Webapp uses Vitest (jsdom + Testing Library) for unit/component tests, plus one Playwright
+  smoke spec of the main flow (`pnpm test:e2e`, local only: it needs the dev stack and a Clerk dev user;
+  see `webapp/README.md`). CI runs lint, build,
   tests, and report-only diff coverage on every PR into `main` or `develop` in both repos.
 
 ## Context strategy (token efficiency — a hard requirement)

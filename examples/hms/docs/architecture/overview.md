@@ -51,7 +51,9 @@ There is **no RLS** — tenant isolation is application-level only. See
   which can hold PHI. HTTP exceptions pass through unchanged.
 - `@UserThrottle(n)` rate-limits four routes per user (in memory); see
   [../decisions/0006-rate-limit-email-and-pdf-routes.md](../decisions/0006-rate-limit-email-and-pdf-routes.md).
-- **No** Swagger, Helmet, or interceptors. Errors are thrown as Nest built-in HTTP exceptions.
+- `helmet()` in `backend/src/main.ts` sets the standard security headers (HSTS, nosniff, no framing,
+  no `X-Powered-By`) on every response.
+- **No** Swagger or interceptors. Errors are thrown as Nest built-in HTTP exceptions.
 - Deployable as a container (`backend/Dockerfile`); the production runbook is in `backend/README.md`.
 - Env loaded via `process.loadEnvFile()` in `backend/src/main.ts` (no `@nestjs/config`); the app
   refuses to start if required vars are missing.

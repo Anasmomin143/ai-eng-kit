@@ -42,8 +42,9 @@ the light/dark theme; its `SERIES` colors are the fixed categorical order), not 
 - `CLERK_SECRET_KEY` is server-only: `proxy.ts` (the Clerk middleware) is the one thing that reads it.
   `.env` is gitignored; `.env.example` lists the keys.
 - `next.config.js` sends the anti-framing and hardening headers on every route (`frame-ancestors
-  'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`) and turns off `X-Powered-By`. There
-  is no script CSP yet (Clerk needs its own allowances).
+  'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, HSTS with `includeSubDomains` for the
+  organization subdomains) and turns off `X-Powered-By`. There is no script CSP yet (Clerk needs its own
+  allowances).
 
 ## Calling the backend
 
@@ -93,7 +94,7 @@ the backend allows the origin via CORS).
 
 - `components/hms/loading.tsx` is the shared loading state. A failed `useQuery` throws to
   `app/(hms)/error.tsx`, an error card with **Try again** / **Go to home**. The dashboard keeps its own
-  route `error.tsx`. Field errors render inline; empty tables show a "No … found." row. Deleting the
+  route `error.tsx`; `app/global-error.tsx` shows the same card when the root or Clerk layout itself fails. Field errors render inline; empty tables show a "No … found." row. Deleting the
   last row on the last page steps back a page.
 
 ## Tooling
