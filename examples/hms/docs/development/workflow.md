@@ -80,8 +80,8 @@ rather than embedding it. Skills auto-trigger on their `description`, or you can
 
 - Native Claude Code (Bash, file tools, Explore, `gh`) covers git, running the apps, and Postgres
   (`psql`/`npx prisma` are already in the `.claude/settings.local.json` allowlists).
-- **Recommended, not yet configured:** the **Playwright MCP** for webapp end-to-end smoke tests (the
-  frontend has no test framework) — use it for the booking flow when UI regressions matter. It's UI-only.
+- The webapp's main flow has a committed Playwright smoke spec (`webapp/e2e/`, `pnpm test:e2e`, local
+  only). The **Playwright MCP** (optional, not configured) is for ad-hoc UI checks beyond it.
 - **Do not** wire a production-database or secret-bearing MCP. Keep the MCP surface minimal.
 - **Graphify (optional, local):** a code graph that `hms-context` queries for "what calls this / what
   breaks if this changes". To set it up once per machine:

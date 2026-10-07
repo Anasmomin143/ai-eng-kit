@@ -14,10 +14,11 @@ details it was booked with; it never creates or edits a patient record (see [pat
   before now is rejected with **400** `Appointment date and time cannot be in the past`, keyed
   `{ appointment_date }` for a past day or `{ time_slot }` for an earlier slot today. The slots
   endpoint never offers one (a past date returns `[]`).
-- **Book (POST):** two steps in the UI. **1. Search patient** (`patients/search_patients`, debounced):
-  pick a registered patient, or *Continue without patient* for a direct appointment. **2. Appointment**
-  form, prefilled from the picked patient's full record (`patients/:id`) and still editable; a chip
-  shows who was picked, with *Change* back to step 1. The backend validates the doctor exists in the
+- **Book (POST):** two steps in the UI, with no step indicator. **1. Search patient**
+  (`patients/search_patients`, debounced): pick a registered patient, or *Continue without patient*
+  for a direct appointment. **2. Appointment** form, the same one edit uses: prefilled from the picked
+  patient's full record (`patients/:id`) and still editable, with no selected-patient banner; *Back*
+  returns to step 1. The backend validates the doctor exists in the
   org, the slot is one the doctor offers and has not started, and links **the picked `patient`**
   (must be in this org, else **404** `{ patient: "Patient not found" }`) or, without one, **a
   registered patient only if exactly one patient in the org has that phone** (otherwise `patient_id`
@@ -60,7 +61,7 @@ details it was booked with; it never creates or edits a patient record (see [pat
 - `page.tsx` + `appointments-list.tsx` (list) · `new/page.tsx` (book: `NewAppointment` holds the
   step, `patient-step.tsx` is step 1) · `[id]/page.tsx` + `detail.tsx`
   (read-only detail) · `[id]/edit/page.tsx` (edit) · `[id]/created`, `[id]/updated` (success panels via
-  `saved.tsx`) · `appointment-form.tsx` (client form: picked-patient chip + dynamic slot picker; the
+  `saved.tsx`) · `appointment-form.tsx` (client form: hidden picked `patient` + dynamic slot picker; the
   date picker disables days before today, India time) ·
   `actions.ts` (`saveAppointment`, `setAppointmentStatus`, `deleteAppointment`, `getSlots`).
   The Register / View patient menu item is in `detail.tsx`.

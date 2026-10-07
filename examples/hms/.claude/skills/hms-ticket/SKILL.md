@@ -47,7 +47,7 @@ client organization_id) and status codes. "No change" when untouched.>
 "No change" when untouched.>
 
 ## Acceptance criteria
-- [ ] <checkable outcome, one per line; include the main error path>
+- [ ] <checkable outcome, one per line; include the main error path; hms-ship comments which ones the shipped work meets>
 
 ## Out of scope
 <what this ticket deliberately doesn't do>

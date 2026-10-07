@@ -9,7 +9,7 @@ _Last verified against code: 2026-10-05._
 
 | Area | Backend | Frontend |
 |---|---|---|
-| Auth (Clerk) | Global `ClerkAuthGuard`, `GET /me` provisioning (a Clerk failure on a new user's first request → 503 `user_sync_unavailable`); `PATCH /me` edits your own name and mobile number | `@clerk/nextjs`, `proxy.ts`, sign-in/up pages; `app/(hms)/error.tsx` error card; in-frame `not-found` / `error` pages inside an org. **Settings area** with its own sidebar (My Account, Users & Access, Reports, Configurations, Support) at `org/[slug]/settings/*` + `support`; the old `/account`, `/staff`, `/reports`, `/configuration` URLs redirect. **My Account** edits name + mobile; the profile dropdown (My Account, Settings, Sign out) shows the saved name |
+| Auth (Clerk) | Global `ClerkAuthGuard`, `GET /me` provisioning (a Clerk failure on a new user's first request → 503 `user_sync_unavailable`); `PATCH /me` edits your own name and mobile number | `@clerk/nextjs`, `proxy.ts`, sign-in/up pages; `app/(hms)/error.tsx` error card (and `app/global-error.tsx` for the root layouts); in-frame `not-found` / `error` pages inside an org. **Settings area** with its own sidebar (My Account, Users & Access, Reports, Configurations, Support) at `org/[slug]/settings/*` + `support`; the old `/account`, `/staff`, `/reports`, `/configuration` URLs redirect. **My Account** edits name + mobile; the profile dropdown (My Account, Settings, Sign out) shows the saved name |
 | Organizations | `GET/POST /orgs` (`GET` carries the user's `role`; `POST` only for a `SUPER_ADMIN` somewhere; slugs 3–60 chars, reserved hostnames rejected), `OrgAccessGuard`; `*.` org-subdomain origins for CORS + the token's `azp` | **each org at its own hostname** `{slug}.<root>` (`proxy.ts` rewrites to `org/[slug]`, `www.` → bare 308, old `/org/...` URLs 404; [frontend conventions](../frontend/conventions.md)); `/home` lands on the first org's Dashboard, or **No Organization Access** (lists only the user's own orgs) with none; switch orgs from the profile dropdown, *Create organization* only while in an org where you're `SUPER_ADMIN`; `OrgGate` slug→id |
 | **Staff access** | Members + invitations @ `hms/organization/{members,invitations}` behind `OrgAdminGuard`; org-scoped `SUPER_ADMIN`/`ADMIN` roles ([decision 0007](../decisions/0007-org-scoped-roles-staff-access.md)); invites resolved through Clerk, activated on first sign-in | Settings > **Users & Access** (`org/[slug]/settings/users`): members, pending invitations, invite modal, remove/resend/revoke ([features/staff-access.md](../features/staff-access.md)) |
 | Doctors | Full CRUD @ `hms/staff/doctors` + specializations + slots (5-minute steps) | list/create/edit/delete + form with a slot generator (10/15/30/60 min; warns about slots outside opening hours) |
@@ -22,7 +22,7 @@ _Last verified against code: 2026-10-05._
 | **Configurations** | `GET/PATCH /hms/organization/configuration` — the org's own profile on the `organizations` row (edit-only, no `:id`) | Settings > Configurations (`org/[slug]/settings/configuration`) |
 | **Support** | `POST /hms/support/tickets` (multipart; write-only, no GET): subject, description, one optional PNG/JPEG/PDF ≤ 2 MB stored as bytes in `support_tickets`; AppZad reads tickets in the database (backend#50) | Settings sidebar > **Support** (`org/[slug]/support`): the form with client-side type/size checks, then a "Ticket submitted" panel ([features/support.md](../features/support.md)) |
 | **CI** | GitHub Actions: `lint` / `build` / `test` / `coverage` workflows (e2e diff-coverage, report-only) on PRs into and pushes to `main` and `develop` | `lint` / `build` / `test` / `coverage` workflows (Vitest diff-coverage, report-only), same branches; `deploy` stays on `main` only |
-| **Deployment** | `Dockerfile` (Chrome libs for jsreport), public `GET /health`, optional `RDB_SSLMODE` (Neon); global `SafeExceptionFilter` keeps PHI out of unhandled-error logs; production runbook + first-org SQL bootstrap in `backend/README.md` (Railway + Neon + Clerk) | Vercel production deploy on every push to `main` (`.github/workflows/deploy.yml`, Vercel CLI); production variables documented in `.env.example`; `pnpm-lock.yaml` is the only lockfile; `.env.production` ignored |
+| **Deployment** | `Dockerfile` (Chrome libs for jsreport), public `GET /health`, optional `RDB_SSLMODE` (Neon); global `SafeExceptionFilter` keeps PHI out of unhandled-error logs; production runbook + first-org SQL bootstrap in `backend/README.md` (Railway + Neon + Clerk; why: [0008](../decisions/0008-hosting.md)) | Vercel production deploy on every push to `main` (`.github/workflows/deploy.yml`, Vercel CLI); production variables documented in `.env.example`; `pnpm-lock.yaml` is the only lockfile; `.env.production` ignored |
 
 Days are India time everywhere ("today", created-date filters, OP numbers):
 [../decisions/0005-hospital-day-is-india-time.md](../decisions/0005-hospital-day-is-india-time.md).
@@ -53,7 +53,8 @@ follow-ups). The roadmap repo's tracking hasn't caught up with items 6–7 yet. 
   the security headers (`next.config.test.ts`), the slot generator (`lib/slots`), org hostnames
   (`lib/org-host`), No Organization Access, the duplicate-patient check, the Support form and `lib/api`'s
   headers. Forms, lists and the
-  Users & Access page aren't covered yet, and there are no E2E tests.
+  Users & Access page aren't covered yet. E2E is one Playwright smoke spec of the main flow
+  (`webapp/e2e/smoke.spec.ts`, `pnpm test:e2e`, local only, not in CI).
 - **RLS, more roles, permissions** — out of V1. The only roles are the two org-scoped admin roles of
   [../decisions/0007-org-scoped-roles-staff-access.md](../decisions/0007-org-scoped-roles-staff-access.md)
   (amending [0001](../decisions/0001-org-tenancy-not-hospital-no-rbac.md)); anything more is a new
@@ -63,7 +64,8 @@ follow-ups). The roadmap repo's tracking hasn't caught up with items 6–7 yet. 
   rate limiting exists only on the four
   email/PDF routes (in-memory, see
   [../decisions/0006-rate-limit-email-and-pdf-routes.md](../decisions/0006-rate-limit-email-and-pdf-routes.md));
-  the webapp sends basic security headers (anti-framing, nosniff, Referrer-Policy, COOP) but no script CSP.
+  the webapp sends basic security headers (anti-framing, nosniff, Referrer-Policy, HSTS) but no script CSP;
+  the backend sends helmet's defaults.
 
 ## Known follow-ups (recorded, not yet done)
 
@@ -79,3 +81,8 @@ follow-ups). The roadmap repo's tracking hasn't caught up with items 6–7 yet. 
   has an open org-hostname decision (docs#1). Pick one source and merge the other into it.
 - Rate-limit counters are in memory: they reset on restart and are correct only for a single backend
   instance ([0006](../decisions/0006-rate-limit-email-and-pdf-routes.md)).
+- **Production gaps** ([0008](../decisions/0008-hosting.md)): backups are only Neon's point-in-time
+  restore (window set by the Neon plan, no off-site dump); nobody is alerted when the live site goes
+  down; the webapp is on Vercel Hobby, which is for non-commercial use.
+- The V1 release gate (production run-through + tenant-isolation checks, `roadmap/hms-v1/ROADMAP.md`)
+  is a manual check on the live site and hasn't been recorded as run.

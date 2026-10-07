@@ -1,9 +1,9 @@
 ---
 name: ship
-description: Ship finished work — move it onto a fresh feature branch off the up-to-date default branch in each repo that changed, stage only the feature's files, verify, commit, push, and open linked draft PRs. Use when the user says ship it, commit and open a PR, or create a branch and PR.
+description: Ship finished work — move it onto a fresh feature branch off the up-to-date default branch in each repo that changed, stage only the feature's files, verify, commit, push, open linked draft PRs, and comment on the issue it came from with its checkboxes ticked where the work meets them. Use when the user says ship it, commit and open a PR, or create a branch and PR.
 license: MIT
-compatibility: Requires a shell with git, and the GitHub CLI (gh) signed in to open the PRs. Without gh it stops after the push and reports the branch.
-allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(bash *scripts/verify-ci.sh*)
+compatibility: Requires a shell with git, and the GitHub CLI (gh) signed in to open the PRs. Without gh it stops after the push and reports the branch (and leaves the issue's checkboxes to the user).
+allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(bash *scripts/verify-ci.sh*), Bash(gh issue view *), Bash(gh issue comment *)
 ---
 
 # Ship
@@ -54,12 +54,25 @@ already verified the final code. Don't push red. Commit with a conventional mess
 ## 5. Draft PRs
 
 `gh pr create --repo <owner/repo> --draft --base <default> --head <branch> --title … --body …`. Body:
-What, Details, Tests / verified (real results). When several repos got PRs for one feature, add
-"Pairs with <url>" to each via `gh pr edit`.
+What, Details, Tests / verified (real results), and **Done when** when the work came from an issue
+(the same checkbox list as the step 6 comment). When several repos got
+PRs for one feature, add "Pairs with <url>" to each via `gh pr edit`.
 
 If `gh` isn't available, stop after the push and give the user the branch name and the repo's compare
 URL so they can open the PR themselves.
 
-## 6. Report
+## 6. Comment the issue's checkboxes
 
-Branch, commit, PR URL per repo, and anything skipped. Offer the `announce` skill.
+When the work came from an issue (the user named one, or the feature was picked from one), every ship
+posts a comment with the checkboxes from its description (*Done when*, *Acceptance criteria*, and any
+other checklist in it), copied word for word. Tick (`- [x]`) each one that is **met and verified**, by
+this work (the verify run, tests, a walkthrough) or by work already merged. Leave the rest `- [ ]` with
+a short why (production-only, a person's action, a follow-up). Head it
+`**Done when — status after <PR URLs>**`. Don't edit the issue description. Read the issue with
+`gh issue view`, write the comment to a file, then run `gh issue comment <n> --repo <owner/repo>
+--body-file <file>`. Without `gh`, put the same list in the report for the user to post.
+
+## 7. Report
+
+Branch, commit, PR URL per repo, the checkbox comment link, and anything skipped.
+Offer the `announce` skill.
