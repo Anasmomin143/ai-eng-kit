@@ -95,9 +95,11 @@ for dir in "$ROOT"/*/; do
   default="${default#origin/}"
   [ -n "$default" ] || default="main"
   git -C "$dir" rev-parse --verify --quiet origin/develop >/dev/null && default="develop"
+  # A release PR (head = the default branch) leaves its merge commit only on main; its work is already
+  # on the default branch, so it is not stranded.
   if ! prs="$(gh pr list --repo "$slug" --state merged --search "merged:>=$since" --limit 100 \
-    --json number,title,baseRefName,mergeCommit \
-    --jq ".[] | select(.baseRefName != \"$default\") | \"\(.number) \(.mergeCommit.oid) \(.baseRefName) \(.title)\"" 2>&1)"; then
+    --json number,title,baseRefName,headRefName,mergeCommit \
+    --jq ".[] | select(.baseRefName != \"$default\" and .headRefName != \"$default\") | \"\(.number) \(.mergeCommit.oid) \(.baseRefName) \(.title)\"" 2>&1)"; then
     echo "skipped $repo: gh failed (${prs%%$'\n'*})"
     continue
   fi

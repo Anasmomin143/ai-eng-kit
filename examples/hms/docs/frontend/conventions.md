@@ -82,11 +82,14 @@ the backend allows the origin via CORS).
 - Submit via **`onSubmit`** (`preventDefault` → `await saveX(api, new FormData(form))`). Keep `saving`
   and `errors` in `useState`, and disable the button while saving. Fields keep their values when the API
   returns errors.
-- **Backend errors → field errors:** the `saveX` helper parses the NestJS message array (first word =
-  field name, strips `user.` / `each value in ` prefixes) into a `FieldErrors` map keyed by input
-  `name`. Some helpers special-case statuses (e.g. appointments: 409 → `time_slot`, 404 → `doctor`).
-  **This parsing is fragile: if the backend message shape changes, it breaks silently.** Keep input
-  `name`s equal to the DTO field names.
+- **Backend errors → field errors:** the backend sends an error about one field, validation errors
+  included, as `message: { <field>: "Sentence." }`, and the `saveX` helper's `parseFieldErrors`
+  (`lib/api.ts`) passes it through as the `FieldErrors` map keyed by input `name`. A plain-string
+  message is a fallback: a sentence is kept as it is under its first word, lowercased ("Doctor not
+  found" → `doctor`); an older `field_name must …` string goes under that field without the name. Some
+  helpers special-case statuses (e.g. appointments: 409 → `time_slot`, 404 → `doctor`). Keep input
+  `name`s equal to the DTO field names. An error whose key matches no input on the form shows in the
+  form's banner as the sentence alone, never as `field_name: …` (appointment form, prescription).
 - Success → `router.push(...?saved=created|updated|deleted)` where a list page shows the banner, or an
   inline success message on single-record pages (e.g. Configurations).
 

@@ -41,9 +41,11 @@ The step-by-step runbook (create Neon → Railway → Clerk → DNS, bootstrap t
 - **One backend instance.** The rate-limit counters are in memory (decision 0006); scaling out needs a
   shared store first.
 - **The image is large** because of Chrome, and PDF rendering shares that one container.
-- **Backups are Neon's point-in-time restore only.** How far back it reaches depends on the Neon plan;
-  there is no separate or off-site dump. If a longer history is needed, upgrade the plan or add a
-  scheduled `pg_dump` (its own ticket).
+- **Backups:** Neon's point-in-time restore (6 hours on the Free plan, no scheduled snapshots) plus a
+  nightly encrypted `pg_dump` to Cloudflare R2 kept 7 days (backend#52,
+  [../database/backup.md](../database/backup.md)). Railway's volume backups can't reach Neon, need Railway
+  Pro, and keep daily backups only 6 days. On Neon's paid plan, add its 7-day history and daily snapshots
+  and keep the dump as the off-site copy.
 - **No uptime alerting yet.** Railway and Vercel email about failed deploys, but nobody is paged when
   the live site goes down. Follow-up: a monitor on `https://api.appzad.com/api/v1/health` and the
   webapp's `/sign-in`, with a named person.
