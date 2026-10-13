@@ -6,9 +6,17 @@ doctor's **prescription** for that visit is configured from the OP and printed a
 ## Behavior
 
 - CRUD @ `hms/patient/outpatients` (list filters, numbering, validity: see `backend/README.md`).
+- **Validity** (*Valid till*) is set once, when the OP is created: OP day (India time) + the
+  organization's *Outpatient Validity* (Settings → Administration, `op_validity_days`, default 7),
+  read inside the create transaction. Changing the setting later never recalculates existing OPs.
 - `?patient=<id>` lists one patient's OPs, newest first; it feeds the patient page's **OPD history**
   ([patients.md](patients.md)). It's an extra condition on the org-scoped query, so another org's
   patient id returns `count: 0`.
+- **Active OP warning** on Create OP (never on Modify): if the patient already has an OP valid today
+  (`?patient=<id>&active=true&page_size=1`, with any doctor), the form names the newest one and the
+  number of others and asks *Create anyway* / *Go back*. The warning is advisory, so the server
+  doesn't restrict creating, and a failed lookup saves as usual. Same pattern as the patients'
+  duplicate warning (`findActiveOutpatient` in `actions.ts`, backend#77).
 - **Prescription** is stored whole on the OP (`outpatients.prescription` JSONB + `next_visit` date).
   It's written through the ordinary `PATCH /outpatients/:id` with `{ prescription, next_visit }`, so
   nothing else on the OP is touched. Sending `prescription` replaces the previous one, and `null` clears
@@ -45,7 +53,8 @@ doctor's **prescription** for that visit is configured from the OP and printed a
   state, never an empty form first), keeps medicines in local state (add/edit/remove), and saves once.
   The medicine editor is its own `<form>` beside the prescription form, because forms can't nest.
 - `prescription.ts`: types, option codes/labels, `scheduleLabel`/`durationLabel`.
-- `actions.ts`: `savePrescription()` (an entirely empty prescription is sent as `null`).
+- `actions.ts`: `savePrescription()` (an entirely empty prescription is sent as `null`),
+  `findActiveOutpatient()` (the active OP warning, used by `outpatient-form.tsx`).
 - Entry points: the detail page's Actions menu and its **Prescription** summary card (`detail.tsx`). The
   list row's `•••` menu is View / Modify / Delete / Download only (`outpatients-list.tsx`).
 

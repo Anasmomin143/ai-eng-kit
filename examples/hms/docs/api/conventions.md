@@ -57,9 +57,16 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
 - Prisma error codes are mapped in per-service `dbError()` helpers: **P2002 → 409** (unique;
   target is inspected to tell phone-conflict from slot-conflict), **P2025 → 404**, **P2003 → 409**
   (FK, e.g. "doctor has appointments").
-- **The webapp parses NestJS validation message strings into per-field errors** (first word = field).
-  If you change a validation message's shape, you can silently break the frontend's error display —
-  see [../frontend/conventions.md](../frontend/conventions.md).
+- **A message a user can see is a plain sentence** with no field, column or API names in it. An error
+  about one input is sent as `message: { <field>: "Sentence." }`, which the webapp shows under that
+  input: throw `fieldError` (400) or `fieldConflict` (409) from `src/common/field-conflict.ts`, and
+  never build the text from the field name. Validation errors get the same shape from the
+  `exceptionFactory` in `src/common/validation.ts`, which every pipe shares: one message per field (the
+  check written first in the DTO), keyed by the field's own name, the last segment of its path
+  (`user.first_name` → `first_name`), with the property name taken out and the first letter
+  capitalised ("Must be shorter than or equal to 50 characters"). So a DTO's custom `message` can be a
+  plain sentence. A plain-string `message` is for an error that belongs to no input (e.g. `Past
+  appointments cannot be modified`); see [../frontend/conventions.md](../frontend/conventions.md).
 
 ## Endpoint map (current)
 

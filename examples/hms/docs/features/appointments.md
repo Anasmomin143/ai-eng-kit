@@ -10,10 +10,28 @@ details it was booked with; it never creates or edits a patient record (see [pat
   `date_from`/`date_to` filters.
 - The **dashboard** lists today's appointments by slot, **read-only** (status badge, no actions), and
   charts the period's appointments by status and slot ([dashboard.md](dashboard.md)).
-- **No past slots:** a slot whose start (`appointment_date` + `time_slot`, India time) is at or
-  before now is rejected with **400** `Appointment date and time cannot be in the past`, keyed
-  `{ appointment_date }` for a past day or `{ time_slot }` for an earlier slot today. The slots
-  endpoint never offers one (a past date returns `[]`).
+- **Booking rules** (a new appointment):
+  - A slot whose start (`appointment_date` + `time_slot`, India time) is at or before now is rejected
+    with **400** `Appointment date and time cannot be in the past`, keyed `{ appointment_date }` for a
+    past day or `{ time_slot }` for an earlier slot today. The slots endpoint never offers one (a past
+    date returns `[]`).
+  - A later slot today, or any offered slot on a later day up to the **booking window**, is accepted.
+    The window is the organization's *Maximum Booking Window* (Settings → Administration,
+    `max_booking_days`, default 90): the last bookable day is today (India time) + N, the whole of
+    it. A later date is **400** `{ appointment_date: "Appointments can be booked up to N days ahead." }`,
+    and the slots endpoint returns `[]` for it.
+- **Modifying rules** (an existing appointment):
+  - **Past** means dated before today (India time). A past appointment only changes its `status`
+    (the badge menu, unchanged); any other change is **400** `Past appointments cannot be modified`.
+    Deleting it still works.
+  - One dated **today** stays editable, even after its slot has started.
+  - Moving one (doctor, date or slot) needs it `ACTIVE`, else **400** with a sentence per moved field
+    (`{ time_slot: "The time slot can only be changed while the appointment is scheduled." }`), and a
+    slot that has not started, as when booking.
+  - A **changed date** must be inside the booking window, as when booking. Lowering the window
+    never touches existing appointments: one already beyond it opens and saves normally while its
+    date is kept (its own slot stays selectable, although the slots endpoint offers none that day).
+  - The edit form resends every field, so a value equal to the stored one is not a change.
 - **Book (POST):** two steps in the UI, with no step indicator. **1. Search patient**
   (`patients/search_patients`, debounced): pick a registered patient, or *Continue without patient*
   for a direct appointment. **2. Appointment** form, the same one edit uses: prefilled from the picked
@@ -27,12 +45,14 @@ details it was booked with; it never creates or edits a patient record (see [pat
   `pg_advisory_xact_lock` for token sequencing and relies on the **partial unique index**
   (`WHERE status='ACTIVE'`) as the final guard → **409** ("This appointment slot is no longer
   available.") if the slot is already taken.
-- **Edit (PATCH):** partial; re-checks availability when doctor/date/slot changes (409 on conflict).
-  Only an `ACTIVE` appointment can change doctor/date/slot (400 per changed field otherwise), and only
-  to a slot that has not started; unchanged values, which the edit form always resends, are fine, so
-  patient details of a past appointment stay editable. PATCH never takes `patient`.
+- **Edit (PATCH):** partial, under the modifying rules above; re-checks availability when
+  doctor/date/slot changes (409 on conflict). PATCH never takes `patient`.
   Only a **changed** phone number re-runs the patient link — the edit form resends the phone every
   time, so an unchanged one keeps the link (including one made by registering from the appointment).
+  In the UI, *Modify* is left out of the row and detail menus for a past appointment, and its edit URL
+  shows "This appointment's date has passed, so it can no longer be modified." with a link back. A
+  completed, cancelled or no-show one shows its doctor, date and slot read-only ("Only a scheduled
+  appointment can be moved."). An error that belongs to no input shows in a red banner above the form.
 - **Response:** `patient` holds the booked details (incl. `honorific`) plus the link — `patient.id` and
   `patient.patient_id` (`P-000012`) of the registered patient, or `null` for both.
 - **Register patient:** an unlinked appointment offers *Register patient* in the detail page's Actions
@@ -62,7 +82,7 @@ details it was booked with; it never creates or edits a patient record (see [pat
   step, `patient-step.tsx` is step 1) · `[id]/page.tsx` + `detail.tsx`
   (read-only detail) · `[id]/edit/page.tsx` (edit) · `[id]/created`, `[id]/updated` (success panels via
   `saved.tsx`) · `appointment-form.tsx` (client form: hidden picked `patient` + dynamic slot picker; the
-  date picker disables days before today, India time) ·
+  date picker disables days before today and after today + the org's `max_booking_days`, India time; `isPast()` decides whether *Modify* is offered) ·
   `actions.ts` (`saveAppointment`, `setAppointmentStatus`, `deleteAppointment`, `getSlots`).
   The Register / View patient menu item is in `detail.tsx`.
   `status.tsx` holds the status change shared by list and detail: `useStatusChange()` (confirm,
@@ -76,7 +96,8 @@ details it was booked with; it never creates or edits a patient record (see [pat
 - The slot-conflict guarantee is the **SQL-only partial unique index** — not visible in
   `schema.prisma` (see [../database/conventions.md](../database/conventions.md)).
 - The frontend maps **409 → `time_slot` conflict** and a plain-string **404 → unknown `doctor`** into
-  field errors; field-keyed messages (`{ patient }`, `{ appointment_date }`, `{ time_slot }`) pass
-  straight through. Keep those meanings stable.
+  field errors; field-keyed messages (`{ patient }`, `{ appointment_date }`, `{ time_slot }`,
+  `{ doctor }`) pass straight through, and a plain-string 400 (the past-appointment one) lands in the
+  form's banner. Keep those meanings stable.
 - Phones may be shared by several patients, so a phone links a patient only when it is unambiguous;
   booking never modifies the patient record.
