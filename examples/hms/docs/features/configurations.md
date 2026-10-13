@@ -19,6 +19,12 @@ deliberately small: it is **not** a generic settings system, and only the fields
   `helpline_number` a phone — all only when present. Backend validation is the source of truth.
 - Reached from the **Settings** sidebar's *Configurations* (`/settings/configuration`; the old
   `/configuration` redirects).
+- **Appointment Settings** (migration `..._organization_appointment_settings`, backend#73): two
+  `NOT NULL` integer columns on the same row and the same `GET|PATCH`, edited on their own page,
+  **Settings → Administration** (`/settings/administration`), not on Configurations:
+  `max_booking_days` (default 90; enforced by appointments, see [appointments.md](appointments.md))
+  and `op_validity_days` (default 7; copied onto each new OP, see [outpatients.md](outpatients.md)).
+  Whole numbers from 1 to 365, `null` refused. Any active member can change them, like the profile.
 
 ## Where the code is
 
@@ -30,7 +36,11 @@ deliberately small: it is **not** a generic settings system, and only the fields
 **Frontend** (`webapp/app/(hms)/(shell)/org/[slug]/configuration/`): `page.tsx`, `configuration-form.tsx`
 (client; `useOrgQuery` to load, `saveConfiguration` to PATCH, inline success/field errors),
 `actions.ts`; that `page.tsx` only redirects, and `settings/configuration/page.tsx` renders the form. The
-link is in `webapp/components/hms/sidebar.tsx` (`settingsSections`).
+link is in `webapp/components/hms/sidebar.tsx` (`settingsSections`). Administration is
+`settings/administration/` (`appointment-settings.tsx` + `actions.ts`'s `saveAppointmentSettings`, which
+PATCHes only the two settings).
 
 **Tests:** `backend/test/organization-config.e2e-spec.ts` — read/update, partial PATCH, validation, and
-tenant isolation (another org can't see or edit this org's profile).
+tenant isolation (another org can't see or edit this org's profile), including the Appointment Settings'
+defaults and range. Their effect is tested in `appointments.e2e-spec.ts` (booking window) and
+`outpatients.e2e-spec.ts` (validity).
