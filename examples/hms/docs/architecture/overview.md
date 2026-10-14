@@ -19,7 +19,7 @@ PostgreSQL (Prisma 7)
 
 - **Not a monorepo.** `backend/` and `webapp/` are separate git repos (remotes `appzad-org/backend`,
   `appzad-org/webapp`). `roadmap/` is a third repo of plans. `HMS/` itself is just a container dir.
-- **Product name:** "Appzad" (packages `appzad-backend`, `appzad-webapp`).
+- **Product name:** "AppZad" (packages `appzad-backend`, `appzad-webapp`).
 
 ## Backend request pipeline
 
