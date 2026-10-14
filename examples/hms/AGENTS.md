@@ -113,6 +113,7 @@ repo, never re-summarize the whole project, never duplicate source into docs.
 - `features/*.md` — one per feature (e.g. `doctors.md`, `appointments.md`, `support.md`); list the dir
 - `decisions/*` (why org-not-hospital, source-of-truth, archived stale doc)
 - `progress/state.md` (built vs planned) · `development/workflow.md` (how the skills work)
+- `operations/hosting-capacity.md` (production plans, capacity, monthly cost, go-live checklist)
 
 ## Definition of Done (for meaningful work)
 

@@ -40,7 +40,8 @@ The roadmap was refreshed on 2026-10-12 to match the code. Its `README.md` is a 
 website#2–#8) have shipped, plus the work outside the build order that the roadmap now lists (org hostnames,
 onboarding, support tickets, Settings, PAT IDs, Appointment Settings and more).
 
-**Next is go-to-market, not a feature:** launch blockers (paid Vercel plan, uptime monitor, backups, key
+**Next is go-to-market, not a feature:** launch blockers (paid Vercel, Railway and Neon plans — see
+[../operations/hosting-capacity.md](../operations/hosting-capacity.md) — uptime monitor, key
 rotation, release-gate run, legal review, pricing), then a demo organization on production filled through
 the public API, then a field launch in Nanded aimed at small hospitals. Product candidates from that research
 (ABDM, WhatsApp messages, IPD, a Marathi interface) each need a new-version decision. The original 3-week plan
@@ -85,7 +86,9 @@ is archived at `roadmap/archive/hms-v1-original-plan/`.
 - Rate-limit counters are in memory: they reset on restart and are correct only for a single backend
   instance ([0006](../decisions/0006-rate-limit-email-and-pdf-routes.md)).
 - **Production gaps** ([0008](../decisions/0008-hosting.md)): nobody is alerted when the live site goes
-  down; the webapp is on Vercel Hobby, which is for non-commercial use.
+  down; the webapp is on Vercel Hobby, which is for non-commercial use. The 2026-10-14 hosting check
+  ([../operations/hosting-capacity.md](../operations/hosting-capacity.md)) found Vercel Pro, Railway Pro and
+  Neon Launch are needed before real data (about $50–60/month at 10–25 hospitals), with a go-live checklist.
 - **Backups (backend#52):** a nightly encrypted `pg_dump` to Cloudflare R2 with 7-day retention
   (`backend/.github/workflows/backup.yml`, runbook [../database/backup.md](../database/backup.md)) is
   live on `main` since 2026-10-14 (first run 38480425454); a production test restore matched Neon's row

@@ -19,7 +19,8 @@ money from day one. What production needs is narrow:
 
 Managed platforms, one per piece:
 
-- **Webapp → Vercel** (Hobby plan, team `appzadhq-1318`, project `webapp`), at `app.appzad.com`.
+- **Webapp → Vercel** (Hobby plan, team `appzadhq-1318`, project `webapp`), at `appzad.com` + `*.appzad.com`
+  (sign-in at `login.appzad.com`, each organization at `{slug}.appzad.com`).
   `webapp/.github/workflows/deploy.yml` deploys every push to `main` with the Vercel CLI (Hobby has no
   Git integration for a private GitHub organization), then smoke-checks `/sign-in`. Production env vars
   live in Vercel (`webapp/.env.example` lists them).
@@ -51,6 +52,9 @@ The step-by-step runbook (create Neon → Railway → Clerk → DNS, bootstrap t
   webapp's `/sign-in`, with a named person.
 - **Vercel Hobby is for non-commercial use** under Vercel's terms. Move the webapp to a paid plan
   before charging hospitals.
+- **Plans for real data** (checked 2026-10-14): Vercel Pro, Railway Pro and Neon Launch are needed before
+  the first real hospital (Neon Free's 100 CU-hours can suspend the database mid-month). Capacity, cost
+  and the go-live checklist: [../operations/hosting-capacity.md](../operations/hosting-capacity.md).
 - Leaving AWS behind is cheap to undo: the backend is a plain container and the database is plain
   Postgres reached through `RDB_*`, so moving either is a redeploy plus a dump/restore.
 - The V1 release gate (production run-through and tenant-isolation checks) is in
