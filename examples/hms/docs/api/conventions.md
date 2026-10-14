@@ -39,7 +39,8 @@ Read the actual controllers/DTOs for specifics; this is the shape everything fol
 - Every list caps `page_size` at 100 (`@Max(100)`).
 - An image sent as a data URL (report logo / letterhead, doctor signature) is checked in the service
   with `checkImage` (`src/common/image.ts`): real PNG/JPEG bytes only, because the PDF renderer loads
-  it.
+  it. The file itself is stored in R2, never in the database; the row keeps its key
+  ([file storage](../operations/file-storage.md)).
 - **PATCH is partial:** the update type is a plain TS `type` (the global pipe ignores it); the controller
   applies a **local partial pipe** built from the create DTO with `skipUndefinedProperties: true`, so
   only the fields actually sent are validated. Pattern: `partialDoctorPipe`, `partialAppointmentPipe`.

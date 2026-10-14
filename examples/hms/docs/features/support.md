@@ -16,8 +16,10 @@ edit it, and there are no replies or statuses. AppZad support reads tickets **in
 - **Attachment** (field `attachment`, at most one): PNG, JPEG or PDF, max **2 MB**. Multer
   (`FileInterceptor`, memory storage) stops at 2 MB with **413**. The service then checks the declared
   type against the allow-list **and** that the file's first bytes match it (so a renamed HTML file
-  sent as `application/pdf` fails) → 400 `message: { attachment: … }`. The bytes go in the row
-  (`attachment_data BYTEA`); there is no object storage.
+  sent as `application/pdf` fails) → 400 `message: { attachment: … }`. The file goes to R2 first, under
+  `orgs/<org>/support-tickets/<uuid>.<ext>`, and the row then keeps `attachment_key` with the original
+  name and type ([file storage](../operations/file-storage.md), backend#107). If R2 fails → `503`
+  `message: { attachment }` and no ticket is saved.
 - **Tenancy:** `organization_id` comes from `X-Org-Id` (the guard) and `created_by` from the signed-in
   user, never the body. Nothing logs the description or the file.
 - Tickets are deleted with their organization (`ON DELETE CASCADE`); deleting the author keeps the
@@ -27,7 +29,7 @@ edit it, and there are no replies or statuses. AppZad support reads tickets **in
 
 **Backend** (`backend/src/support/`): `support.controller.ts` (`@UseGuards(OrgAccessGuard)` @
 `hms/support`, `POST tickets` with the multer limits), `support.service.ts` (type + signature check,
-`create` selecting only `id`), `support.dto.ts` (`CreateSupportTicketDto`, `MAX_ATTACHMENT_BYTES`),
+upload to R2, then `create` selecting only `id`), `support.dto.ts` (`CreateSupportTicketDto`, `MAX_ATTACHMENT_BYTES`),
 `support.module.ts`. Model `SupportTicket` → table `support_tickets` (migration `..._support_tickets`).
 
 **Frontend** (`webapp/app/(hms)/(shell)/org/[slug]/support/`): `page.tsx`, `support-form.tsx`
