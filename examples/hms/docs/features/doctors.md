@@ -10,11 +10,13 @@ reference data.
   appointments or OP visits** (FK `Restrict`) — the UI surfaces this as `?error=has-appointments`.
 - A doctor has M:N **specializations** (chosen from the 25 seeded options) and a `timeSlots` list
   (HH:MM:SS, in 5-minute steps). `age` is computed from `dob`, not stored. Phones are stored as E.164.
-- Optional **signature** (base64 image, drawn or uploaded via `components/hms/signature-pad.tsx`),
-  printed on the OP prescription PDF when set (backend#15 · webapp#12). The backend stores it only if
-  it is a real PNG/JPEG data URL (`checkImage` in `src/common/image.ts`, the same check as the report
-  logo): the PDF renderer would otherwise fetch whatever URL was saved there. Anything else → `400`
-  `message: { signature }`.
+- Optional **signature** (an image drawn or uploaded via `components/hms/signature-pad.tsx`), printed on
+  the OP prescription PDF when set (backend#15 · webapp#12). It travels as a data URL; the backend
+  accepts it only if it is a real PNG/JPEG (`checkImage` in `src/common/image.ts`, the same check as the
+  report logo): the PDF renderer would otherwise fetch whatever URL was saved there. Anything else →
+  `400` `message: { signature }`. The image is stored in R2 and the row keeps `signature_key`
+  ([file storage](../operations/file-storage.md), backend#107); R2 unavailable → `503`. Only one doctor
+  (`GET /:id`, create, update) returns `signature`; list rows leave it out.
 - **Slot generator** on the doctor form: Start / End / every 10, 15, 30 or 60 min adds slots to the
   current chips. End is exclusive and may be midnight. Slots outside the org's opening hours
   (`opens_at`/`closes_at` from Configurations) show as amber chips with a warning that doesn't block

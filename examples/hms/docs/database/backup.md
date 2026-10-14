@@ -9,12 +9,15 @@ so Railway's volume backups do not apply ([0008](../decisions/0008-hosting.md)).
 |---|---|---|---|
 | Neon instant restore (point-in-time) | A mistake noticed quickly (bad migration, wrong delete) | **6 hours** on the Free plan | Any second in that window |
 | Nightly encrypted `pg_dump` → Cloudflare R2 (`backend/.github/workflows/backup.yml`) | Anything older, or losing the Neon project | **7 days** (bucket lifecycle rule) | The last 02:00 IST dump (RPO up to 24 h) |
+| Nightly copy of the files bucket → the same R2 bucket under `files/` (same workflow) | Losing the files bucket (report images, signatures, attachments) | **Kept** (the lifecycle rule covers only `daily/`) | Every file up to the last 02:00 IST run |
 
 - **Schedule:** daily at 02:00 IST (`30 20 * * *` UTC), plus a manual **Run workflow** button. Scheduled
   runs only fire from the default branch (`main`), so the job is live only after a develop → main release.
 - **What is stored:** `daily/appzad-<UTC timestamp>.dump.age` — a `pg_dump --format=custom` of the whole
-  database, encrypted with `age` on the runner. R2 never holds plaintext; nothing is kept as a GitHub
-  artifact. The job refuses to upload a dump that `pg_restore` cannot read or that lacks `patients`,
+  database, encrypted with `age` on the runner. R2 never holds a dump in plaintext; nothing is kept as a
+  GitHub artifact. Plus `files/<key>`: each file from the files bucket, as stored there (not encrypted,
+  like the source; [file storage](../operations/file-storage.md)), copied once and never deleted. That
+  step needs the `FILES_R2_*` secrets and variable, and skips with a warning until they are set. The job refuses to upload a dump that `pg_restore` cannot read or that lacks `patients`,
   `appointments` or `outpatients`.
 - **Failure notice:** GitHub emails the person who last changed the workflow's `cron` line when a
   scheduled run fails. Seven failed nights in a row means the lifecycle rule has removed every backup, so

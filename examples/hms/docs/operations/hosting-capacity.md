@@ -17,7 +17,7 @@ below fix this, for about **$50–60/month (₹4.5–5.5k)** at 10–25 hospital
 | Railway (API) | Hobby, $5/mo | **Unclear.** The docs describe Hobby as for "personal projects" and Pro as for "shipping to production". Community threads quote an old non-commercial clause. | One instance (fine, see capacity); no SLA on any self-serve plan | **Pro**, $20/mo per workspace with $20 usage credit |
 | Neon (Postgres) | Free | Yes | **100 CU-hours a month.** At 0.25 CU, a database active 15 h a day uses 112 CU-h, and compute **suspends until the month ends**. Also: 1 GB storage, 6 h restore window, always scales to zero. | **Launch**: $0.106/CU-h, $0.35/GB-month, no minimum, up to 7-day history |
 | Clerk (auth) | Hobby | Yes | 50,000 retained users a month. Only staff sign in, so we expect about 175 at 25 hospitals. Clerk branding stays. | Hobby is enough. Pro ($25/mo) only to remove branding. |
-| Cloudflare R2 (backups) | Free tier | Yes | 10 GB-month free, then $0.015/GB | Free tier is enough |
+| Cloudflare R2 (backups, files) | Free tier | Yes | 10 GB-month free, then $0.015/GB; downloads free | Free tier is enough |
 | Resend (website contact form) | Free | Yes | 3,000 emails a month (`website/.env.example`) | Free plan is enough |
 | GoDaddy (DNS, domain) | Domain | Yes | — | Renew the domain yearly; turn on auto-renew |
 
@@ -51,10 +51,9 @@ were new patients.
 | `patients` | 11,000 | 3.8 MB | 0.4 KB |
 | **One hospital-year** | | **≈ 77 MB** | **≈ 2.2 KB per visit** |
 
-There are also fixed costs per organization:
-- report-layout images: up to about 1.3 MB of base64;
-- doctor signatures: up to 225 KB each;
-- support attachments: up to 2 MB each.
+Report-layout images (up to 1.3 MB), doctor signatures (up to 225 KB each) and support attachments (up
+to 2 MB each) are stored in R2, not in the database ([file storage](file-storage.md), backend#107), so
+they no longer count towards Neon's storage or transfer.
 
 The plan allows about 4 MB per organization for these. To re-run the measurement against production, use
 the read-only `backup_reader` role:
@@ -117,7 +116,9 @@ price; the pricing blocker can treat it as about ₹500 a month per hospital at 
 - **Where patient data lives:**
   - Neon (Singapore), stored.
   - Railway (Singapore), processed in memory only, never stored.
-  - R2 (Asia-Pacific), encrypted dumps; R2 never sees plaintext.
+  - R2 (Asia-Pacific): the nightly dumps, encrypted (R2 never sees them in plaintext), and the
+    report images, doctor signatures and support attachments, stored as uploaded (private bucket,
+    encrypted at rest by R2, the same protection Neon gives the database).
 - **Where it doesn't:**
   - Clerk holds staff emails and names only.
   - Vercel serves pages only. The browser calls `api.appzad.com` directly (`webapp/lib/api.ts`), and the
