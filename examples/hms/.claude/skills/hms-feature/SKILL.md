@@ -48,7 +48,10 @@ migrations). If `graphify-out/graph.json` exists, refresh it with `graphify upda
 
 6. **Implement.** Make the changes, matching conventions:
    - Backend: thin controller + service logic; **every query filtered by `organizationId`**; DTO
-     validation; snake_case `toResponse()`; ESM `.js` imports; map Prisma errors in `dbError()`.
+     validation; snake_case `toResponse()` for the detail and `toListResponse()` for a list (only the
+     columns its screen reads: check the webapp's reads before adding a field); no response carries
+     `created_by`/`updated_by`/`updated_at`, the org id or a Clerk id; ESM `.js` imports; map Prisma
+     errors in `dbError()`.
      Schema change → `npx prisma migrate dev --name <change>` + `npx prisma generate`.
    - Frontend: `page.tsx` is a thin wrapper around a client component. Read with
      `useOrgQuery(path)`; write with a plain `saveX(api, form)` helper in the feature's `actions.ts`,
