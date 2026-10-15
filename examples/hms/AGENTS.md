@@ -1,4 +1,4 @@
-# AGENTS.md — HMS ("Appzad")
+# AGENTS.md — HMS ("AppZad")
 
 Multi-tenant Hospital Management SaaS. This file is the small, stable entry point, read by every coding
 agent (`CLAUDE.md` and `GEMINI.md` next to it only import it — edit here). Detail lives in

@@ -31,7 +31,10 @@ first; if a gate doesn't apply, skip it silently.
    the wire, camelCase internally.
 5. **Validation** — DTOs validate all external input; PATCH uses the partial pipe; unknown fields rejected.
 6. **Security** — no PHI / Clerk tokens / secrets in logs or error messages; auth boundaries intact; no
-   new committed secrets; input that reaches SQL goes through Prisma (no string-built queries).
+   new committed secrets; input that reaches SQL goes through Prisma (no string-built queries). No
+   response field the webapp doesn't read, PHI above all: lists and embeds (`*_data`) use their trimmed
+   mapper, never the detail `toResponse()`, and no response carries audit ids, `updated_at`, the org id
+   or a Clerk id.
 7. **Performance** — no N+1 (use Prisma `include`/`select`); no redundant fetches; list endpoints keep
    pagination; frontend doesn't refetch unnecessarily.
 8. **UX states** (frontend changes) — loading, error, empty, validation, and success paths handled;

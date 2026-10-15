@@ -39,8 +39,8 @@ PlatformUser ──< OrganizationAccess >── Organization
   seeded inside migration `20260917025624_doctors`** (id 8 = "General Practitioner/Family Physician").
   M:N with Doctor.
 - **`Doctor`** (`doctors`) — belongs to one org. Has `registrationNumber`, `fee`, `experience`,
-  `timeSlots String[]` (HH:MM:SS, 5-minute steps), M:N specializations, optional `signature` (base64
-  image, printed on prescriptions), audit cols. `age` is **computed** from `dob` (helper `age()` in
+  `timeSlots String[]` (HH:MM:SS, 5-minute steps), M:N specializations, optional `signatureKey` (R2
+  key of the signature image printed on prescriptions), audit cols. `age` is **computed** from `dob` (helper `age()` in
   `doctors.service.ts`), not stored.
 - **`Patient`** (`patients`) — belongs to one org; full CRUD at `hms/patient/patients`. `patientNumber`
   (shown as `P-000001`) is unique per org. Phone numbers may be **shared** (indexed, not unique). Rich
@@ -57,8 +57,8 @@ PlatformUser ──< OrganizationAccess >── Organization
   optional `parentId` for follow-up visits, and the **prescription** (JSONB) + `nextVisit`. See
   [../features/outpatients.md](../features/outpatients.md).
 - **`SupportTicket`** (`support_tickets`) — a member's ticket to AppZad: subject, description and an
-  optional PNG/JPEG/PDF stored as bytes (`attachmentData`, max 2 MB). Write-only through the API;
-  AppZad reads it in the database. See [../features/support.md](../features/support.md).
+  optional PNG/JPEG/PDF (max 2 MB) stored in R2 under `attachmentKey`, its name and type in the row.
+  Write-only through the API; AppZad reads it in the database and opens the file in R2. See [../features/support.md](../features/support.md).
 
 ## Enums
 
