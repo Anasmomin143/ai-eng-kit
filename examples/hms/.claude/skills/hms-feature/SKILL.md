@@ -48,7 +48,10 @@ migrations). If `graphify-out/graph.json` exists, refresh it with `graphify upda
 
 6. **Implement.** Make the changes, matching conventions:
    - Backend: thin controller + service logic; **every query filtered by `organizationId`**; DTO
-     validation; snake_case `toResponse()`; ESM `.js` imports; map Prisma errors in `dbError()`.
+     validation; snake_case `toResponse()` for the detail and `toListResponse()` for a list (only the
+     columns its screen reads: check the webapp's reads before adding a field); no response carries
+     `created_by`/`updated_by`/`updated_at`, the org id or a Clerk id; ESM `.js` imports; map Prisma
+     errors in `dbError()`.
      Schema change → `npx prisma migrate dev --name <change>` + `npx prisma generate`.
    - Frontend: `page.tsx` is a thin wrapper around a client component. Read with
      `useOrgQuery(path)`; write with a plain `saveX(api, form)` helper in the feature's `actions.ts`,
@@ -56,6 +59,23 @@ migrations). If `graphify-out/graph.json` exists, refresh it with `graphify upda
      keep errors/saving in `useState`. Pages under `org/[slug]` get the org from `OrgGate`, which sends
      the org **id** (never the slug) as `X-Org-Id`. Keep input `name`s equal to the DTO field names.
      Edit only under `app/(hms)`, `components/hms`, `lib/`.
+   - **UI change** (new/changed page, component, layout, or styling): design it deliberately, inside
+     the existing look (Tailwind v4 tokens, `utility-patterns.css`, `docs/frontend/conventions.md`);
+     no new fonts or palettes, no restyle of existing screens. Skip for logic-only changes.
+     - *Plan first:* note the page's one job, its audience (hospital staff), and a short layout sketch;
+       reuse existing components and tokens before adding any.
+     - *Hierarchy:* one element is the focus; keep the rest quiet. Line length under ~80 characters.
+       Skip the generic tells: all-caps labels, an eyebrow above every heading, one word accented in
+       a heading, identical cards with one radius and shadow everywhere, gradient decoration, `→` on
+       every link, numbered markers on content that isn't a sequence. Borders, dividers and labels
+       must carry information, not decorate.
+     - *Motion:* only what answers a user action (open, expand, confirm); no entrance animations on
+       every section, no hover effects on every card. Respect reduced motion.
+     - *Quality floor:* works down to phone width, visible keyboard focus, sufficient contrast, and
+       real loading, empty and error states (an empty screen invites the next action).
+     - *Words:* plain user language, sentence case, active voice. Buttons say what happens ("Save
+       changes", not "Submit"), and the same action keeps one name through the flow (button, toast).
+       Errors say what went wrong and how to fix it, never vaguely and never apologising.
 
 7. **Tests — proportional to risk.** Add/extend `backend/test/<feature>.e2e-spec.ts` for
    security-sensitive or booking/validation logic (mirror existing specs: mock the Clerk guard, set up a
