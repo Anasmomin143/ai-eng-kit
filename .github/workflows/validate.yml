@@ -1,9 +1,9 @@
 name: validate
 
 on:
-  pull_request:
-  push:
-    branches: [main, develop]
+  # Automatic runs are off to save Actions minutes (2,000/month on the free plan); run it by hand
+  # from the Actions tab when needed. Only the deploys and the nightly backup run automatically.
+  workflow_dispatch:
 
 jobs:
   validate:
