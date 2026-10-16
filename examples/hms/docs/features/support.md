@@ -1,8 +1,8 @@
-# Feature: Support (tickets to AppZad)
+# Feature: Support (tickets to Appzad)
 
-Any member of an organization can send AppZad a support ticket: a subject, a description and one
+Any member of an organization can send Appzad a support ticket: a subject, a description and one
 optional file. It is **write-only** in V1 (backend#50): once submitted, the user can't see, track or
-edit it, and there are no replies or statuses. AppZad support reads tickets **in the database**
+edit it, and there are no replies or statuses. Appzad support reads tickets **in the database**
 (SQL / Prisma Studio). There is no admin UI and no platform-staff role.
 
 ## Behavior
