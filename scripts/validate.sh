@@ -22,6 +22,10 @@ SPEC_KEYS="name description license compatibility metadata allowed-tools"
 # Syntax only one tool expands: Claude Code substitutions, plugin-namespaced slash commands,
 # and inline shell injection.
 TOOL_ONLY='\$\{?CLAUDE_[A-Z_]+|\$ARGUMENTS|/ai-eng:|^[[:space:]]*!`'
+# Product names that must not leak into the generic skills (AGENTS.md rule 8). The settings schema's
+# worked example is the one place allowed to show a real project.
+PRODUCT_WORDS='\bhms\b|appzad'
+PRODUCT_OK='references/settings.md'
 
 echo "Skills"
 names=""
@@ -59,6 +63,9 @@ for dir in skills/*/; do
 
   hits="$(grep -rnE "$TOOL_ONLY" "$dir" 2>/dev/null)"
   [ -z "$hits" ] || err "$name: tool-specific syntax (use plain words and relative paths):
+$hits"
+  hits="$(grep -rniE "$PRODUCT_WORDS" "$dir" 2>/dev/null | grep -vE "^[^:]*/$PRODUCT_OK:[0-9]+:")"
+  [ -z "$hits" ] || err "$name: names a specific product (make it a Kit setting instead):
 $hits"
 
   # Relative links must resolve inside the skill folder (skills are installed on their own).
@@ -104,8 +111,14 @@ grep -q "\"name\": \"$ref_name\"" .claude-plugin/marketplace.json ||
   err ".claude-plugin/marketplace.json: no plugin entry named '$ref_name'"
 
 echo "Templates"
-[ -f templates/AGENTS.md.template ] || err "templates/AGENTS.md.template is missing"
-for shim in templates/CLAUDE.md templates/GEMINI.md; do
+TPL=skills/setup/assets
+[ -f "$TPL/AGENTS.md.template" ] || err "$TPL/AGENTS.md.template is missing"
+if grep -q '^```yaml kit-settings[[:space:]]*$' "$TPL/AGENTS.md.template" 2>/dev/null; then
+  ok "$TPL/AGENTS.md.template has a Kit settings block"
+else
+  err "$TPL/AGENTS.md.template: no \`\`\`yaml kit-settings block"
+fi
+for shim in "$TPL/CLAUDE.md" "$TPL/GEMINI.md"; do
   if head -n 1 "$shim" 2>/dev/null | grep -Eq '^@(\./)?AGENTS\.md[[:space:]]*$'; then
     ok "$shim imports AGENTS.md"
   else

@@ -2,7 +2,7 @@
 name: feature
 description: Build or change a feature end-to-end. Use when the user asks to implement, add, or modify functionality in this project. Runs the full workflow — route context, inspect existing code, plan, implement following the project's own conventions, verify, review, and update only affected docs.
 license: MIT
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(bash *scripts/verify-ci.sh*), Bash(git status), Bash(git diff *), Bash(git log *)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(pnpm *), Bash(yarn *), Bash(bun *), Bash(make *), Bash(bash *scripts/verify-ci.sh*), Bash(git status), Bash(git diff *), Bash(git log *)
 ---
 
 # Feature workflow
@@ -11,7 +11,11 @@ The request is the feature the user asked for when invoking this skill.
 
 Follow these steps in order; **skip steps that don't apply** (a frontend-only change does no DB work).
 Keep the change minimal and aligned with existing patterns — reuse before creating. "Entry file" below
-means the project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md` when that is where its instructions live).
+means the project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md` when that is where its instructions live);
+"settings" means its `Kit settings` block (missing keys use the defaults the `setup` skill documents).
+
+If the request names an issue (`#42`, a URL), read it first with `gh issue view` (in `tickets.repo`
+when that setting names one repo): its acceptance criteria are the requirement.
 
 1. **Route context.** Use the `context-router` skill to classify the request and load only the relevant
    files/docs (from the entry file + `docs/`). Do not read whole repos or the project's excluded dirs.
@@ -40,10 +44,12 @@ means the project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md` when that is where
    no test framework for a layer, note whether a smoke test (through whatever browser-automation tool
    this environment offers) is warranted.
 
-8. **Verify.** If the project has a script that mirrors CI (e.g. `scripts/verify-ci.sh`, named in the
-   entry file), run that: it catches the environment gaps a hand-picked command list misses (lockfile
-   drift, generated types). Otherwise run the smallest confident set (lint, typecheck, build, the
-   relevant tests). **Never verify with a lint script that auto-fixes** (`--fix`); it rewrites files
+8. **Verify.** Run the repo's `verify.<repo>` setting from inside the repo, or the script that mirrors
+   CI if the entry file names one (e.g. `scripts/verify-ci.sh`): it catches the environment gaps a
+   hand-picked command list misses (lockfile drift, generated types). Otherwise run the smallest confident set (lint, typecheck, build, the
+   relevant tests). When `ui-check` is `browser` and the change is user-visible, also walk through it
+   with the `dev` skill and a browser tool (the `ship` skill describes the walkthrough), or leave it
+   for `ship`. **Never verify with a lint script that auto-fixes** (`--fix`); it rewrites files
    and hides the errors. Use the check-only form. Report actual results; if something fails or was
    skipped, say so plainly.
 

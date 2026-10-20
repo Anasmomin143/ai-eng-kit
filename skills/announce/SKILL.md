@@ -3,12 +3,16 @@ name: announce
 description: Write a short, plain team update (chat-message style) about work that just shipped, with PR links and check status. Use when the user asks for a message, update, or announcement about PRs or a finished feature.
 license: MIT
 compatibility: Uses the GitHub CLI (gh) to look up PRs and check status. Without it, works from the PR links the user provides.
-allowed-tools: Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *)
+allowed-tools: Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(gh pr ready *)
 ---
 
 # Announce
 
 Write a message the user can paste. **Output only; never send it anywhere.**
+
+If the project's `Kit settings` set `announce.ready: true`, first take the PRs out of draft
+(`gh pr ready <n> --repo <owner/repo>`): announcing means they're ready for the team. Otherwise leave
+their state alone.
 
 ## Gather
 

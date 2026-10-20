@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ai-eng",
-  "version": "0.4.0",
-  "description": "A token-efficient, context-routed engineering workflow. Classifies each task, loads only the minimum project context, implements to the project's own conventions, verifies, and updates a compact knowledge base. Adapts to any project via a small docs/ convention.",
+  "version": "0.5.0",
+  "description": "A token-efficient, context-routed engineering workflow. Classifies each task, loads only the minimum project context, implements to the project's own conventions, verifies, and updates a compact knowledge base. Adapts to any project: a setup skill scans the code, asks about the rest, and writes the project's AGENTS.md, Kit settings and docs/.",
   "author": {
-    "name": "appzad-org",
-    "url": "https://github.com/appzad-org"
+    "name": "Abdul Raheman Anas",
+    "url": "https://github.com/Anasmomin143"
   },
-  "homepage": "https://github.com/appzad-org/ai-engineering-kit",
-  "repository": "https://github.com/appzad-org/ai-engineering-kit",
+  "homepage": "https://github.com/Anasmomin143/ai-eng-kit",
+  "repository": "https://github.com/Anasmomin143/ai-eng-kit",
   "license": "MIT",
-  "keywords": ["workflow", "context-routing", "token-efficiency", "code-review", "debugging"]
+  "keywords": ["workflow", "context-routing", "token-efficiency", "code-review", "debugging", "setup", "release"]
 }

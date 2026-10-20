@@ -2,8 +2,10 @@
 # Sync the project's git repo(s) to their default branch, then print one status
 # table and the last few commits per repo.
 #
-# Repos: the project root itself if it is a git repo, otherwise every direct
-# subdirectory that is one (multi-repo projects keep sibling repos under a root).
+# Repos: the `repos` key of the project's Kit settings when set; else the project
+# root itself if it is a git repo, otherwise every direct subdirectory that is one
+# (multi-repo projects keep sibling repos under a root). The branch synced to is
+# `base-branch.<repo>`, then `base-branch`, then the remote's default branch.
 # Never touches a repo with uncommitted work: it is reported as DIRTY and left
 # on its branch so the caller can ask what to do with it.
 #
@@ -12,14 +14,33 @@
 # (bash 3.2 compatible — runs on stock macOS.)
 set -uo pipefail
 
-ROOT="${1:-$PWD}"
+ROOT="$(cd "${1:-$PWD}" && pwd)"
 LOGS=""
 
-if [ -d "$ROOT/.git" ]; then
-  REPOS="$ROOT"
-else
-  REPOS=""
-  for d in "$ROOT"/*/; do [ -d "$d.git" ] && REPOS="$REPOS ${d%/}"; done
+# setting KEY [DEFAULT] — from the `yaml kit-settings` block in the project's entry file.
+setting() {
+  local f v k
+  for f in "$ROOT/AGENTS.md" "$ROOT/CLAUDE.md" "$ROOT/GEMINI.md"; do
+    [ -f "$f" ] || continue
+    k="$(printf '%s' "$1" | sed 's/[.[\*^$/]/\\&/g')"
+    v="$(awk '/^```yaml kit-settings[[:space:]]*$/{on=1;next} on&&/^```/{exit} on' "$f" |
+      sed -n "s/^$k:[[:space:]]*//p" | sed 's/[[:space:]]#.*$//; s/[[:space:]]*$//' | head -n 1)"
+    case "$v" in "<"*) v="" ;; esac
+    [ -n "$v" ] && { printf '%s' "$v"; return; }
+  done
+  printf '%s' "${2:-}"
+}
+
+REPOS=""
+for r in $(setting repos); do
+  if [ "$r" = "." ]; then REPOS="$REPOS $ROOT"; else REPOS="$REPOS $ROOT/$r"; fi
+done
+if [ -z "$REPOS" ]; then
+  if [ -e "$ROOT/.git" ]; then
+    REPOS="$ROOT"
+  else
+    for d in "$ROOT"/*/; do [ -e "$d.git" ] && REPOS="$REPOS ${d%/}"; done
+  fi
 fi
 [ -n "$REPOS" ] || { echo "no git repos found under $ROOT"; exit 1; }
 
@@ -30,9 +51,12 @@ for dir in $REPOS; do
   g() { git -C "$dir" "$@"; }
 
   g fetch --prune --quiet origin 2>/dev/null || true
-  # Default branch from the remote (main, master, develop…), not assumed.
-  default="$(g symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
-  default="${default#origin/}"
+  # The project's base branch (Kit settings), else the remote's default (main, master…), not assumed.
+  default="$(setting "base-branch.$repo" "$(setting base-branch)")"
+  if [ -z "$default" ]; then
+    default="$(g symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
+    default="${default#origin/}"
+  fi
   [ -n "$default" ] || default="main"
   branch="$(g rev-parse --abbrev-ref HEAD)"
   changes="$(g status --porcelain | wc -l | tr -d ' ')"

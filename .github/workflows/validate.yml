@@ -20,3 +20,15 @@ jobs:
           bash scripts/init-project.sh --skills "$RUNNER_TEMP/project"
           test -f "$RUNNER_TEMP/project/AGENTS.md"
           test -f "$RUNNER_TEMP/project/.agents/skills/feature/SKILL.md"
+          grep -q '^```yaml kit-settings' "$RUNNER_TEMP/project/AGENTS.md"
+      - name: Smoke-test the bundled skill scripts
+        run: |
+          for s in skills/*/scripts/*.sh; do bash -n "$s"; done
+          bash skills/setup/scripts/scan-project.sh . > "$RUNNER_TEMP/scan.txt"
+          grep -q '^## Repos' "$RUNNER_TEMP/scan.txt"
+          # A project with no dev.* settings: dev.sh reports it and exits 3.
+          set +e; bash skills/dev/scripts/dev.sh status --root "$RUNNER_TEMP/project"; rc=$?; set -e
+          test "$rc" = 3
+          # No release.branch: release.sh says there is no release flow and exits 2.
+          set +e; bash skills/release/scripts/release.sh --root "$RUNNER_TEMP/project"; rc=$?; set -e
+          test "$rc" = 2

@@ -45,7 +45,7 @@ new upstream and removes links to skills that were deleted. It never replaces a 
 A linked install needs nothing more. A **copy** does not follow the checkout:
 
 - **Installed by a tool's plugin or extension system** — use that tool's own update, e.g. in Claude Code
-  `/plugin marketplace update appzad-ai-eng`, in Gemini CLI `gemini extensions update ai-eng`. Give the
+  `/plugin marketplace update ai-eng-kit`, in Gemini CLI `gemini extensions update ai-eng`. Give the
   user the command for the tool they are in; don't guess at others.
 - **Copied skill folders** (real folders, not links, in the project's `.agents/skills` or
   `.claude/skills`, or in `~/.agents/skills`) — re-copy them from the updated checkout:

@@ -4,8 +4,10 @@
   This is the small, stable entry point for AI-assisted work on this project, read by every coding
   agent (CLAUDE.md and GEMINI.md next to it are one-line shims that import this file — edit here only).
   Keep it under ~200 lines. Put detail in docs/ and let the context-router skill load it on demand.
-  Replace every <PLACEHOLDER>. Delete sections that don't apply. See examples/hms/ in the
-  ai-engineering-kit repo for a fully worked instance.
+  The kit's `setup` skill fills this in from your code and your answers ("set up the kit").
+  By hand: replace every <PLACEHOLDER> and delete sections that don't apply. The kit's
+  examples/ folder holds a fully worked instance of the prose; skills/setup/references/settings.md
+  documents every Kit settings key.
 -->
 
 <ONE_LINE_DESCRIPTION_OF_WHAT_THIS_IS>. This file is the entry point; detail lives in `docs/` — load it
@@ -60,11 +62,12 @@ not the product — ignore it unless the task is about it." This is the biggest 
 3. <PROJECT_SPECIFIC_RULE, e.g. "every data query is scoped by <tenant key>", "imports use X style">
 4. <CONTRACT/STYLE_RULE, e.g. "API is snake_case; lists are { count, results }">
 5. Validate all external input.
-6. Never put secrets/PII/PHI in logs. Use fake data in dev.
+6. Never put secrets or personal/sensitive data (<NAME_THE_KINDS: PII, health, payment>) in logs,
+   errors or fixtures. Use fake data in dev.
 7. No speculative features, premature abstractions, or silent architecture changes. If a request
    conflicts with a boundary or security rule, **stop and explain**.
-8. **Git:** <branching rule, e.g. "feature branches off a fresh default branch; PRs open as drafts; never
-   merge or force-push unasked">. <Attribution rule, e.g. "no AI attribution lines in commits or PRs">.
+8. **Git:** never merge, force-push, or skip hooks unasked. Branches, PR style and attribution follow
+   the Kit settings below. <ANY_EXTRA_GIT_RULE>
 
 ## Testing expectations
 
@@ -93,3 +96,20 @@ re-summarize the whole project, never duplicate source into docs.
 - [ ] No secrets/PII in logs; input validated.
 - [ ] Only the **affected** `docs/` updated. No source duplicated.
 - [ ] Result reported plainly (what changed, what was verified, anything skipped).
+
+## Kit settings
+
+<!-- Read by the ai-engineering-kit skills (ship, status, dev, ticket, release, …). One `key: value` per
+     line; every key is optional and a missing key means the default. Schema: the kit's
+     skills/setup/references/settings.md. Re-run the setup skill to re-detect. -->
+
+```yaml kit-settings
+settings-version: 1
+base-branch: <BRANCH_PRS_TARGET>     # default: the remote's default branch
+pr-draft: true
+attribution: none                    # none = no AI attribution lines in commits/PRs
+# verify.<repo>: <one command that mirrors CI, run inside the repo>
+# dev.<name>.cmd: <start command>    # plus .dir .port .health .env .install .preflight
+# tickets.repo: <owner/name>         # or per-repo
+# release.branch: <main>             # promote PR base; none = no release flow
+```

@@ -2,12 +2,15 @@
 name: debug
 description: Diagnose and fix a bug by root cause. Use when the user reports a problem — an error, a wrong status code, a failing request, or a UI that misbehaves. Classifies the symptom to the likely layer, reproduces it, inspects the specific code path, fixes minimally, and verifies.
 license: MIT
-allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(curl *), Bash(git log *), Bash(git diff *)
+allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(pnpm *), Bash(yarn *), Bash(bun *), Bash(make *), Bash(curl *), Bash(git log *), Bash(git diff *)
 ---
 
 # Debug
 
 The problem is the one the user described when invoking this skill.
+
+If the problem is an issue (`#42`, a URL), read it first with `gh issue view`. If the app has to be
+running to reproduce, the `dev` skill starts it from the project's settings.
 
 Work from symptom → cause → minimal fix. Don't guess-edit; confirm the cause in code first. Use the
 project's entry file (`AGENTS.md`, or `CLAUDE.md` / `GEMINI.md` when that is where its instructions live)
@@ -53,4 +56,5 @@ security-sensitive or correctness-critical logic.
 ## Step 6 — report
 
 Root cause (with `file:line`), the fix, how you verified it, and whether a doc needs a one-line update
-(e.g. a newly-discovered gotcha → the relevant `docs/*/conventions.md`).
+(e.g. a newly-discovered gotcha → the relevant `docs/*/conventions.md`). Offer the `ship` skill, which
+posts the root cause and fix on the issue.

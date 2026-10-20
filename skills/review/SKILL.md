@@ -2,7 +2,7 @@
 name: review
 description: Review pending changes against the project's quality gates before calling work done. Use after implementing a change, or when the user asks to review the diff. Checks correctness, architecture fit, isolation/security, performance, UX states, and regression risk — running the smallest verification that gives confidence.
 license: MIT
-allowed-tools: Read, Grep, Glob, Bash(cd *), Bash(git status), Bash(git diff *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(bash *scripts/verify-ci.sh*)
+allowed-tools: Read, Grep, Glob, Bash(cd *), Bash(git status), Bash(git diff *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(pnpm *), Bash(yarn *), Bash(bun *), Bash(make *), Bash(bash *scripts/verify-ci.sh*)
 ---
 
 # Review
@@ -27,7 +27,8 @@ instructions live) and `docs/*/conventions.md`.
    the project requires it.
 4. **Type safety** — types correct and consistent; contract/wire shape matches the project's convention.
 5. **Validation** — all external input validated per the project's convention; unknown fields handled.
-6. **Security** — no secrets/PII/PHI in logs or error messages; auth boundaries intact; no new committed
+6. **Security** — no secrets or personal/sensitive data (whatever kinds the entry file names) in logs
+   or error messages; auth boundaries intact; no new committed
    secrets; input reaching the database goes through the project's safe layer (no string-built queries).
 7. **Performance** — no N+1; no redundant fetches; list endpoints keep pagination; no needless re-renders/refetches.
 8. **UX states** (frontend) — loading, error, empty, validation, and success paths handled per the
@@ -37,7 +38,8 @@ instructions live) and `docs/*/conventions.md`.
 
 ## Verify
 
-Prefer the project's CI-mirroring script if it has one (e.g. `scripts/verify-ci.sh`). Otherwise run the
+Run the repo's `verify.<repo>` setting (the entry file's `Kit settings` block) or the project's
+CI-mirroring script if it has one (e.g. `scripts/verify-ci.sh`). Otherwise run the
 smallest confident set the project supports (lint, typecheck, the relevant tests; heavier
 integration/e2e only when the change warrants it and the environment allows). Use check-only lint,
 never an auto-fixing (`--fix`) script. Report real results.

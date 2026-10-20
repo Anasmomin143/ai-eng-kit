@@ -17,8 +17,9 @@ tool-specific file is a thin manifest pointing at it.
 | `plugin.json` | [Agent Plugins](https://agent-plugins.org) manifest (vendor-neutral). |
 | `.claude-plugin/` | Claude Code adapter: `plugin.json` + `marketplace.json` (plugin root is the repo root). |
 | `gemini-extension.json` | Gemini CLI adapter. |
-| `templates/` | What `init-project.sh` copies into a project: `AGENTS.md.template`, shims, `docs/` scaffold. |
-| `scripts/` | `init-project.sh`, `install-skills.sh`, `validate.sh`, `sync-hms-example.sh`. |
+| `skills/setup/assets/` | The project bootstrap the `setup` skill and `init-project.sh` both use: `AGENTS.md.template` (with its Kit settings block), shims, `docs/` scaffold. |
+| `skills/setup/references/settings.md` | **The Kit settings schema** — every key, its default, and which skill reads it. |
+| `scripts/` | `init-project.sh`, `install-skills.sh`, `validate.sh`, `sync-hms-example.sh` (maintainer tool for the example). |
 | `examples/hms/` | Mirror of a live project's root. **Never edit by hand** — `scripts/sync-hms-example.sh` overwrites it. |
 
 ## Portability rules (the contract — `scripts/validate.sh` enforces them)
@@ -39,6 +40,11 @@ tool-specific file is a thin manifest pointing at it.
    syntax because that is the tool that honours it; others ignore it. Never rely on it for behavior.
 7. **No per-tool copies.** Supporting another agent means adding a manifest or an `install-skills.sh`
    destination — not duplicating or generating skill files.
+8. **No product in a skill.** A skill never names a product, repo, branch, port, or tracker. What
+   differs between projects is a Kit settings key (documented in `skills/setup/references/settings.md`,
+   with a default, and asked about in `skills/setup/references/questions.md`) or a rule in the
+   project's own `AGENTS.md`. A script that reads settings carries the same small `setting()` reader
+   shown in `settings.md`; a value still in `<ANGLE_BRACKETS>` counts as unset.
 
 ## Commands
 
@@ -52,7 +58,10 @@ bash scripts/install-skills.sh --dest /tmp/skills-check   # smoke-test the insta
 
 - Keep skills short and procedural; move long reference material into the skill's `references/`.
 - Bump `version` in `.claude-plugin/plugin.json`, `plugin.json`, and `gemini-extension.json` together.
-- When a skill is added, renamed, or removed, update the table in `README.md`.
+- When a skill is added, renamed, or removed, update the table in `README.md` and the usage guide in
+  `skills/setup/references/usage-guide.md`.
+- When a skill starts reading a new setting, add it to `settings.md` and, if setup can't detect it, a
+  question to `questions.md`.
 - Scripts stay bash 3.2 compatible (stock macOS) and non-destructive by default.
 - **Git:** branch off a fresh `origin/main`; open PRs as drafts; never merge or force-push unasked. No AI
   attribution in commit messages or PR descriptions.

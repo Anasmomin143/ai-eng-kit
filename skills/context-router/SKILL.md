@@ -68,7 +68,8 @@ frontend code.
 
 ## Step 5 — honor the project's exclusions
 
-The entry file / `docs/development/workflow.md` may name directories to skip (vendored/template/demo
+The `exclude` key in the entry file's `Kit settings` block, the entry file's prose, and
+`docs/development/workflow.md` may name directories to skip (vendored/template/demo
 code, generated output, planning repos, archived docs). **Do not read those unless the task is explicitly
 about them.** Prefer targeted searches and reads over broad scans; read code before docs to confirm
 current behavior.

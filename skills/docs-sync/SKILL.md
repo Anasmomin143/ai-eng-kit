@@ -13,14 +13,16 @@ to catch them up. Never edit code.
 
 ## 1. Find the drift
 
-If the project ships a drift-check script (named in its entry file — `AGENTS.md`, or `CLAUDE.md` /
-`GEMINI.md` — or in `docs/development/workflow.md`), run it. Otherwise check by hand:
+If the project ships a drift-check script (`docs.drift-check` in the entry file's `Kit settings`, or
+named in its prose or `docs/development/workflow.md`), run it. Otherwise check by hand:
 
-- **Merged work vs `docs/progress/state.md`:** take its "last verified" date, then per repo
+- **Merged work vs `docs/progress/state.md`:** take its "last verified" date, then per repo (PRs
+  merge into the `base-branch` setting, not always the default branch)
   `gh pr list --repo <owner/repo> --state merged --search "merged:>=<date>"` (without `gh`:
   `git -C <repo> log --merges --since=<date> --oneline` on the default branch).
 - **API reference vs routes:** list the routes from the code (the framework's route
-  decorators/registrations; search for them) and diff against the project's API table (often a README).
+  decorators/registrations; search for them) and diff against the project's API table
+  (`docs.api-reference`, often a README).
 - **Features without a doc:** feature modules/areas in the code that no `docs/features/*.md`
   mentions (skip infrastructure that `docs/architecture/overview.md` covers).
 

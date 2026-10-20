@@ -1,6 +1,6 @@
 ---
 name: status
-description: Report project status — what's built vs. planned, the current phase, and recent changes across the project's repo(s). Syncs each clean repo to its default branch first. Use when the user asks where the project stands, what's done, what's next, or for a quick status/summary.
+description: Report project status — what's built vs. planned, the current phase, and recent changes across the project's repo(s). Syncs each clean repo to the project's base branch first. Use when the user asks where the project stands, what's done, what's next, or for a quick status/summary.
 license: MIT
 compatibility: Requires a shell with git and bash. Without one, skip the sync step and report from docs/progress/state.md only.
 allowed-tools: Read, Bash(bash *status/scripts/sync-repos.sh*), Bash(git -C * stash *), Bash(git -C * checkout *), Bash(git -C * pull --ff-only*)
@@ -22,10 +22,12 @@ bash <skill-dir>/scripts/sync-repos.sh <project-root>
 [scripts/sync-repos.sh](scripts/sync-repos.sh) next to it. `<project-root>` defaults to the current
 directory.
 
-It syncs the root repo, or, in a multi-repo project, every git repo directly under the root
-(auto-discovered). Per repo it fetches, detects the default branch from `origin/HEAD`, then:
-- **clean, on the default branch** → `pull --ff-only`
-- **clean, on another branch** → switches to the default branch and pulls
+It syncs the repos named by `repos` in the entry file's `Kit settings` block, else the root repo,
+or, in a multi-repo project, every git repo directly under the root (auto-discovered). Per repo it
+fetches and picks the branch to sync: `base-branch.<repo>`, then `base-branch`, then the remote's
+default branch (`origin/HEAD`). Then:
+- **clean, on that branch** → `pull --ff-only`
+- **clean, on another branch** → switches to it and pulls
 - **dirty** → touches nothing, reports `DIRTY`
 
 It prints a table (repo · result · detail · ahead/behind) and the last 5 commits per repo.

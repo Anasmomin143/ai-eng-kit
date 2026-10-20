@@ -1,19 +1,19 @@
 {
-  "name": "appzad-ai-eng",
+  "name": "ai-eng-kit",
   "owner": {
-    "name": "appzad-org",
-    "url": "https://github.com/appzad-org"
+    "name": "Abdul Raheman Anas",
+    "url": "https://github.com/Anasmomin143"
   },
   "metadata": {
-    "description": "AI engineering kit: a token-efficient, context-routed workflow for building software with any coding agent. Ships one portable set of skills plus a project-bootstrap template and a worked HMS example."
+    "description": "AI engineering kit: a token-efficient, context-routed workflow for building software with any coding agent. Ships one portable set of skills, a guided setup skill that tailors them to any project, and a worked example."
   },
   "plugins": [
     {
       "name": "ai-eng",
       "source": "./",
-      "description": "Context-routing engineering workflow — feature, review, debug, multi-repo status, ship (branch + draft PRs), announce, docs-sync, and a context router that loads only the minimum project context per task.",
+      "description": "Context-routing engineering workflow — guided setup, feature, review, debug, ship (branch + PRs), announce, multi-repo status, dev servers, tickets, release PRs, docs-sync, and a context router that loads only the minimum project context per task.",
       "category": "workflow",
-      "keywords": ["workflow", "context", "token-efficiency", "review", "debug"]
+      "keywords": ["workflow", "context", "token-efficiency", "review", "debug", "setup"]
     }
   ]
 }

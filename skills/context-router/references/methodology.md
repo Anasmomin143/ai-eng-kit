@@ -64,8 +64,9 @@ a new `docs/decisions/*`; a convention → the matching `docs/*/conventions.md`;
 
 1. Make the skills available to your agent (see the kit's README — a plugin/extension where the tool has
    one, otherwise the skills copied into the tool's skills directory).
-2. Run the kit's `scripts/init-project.sh` against your repo (or copy `templates/` by hand): it adds
-   `AGENTS.md`, the `CLAUDE.md` / `GEMINI.md` shims, and the `docs/` scaffold. Fill them in from your
-   actual code.
-3. See the kit's `examples/hms/` for a fully worked instance (a multi-repo NestJS + Next.js product) to
+2. Ask the agent to **set up the kit** (the `setup` skill). It scans the project, asks about what it
+   can't detect, then writes `AGENTS.md` with its `Kit settings` block, the `CLAUDE.md` / `GEMINI.md`
+   shims, and the `docs/` it needs. By hand instead: the kit's `scripts/init-project.sh` copies the
+   blank scaffold, which you fill in from your actual code.
+3. See the kit repo's `examples/` folder for a fully worked instance (a multi-repo web product) to
    copy the shape and depth from.

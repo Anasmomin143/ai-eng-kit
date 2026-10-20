@@ -1,78 +1,126 @@
 ---
 name: ship
-description: Ship finished work — move it onto a fresh feature branch off the up-to-date default branch in each repo that changed, stage only the feature's files, verify, commit, push, open linked draft PRs, and comment on the issue it came from with its checkboxes ticked where the work meets them. Use when the user says ship it, commit and open a PR, or create a branch and PR.
+description: Ship finished work — move it onto a fresh branch off the up-to-date base branch in each repo that changed, stage only the feature's files, verify (and walk through user-visible changes in a browser when the project asks for it), commit, push, open linked PRs, and comment on the issue it came from with its checkboxes ticked where the work meets them. Use when the user says ship it, commit and open a PR, raise PRs, or create a branch and PR.
 license: MIT
 compatibility: Requires a shell with git, and the GitHub CLI (gh) signed in to open the PRs. Without gh it stops after the push and reports the branch (and leaves the issue's checkboxes to the user).
-allowed-tools: Read, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(bash *scripts/verify-ci.sh*), Bash(gh issue view *), Bash(gh issue comment *)
+allowed-tools: Read, Write, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash *scripts/verify-ci.sh*), Bash(npm run *), Bash(npx *), Bash(pnpm *), Bash(yarn *), Bash(make *), Bash(gh issue view *), Bash(gh issue comment *)
 ---
 
 # Ship
 
 The feature is the one the user named when invoking this skill (or the work just finished in this
-session). Branch name: `feature/<kebab-case slug>` unless the project's entry file sets a different
-convention. "Entry file" means the project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md` when that is
-where its instructions live).
+session).
 
-**Read the project's git rules in the entry file first.** They override the defaults below, especially
-**commit/PR attribution** (some projects forbid AI attribution lines — if so, also leave out any
-attribution your own tooling would add by default) and whether PRs start as drafts.
-Always: never merge, never force-push, never `--no-verify`.
+## 0. Read the project's rules and settings
+
+From the entry file (`AGENTS.md`, or `CLAUDE.md` / `GEMINI.md`): its git rules, and the `Kit
+settings` block. Defaults apply to any key that is missing:
+
+| Key | Default | Used for |
+|---|---|---|
+| `repos` | auto-discover | which repos to check |
+| `base-branch` / `base-branch.<repo>` | the remote's default branch | where the branch starts, what the PR targets |
+| `branch-prefix` | `feature/` (bug fixes `fix/`) | branch name `<prefix><kebab-case slug>` |
+| `pr-draft` | `true` | `--draft` or not |
+| `pr-reviewers` | none | `--reviewer` |
+| `commit-style` | `conventional` | `type(scope): summary` + a short why |
+| `attribution` | `none` | `none`: **no** `Co-Authored-By`, "Generated with" or similar lines in commits or PR bodies, even if your own tooling adds them by default |
+| `verify.<repo>` | the repo's lint + typecheck + tests | step 4 |
+| `ui-check`, `app-url` | `none` | step 5 |
+| `tickets.repo` | `per-repo` | where `Closes #n` points |
+
+The entry file's own prose overrides the defaults when it says something different. Always: never
+merge, never force-push, never `--no-verify`.
 
 ## 1. Find what changed
 
-For each repo in the project (the entry file's repo map, or the root repo):
-`git -C <repo> status --porcelain`, `git -C <repo> rev-parse --abbrev-ref HEAD`. Skip clean repos.
-Default branch: `git -C <repo> symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`).
+For each repo: `git -C <repo> status --porcelain`, `git -C <repo> rev-parse --abbrev-ref HEAD`. Skip
+clean repos.
 
 ## 2. Get onto the right branch (per changed repo)
 
-- **On a feature branch with an open PR that these changes belong to** → stay; add a commit to it.
-- **Otherwise** (on the default branch, or an old/merged branch) → carry the changes to a fresh branch
-  cut from the **remote** default branch. Never branch off another feature branch; its commits would
+- **On a branch whose open PR these changes belong to** (`gh pr list --head <branch> --state open`)
+  → stay; add a commit to it.
+- **Otherwise** (on the base branch, or an old/merged branch) → carry the changes to a fresh branch
+  cut from the **remote** base branch. Never branch off another feature branch; its commits would
   leak into this PR.
   ```
-  git -C <repo> fetch origin <default>
+  git -C <repo> fetch origin <base>
   git -C <repo> stash push -u -m "ship: <slug>"
-  git -C <repo> checkout -b feature/<slug> origin/<default>
+  git -C <repo> checkout -b <prefix><slug> origin/<base>
   git -C <repo> stash pop
   ```
-  If `stash pop` conflicts, stop and tell the user (the stash is kept).
+  If `stash pop` conflicts, stop and tell the user (the stash is kept). Don't resolve it silently.
+
+A PR stacked on another feature branch loses its work if that base merges first: once the base PR
+merges, retarget with `gh pr edit <n> --base <base>` before anything else merges.
 
 ## 3. Stage only this feature
 
-Show `git status --short`, then stage the feature's files by path. Never stage env files, build/coverage
-output, generated code, or unrelated edits. Include a lockfile only when a dependency changed. Ask if a
-file's connection is unclear.
+Show `git status --short`, then stage the feature's files by path. Never stage env files, build or
+coverage output, generated code, dev logs, or unrelated edits. Include a lockfile only when a
+dependency changed. Ask if a file's connection is unclear.
 
-## 4. Verify, commit, push
+## 4. Verify
 
-Run the project's CI-mirroring script if it has one (else its lint/typecheck/tests) unless this session
-already verified the final code. Don't push red. Commit with a conventional message
-(`type(scope): summary` + a short why), following the attribution rule from the entry file. Then
+Run `verify.<repo>` from inside the repo (else the repo's check-only lint, typecheck and relevant
+tests) unless this session already verified the final code. Never an auto-fixing lint. Don't push red:
+report the failure instead.
+
+## 5. Walk through it in a browser (only when `ui-check: browser` and a user can see the change)
+
+Do this **before committing**, so a bug found here is fixed in the same commit. Server-only changes
+skip it and list their API checks under *Tests / verified* instead.
+
+1. App up: the `dev` skill (`up`). Report its ok/FAIL lines.
+2. Use the browser-automation tool this environment offers, ideally the user's own signed-in browser.
+   Open `app-url` plus the route. **A sign-in page → stop and ask the user to sign in**; never type
+   credentials.
+3. Script the walkthrough from the issue's acceptance criteria: the happy path plus the main error
+   path. Check the demo data first: odd seed data can make a walkthrough prove the wrong thing.
+4. Click from full-resolution screenshots or element references. A click that "did nothing" is usually
+   a miss: check the network log before calling it a bug.
+5. Wrong behavior → stop, fix, re-verify, re-test. Put back any record you changed only for the test,
+   and note any you created. Close the tabs you opened. Don't record or publish demo media unless the
+   user asks.
+
+No browser tool available → say so and list what the user should click through.
+
+## 6. Commit and push
+
+Per `commit-style`, with a short body on what and why, following `attribution`. Then
 `git -C <repo> push -u origin <branch>`.
 
-## 5. Draft PRs
+## 7. PRs
 
-`gh pr create --repo <owner/repo> --draft --base <default> --head <branch> --title … --body …`. Body:
-What, Details, Tests / verified (real results), and **Done when** when the work came from an issue
-(the same checkbox list as the step 6 comment). When several repos got
-PRs for one feature, add "Pairs with <url>" to each via `gh pr edit`.
+`gh pr create --repo <owner/repo> --base <base> --head <branch> --title … --body-file <file>`, plus
+`--draft` when `pr-draft` is true and `--reviewer` for `pr-reviewers`. Body: **What** (1–2 lines),
+**Details** (bullets), **Tests / verified** (real results, including the walkthrough), and **Done
+when** when the work came from an issue (the same checkbox list as the step 8 comment).
 
-If `gh` isn't available, stop after the push and give the user the branch name and the repo's compare
-URL so they can open the PR themselves.
+Working from an issue: `Closes <tickets-repo>#<n>` in the PR that completes it (the UI PR when
+several repos change), `Part of <tickets-repo>#<n>` in the others. When several repos got PRs for
+one feature, add "Pairs with <url>" to each with `gh pr edit --body-file`.
 
-## 6. Comment the issue's checkboxes
+Without `gh`, stop after the push and give the user the branch name and the compare URL.
 
-When the work came from an issue (the user named one, or the feature was picked from one), every ship
-posts a comment with the checkboxes from its description (*Done when*, *Acceptance criteria*, and any
-other checklist in it), copied word for word. Tick (`- [x]`) each one that is **met and verified**, by
-this work (the verify run, tests, a walkthrough) or by work already merged. Leave the rest `- [ ]` with
-a short why (production-only, a person's action, a follow-up). Head it
-`**Done when — status after <PR URLs>**`. Don't edit the issue description. Read the issue with
-`gh issue view`, write the comment to a file, then run `gh issue comment <n> --repo <owner/repo>
---body-file <file>`. Without `gh`, put the same list in the report for the user to post.
+## 8. Comment on the issue
 
-## 7. Report
+- **Checkboxes** (working from an issue): every ship posts a comment with the checkboxes from the
+  issue's description (*Done when*, *Acceptance criteria*, any other checklist), copied word for
+  word. Tick (`- [x]`) each one that is **met and verified**, by this work (the verify run, tests, the
+  walkthrough) or by work already merged. Leave the rest `- [ ]` with a short why (production-only, a
+  person's action, a follow-up). Head it `**Done when — status after <PR URLs>**`. Don't edit the
+  issue description.
+- **Bug fix** (labeled as a bug, or the work came through the `debug` skill): add two lines, no more:
+  `Root cause: <1–2 lines, with file:line>` and `Fix: <1–2 lines> (<PR URLs>)`. No issue → put them
+  at the top of the PR's **Details** instead.
 
-Branch, commit, PR URL per repo, the checkbox comment link, and anything skipped.
-Offer the `announce` skill.
+Read the issue with `gh issue view`, write the comment to a file, then `gh issue comment <n> --repo
+<owner/repo> --body-file <file>`. Without `gh`, put the same text in the report.
+
+## 9. Report
+
+Per repo: branch, commit, PR URL, and CI (`gh pr checks`, read once); what the walkthrough covered;
+the comment link and what's still unticked; demo data you created or changed; anything skipped. Offer
+the `announce` skill.

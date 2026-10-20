@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# init-project.sh — bootstrap a project to use the ai-eng kit with any coding agent.
+# init-project.sh — copy the blank ai-eng kit scaffold into a project (the manual route).
 #
-# Adds AGENTS.md (the one entry file every agent reads), the CLAUDE.md / GEMINI.md shims that
-# import it, and the docs/ scaffold. Non-destructive: never overwrites an existing file.
+# Adds AGENTS.md (the one entry file every agent reads, with an empty Kit settings block), the
+# CLAUDE.md / GEMINI.md shims that import it, and the docs/ scaffold. Non-destructive: never
+# overwrites an existing file. The guided route is the `setup` skill: ask your agent to "set up the
+# kit" and it scans the project, asks questions, and writes these files filled in.
 #
 # Usage:
 #   scripts/init-project.sh [--adopt] [--skills] [TARGET_DIR]
@@ -21,7 +23,7 @@
 set -euo pipefail
 
 KIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TPL="$KIT_ROOT/templates"
+TPL="$KIT_ROOT/skills/setup/assets"   # the setup skill carries the templates
 
 adopt=0 skills=0 TARGET=""
 while [ $# -gt 0 ]; do
@@ -123,15 +125,16 @@ fi
 cat <<EOF
 
 Next steps:
-  1. Fill in $TARGET/AGENTS.md and the files under $TARGET/docs/ from your actual code.
-     (See the ai-engineering-kit repo's examples/hms/ for a worked instance.)
-  2. Give your agent the skills — pick the line for the tool you use:
-       Claude Code      /plugin marketplace add appzad-org/ai-engineering-kit
-                        /plugin install ai-eng@appzad-ai-eng
-       Gemini CLI       gemini extensions install https://github.com/appzad-org/ai-engineering-kit
+  1. Give your agent the skills — pick the line for the tool you use:
+       Claude Code      /plugin marketplace add Anasmomin143/ai-eng-kit
+                        /plugin install ai-eng@ai-eng-kit
+       Gemini CLI       gemini extensions install https://github.com/Anasmomin143/ai-eng-kit
        Codex and other  $KIT_ROOT/scripts/install-skills.sh --project $TARGET
        agents           (or --user for every project; --zip for chat apps that take skill uploads)
-  3. Ask for work in plain words — "add a fee filter to the doctor list", "why does this return 500",
-     "review my changes", "where does the project stand" — or invoke a skill by name:
-     feature · debug · review · status · ship · announce · docs-sync
+  2. Open $TARGET in the agent and say "set up the kit": the setup skill fills in AGENTS.md, its
+     Kit settings and docs/ from your code and your answers. (Or fill them in by hand; the
+     kit's skills/setup/references/settings.md documents every setting.)
+  3. Ask for work in plain words — "add a filter to the orders list", "why does this return 500",
+     "review my changes", "ship it", "where does the project stand" — or invoke a skill by name:
+     feature · debug · review · ship · announce · status · dev · ticket · release · docs-sync
 EOF
