@@ -48,6 +48,7 @@ skills/                       # THE KIT — thirteen Agent Skills folders, the s
 plugin.json                   # Agent Plugins manifest (the vendor-neutral package format)
 .claude-plugin/               # Claude Code adapter — plugin.json + marketplace.json
 gemini-extension.json         # Gemini CLI adapter
+install/ai-eng-kit-install/   # standalone installer skill: drop it in, say "install the ai eng kit"
 scripts/
   init-project.sh             # the manual route: copy the blank AGENTS.md + shims + docs/ scaffold
   install-skills.sh           # copy, link, or zip the skills for tools without a plugin install
@@ -95,7 +96,22 @@ project needs the kit to behave differently, it adds a setting, not a fork of a 
 
 ## Install the skills
 
-Pick the tool you use. They all load the same `skills/` folder.
+**Easiest: let your agent install it.** Drop the standalone installer skill into Claude Code once:
+
+```bash
+mkdir -p ~/.claude/skills/ai-eng-kit-install && curl -fsSL \
+  https://raw.githubusercontent.com/Anasmomin143/ai-eng-kit/main/install/ai-eng-kit-install/SKILL.md \
+  -o ~/.claude/skills/ai-eng-kit-install/SKILL.md
+```
+
+Then, in Claude Code, say **"install the ai eng kit"** (or type `/ai-eng-kit-install`). The
+[`ai-eng-kit-install`](install/ai-eng-kit-install/SKILL.md) skill asks which agent you use and how
+widely to install (just you, or the whole team through the project's settings), checks git and the
+CLIs, installs the plugin, checks it loaded, cleans up an old `appzad-ai-eng` install if it finds
+one, and hands off to `setup`. For Codex, Gemini CLI and other agents it clones the kit and links the
+skills instead. Other agents can use the same file: put it wherever that agent reads skills.
+
+Or install by hand. Pick the tool you use; they all load the same `skills/` folder.
 
 ### Claude Code — terminal, the desktop app's Code tab, IDE extensions, web
 

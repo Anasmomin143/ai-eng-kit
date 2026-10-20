@@ -25,11 +25,13 @@ TOOL_ONLY='\$\{?CLAUDE_[A-Z_]+|\$ARGUMENTS|/ai-eng:|^[[:space:]]*!`'
 # Product names that must not leak into the generic skills (AGENTS.md rule 8). The settings schema's
 # worked example is the one place allowed to show a real project.
 PRODUCT_WORDS='\bhms\b|appzad'
-PRODUCT_OK='references/settings.md'
+PRODUCT_OK='(references/settings.md|ai-eng-kit-install/SKILL.md)'   # the installer cleans up the old marketplace name
 
 echo "Skills"
 names=""
-for dir in skills/*/; do
+# skills/ is the kit; install/ holds the standalone installer skill people drop into their agent first.
+for dir in skills/*/ install/*/; do
+  [ -d "$dir" ] || continue
   name="$(basename "$dir")"
   file="${dir}SKILL.md"
   before=$fail
