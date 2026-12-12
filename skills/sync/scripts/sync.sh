@@ -43,7 +43,9 @@ found=0
 for repo in $REPOS; do
   dir="$ROOT/$repo"; [ "$repo" = "." ] && dir="$ROOT"
   [ -e "$dir/.git" ] || continue
-  slug="$(git -C "$dir" remote get-url origin 2>/dev/null | sed -E 's#^.*github\.com[:/]##; s#\.git$##; s#/$##')"
+  url="$(git -C "$dir" remote get-url origin 2>/dev/null)"
+  case "$url" in *github.com[:/]*) ;; *) echo "skipped $repo: origin is not on GitHub"; continue ;; esac
+  slug="$(printf '%s' "$url" | sed -E 's#^.*github\.com[:/]##; s#\.git$##; s#/$##')"
   [ -n "$slug" ] || continue
   base="$(setting "base-branch.$repo" "$(setting base-branch)")"
   [ -n "$base" ] || base="$(git -C "$dir" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##')"

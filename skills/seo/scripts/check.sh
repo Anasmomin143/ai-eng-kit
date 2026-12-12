@@ -49,7 +49,14 @@ count() { grep -o "$1" "$TMP/b" | wc -l | tr -d ' '; }
 code=$(get "$BASE/robots.txt")
 if [ "$code" != 200 ]; then say FAIL robots.txt "returns $code"
 else
-  grep -qiE '^Disallow: */ *$' "$TMP/b" && say FAIL robots.txt "blocks the whole site (Disallow: /)" || say PASS robots.txt "200, site not blocked"
+  # Only the group that applies to every crawler (User-agent: *) can block the whole site; a
+  # "Disallow: /" under a named bot only shuts out that bot.
+  blocked="$(tr -d '\r' < "$TMP/b" | awk '
+    /^[[:space:]]*#/ { next }
+    tolower($1) == "user-agent:" { if (!ingrp) star = 0; ingrp = 1; if ($2 == "*") star = 1; next }
+    { ingrp = 0 }
+    star && tolower($1) == "disallow:" && $2 == "/" && NF == 2 { print "yes"; exit }')"
+  [ "$blocked" = yes ] && say FAIL robots.txt "blocks the whole site (User-agent: * / Disallow: /)" || say PASS robots.txt "200, site not blocked"
   grep -qi "^Sitemap: *$BASE/" "$TMP/b" && say PASS "robots.txt sitemap line" "present" || say WARN "robots.txt sitemap line" "no Sitemap: line for $BASE"
 fi
 

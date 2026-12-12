@@ -11,9 +11,18 @@
     {
       "name": "ai-eng",
       "source": "./",
-      "description": "Context-routing engineering workflow — guided setup, feature, review, debug, ship (branch + PRs), announce, multi-repo status, dev servers, tickets, release PRs, docs-sync, and a context router that loads only the minimum project context per task.",
+      "description": "Universal engineering workflow for any codebase: guided setup (grills you, scaffolds new projects, writes per-skill playbooks), grill, feature, review, debug, ship, announce, status, sync, dev, ticket, epic, epic-resolve, triage, screenshot, seed, modernize, seo, release, docs-sync, kit-update, and a context router that loads only the minimum project context per task.",
       "category": "workflow",
-      "keywords": ["workflow", "context", "token-efficiency", "review", "debug", "setup"]
+      "keywords": [
+        "workflow",
+        "context",
+        "token-efficiency",
+        "review",
+        "debug",
+        "setup",
+        "epic",
+        "playbooks"
+      ]
     }
   ]
 }
