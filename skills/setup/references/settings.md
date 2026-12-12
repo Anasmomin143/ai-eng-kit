@@ -37,6 +37,10 @@ missing key means the default below, so a project with no block still works.
 | `project` | the root folder's name | Short product name used in branch slugs, PR titles and messages. |
 | `repos` | auto-discover | The git repos the skills act on, space-separated (`.` = the root itself). Auto-discover means the root if it is a repo, otherwise every direct subfolder that is one. List them when some sibling folders are repos the workflow should ignore. |
 | `exclude` | none | Paths agents never read unless a task is about them (vendored, template, generated, demo code). Space-separated. The entry file's prose can say why. |
+| `playbooks` | `docs/kit` | Folder of per-skill playbooks (`<skill>.md`) that tailor each kit skill to this project. Skills read theirs first. |
+| `companions` | `ci-cd-and-automation performance-optimization security-and-hardening test-driven-development` | The bundled companion skills this project uses. List fewer to turn some off; `none` turns all off. |
+| `drafts.dir` | `.kit/drafts` | Where `epic` and `triage` write issue drafts before filing (keep it out of git). |
+| `worktrees.dir` | `.worktrees` | Where `epic-resolve` puts per-issue worktrees for parallel work (keep it out of git). |
 
 GitHub `owner/name` is never stored: scripts read it from each repo's `origin` remote.
 
@@ -84,6 +88,41 @@ One group per server; `<name>` is what the user calls it (`backend`, `web`, `wor
 | `tickets.repo` | `per-repo` | `owner/name` of the one repo every ticket goes in, or `per-repo` (the repo the work touches). |
 | `tickets.labels` | `bug enhancement` | Labels the ticket skill picks from (first word = bug, second = feature). |
 | `tickets.board` | none | `owner/number` of a GitHub Project board new tickets are added to. Needs `gh auth refresh -s project` once. |
+| `tickets.status.picked` | none | Board Status a ticket moves to when `feature` or `debug` starts on it (e.g. `In progress`). Unset = no move. |
+| `tickets.status.review` | none | Board Status after `ship` opens the PRs (e.g. `In review`). |
+| `tickets.status.ready` | none | Board Status after `announce` (e.g. `Ready to test`). |
+| `tickets.priority` | `none` | `required`: every ticket, epic part and triage child gets a priority label (high, medium or low). |
+| `tickets.priority-prefix` | `priority: ` | The priority label's prefix: the label is `<prefix><level>`. |
+| `tickets.owners` | none | The team's GitHub logins, space-separated, offered when `epic` and `triage` ask who owns each part. |
+| `tickets.owners-required` | `false` | `true`: every bundled issue must name an owner (`file-bundle.sh` refuses one without). |
+
+### UI (`feature`, `review`, `modernize`, `screenshot`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `ui.paths` | the web repos' product folders | The project's own front-end code, space-separated (what `modernize` scans). |
+| `ui.guidance` | `none` | `modern-web-guidance`: `feature` looks up the current platform guide (`npx -y modern-web-guidance@latest`) before building new UI. |
+| `ui.browser-floor` | `baseline-widely-available` | The oldest browsers that must work: `baseline-widely-available`, `baseline-newly-available`, or a short phrase (`Chrome 90+ on old Android`). Features above the floor need a fallback. |
+| `screenshot.widths` | `1440 390` | Viewport widths the `screenshot` skill captures. |
+| `screenshot.dark` | `false` | `true`: also capture dark mode. |
+
+### Demo data (`seed`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `seed.<repo>` | auto-detect | The seed command, run inside `<repo>` (e.g. `npx tsx prisma/seed.ts`, `python manage.py loaddata demo`). Only ever run against a local database. |
+| `seed.<repo>.dry-run` | none | The flag that previews without writing, when the seeder has one. |
+| `seed.<repo>.keep` | none | The flag that adds on top instead of clearing first. |
+
+### Public website (`seo`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `seo.url` | none | The public site's production URL; the `seo` skill checks it. Unset = no SEO checks. |
+| `seo.dir` | none | The repo or folder that holds the site's code (where fixes go). |
+| `seo.site-name` | none | The brand name the home page's structured data should carry. |
+| `seo.noindex-paths` | none | Paths that must stay out of search (answer with noindex), space-separated. |
+| `seo.title-max` | `65` | Longest acceptable page title. |
 
 ### Releases (`release`)
 
@@ -103,46 +142,61 @@ One group per server; `<name>` is what the user calls it (`backend`, `web`, `wor
 
 ## A worked block (a two-repo product)
 
+An invented example: an API and a web app, a `develop` → `main` release flow, issues in one repo
+with a board, and a public marketing site.
+
 ```yaml kit-settings
 settings-version: 1
-project: HMS
-repos: backend webapp roadmap
-exclude: webapp/app/(default) webapp/components/mosaic
+project: Acme Orders
+repos: api web site
+exclude: web/src/vendor web/src/generated
 
 base-branch: develop
-base-branch.roadmap: main
+base-branch.site: main
 branch-prefix: feature/
 pr-draft: false
 attribution: none
 announce.ready: true
 
-verify.backend: bash scripts/verify-ci.sh --no-e2e
-verify.webapp: bash scripts/verify-ci.sh
+verify.api: bash scripts/verify-ci.sh
+verify.web: pnpm lint:check && pnpm typecheck && pnpm test
 ui-check: browser
 app-url: http://localhost:5173
+ui.guidance: modern-web-guidance
+screenshot.dark: true
 
-dev.backend.dir: backend
-dev.backend.cmd: npm run start:dev
-dev.backend.port: 8080
-dev.backend.health: http://localhost:8080/api/v1/me 401
-dev.backend.env: PORT RDB_HOST RDB_PORT RDB_NAME CLERK_SECRET_KEY
-dev.backend.install: npm ci
-dev.backend.preflight: npx prisma generate && npx prisma migrate deploy
-dev.webapp.dir: webapp
-dev.webapp.cmd: pnpm dev
-dev.webapp.port: 5173
-dev.webapp.health: http://localhost:5173/ 200 307
-dev.webapp.env: NEXT_PUBLIC_API_URL NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-dev.webapp.install: pnpm install --frozen-lockfile --prefer-offline
+dev.api.dir: api
+dev.api.cmd: npm run start:dev
+dev.api.port: 8080
+dev.api.health: http://localhost:8080/health 200
+dev.api.env: PORT DATABASE_URL AUTH_SECRET
+dev.api.install: npm ci
+dev.api.preflight: npx prisma migrate deploy
+dev.web.dir: web
+dev.web.cmd: pnpm dev
+dev.web.port: 5173
+dev.web.health: http://localhost:5173/ 200
+dev.web.install: pnpm install --frozen-lockfile
+
+seed.api: npx tsx prisma/seed.ts
+seed.api.dry-run: --dry-run
 
 tickets: github
-tickets.repo: appzad-org/backend
-tickets.board: appzad-org/1
+tickets.repo: acme/api
+tickets.board: acme/1
+tickets.status.picked: In progress
+tickets.status.review: In review
+tickets.status.ready: Ready to test
+tickets.priority: required
+tickets.owners: alice-dev bob-dev
 
 release.branch: main
-release.order: backend webapp
+release.order: api web
 
-docs.api-reference: backend/README.md
+docs.api-reference: api/README.md
+seo.url: https://www.example.com
+seo.dir: site
+seo.noindex-paths: /preview /share
 ```
 
 ## Reading it from a script

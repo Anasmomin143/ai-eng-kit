@@ -2,7 +2,7 @@
 
 Write it for **this** project: its real feature names, repos and commands in every example, and only
 the skills its settings make useful (no `release` row without `release.branch`, no `dev` row without
-`dev.*` keys). Keep it to one screen. Show it in the reply, and save the same text as the "How we use
+`dev.*` keys, no `seo` row without `seo.url`, no `seed` row without a seed command). Keep it to one screen. Show it in the reply, and save the same text as the "How we use
 the kit" section of `docs/development/workflow.md`.
 
 ## Shape
@@ -27,9 +27,22 @@ AGENTS.md first, then only the docs a task needs.
 | "Release" | release | promote PR `<base-branch>` → `<release.branch>` per repo |
 | "Refresh the docs" | docs-sync | catches `docs/` up with merged work |
 | "Update the kit" | kit-update | pulls the latest kit skills |
-| "Re-run setup" | setup | re-tunes the Kit settings when the workflow changes |
+| "Plan the <real module> module" | epic | grills you, then files a tracker + one-owner sub-issues in `<tickets.repo>` |
+| "Resolve epic #<n>" | epic-resolve | builds the epic's parts one by one or a wave in parallel, ships each on your yes |
+| "Triage these smoke-test notes: …" | triage | traces and classifies every point, files a tracker + children; never fixes |
+| "Grill me on <an idea>" | grill | asks every open question, round by round, until nothing is assumed |
+| "Sync everything" | sync | pulls every repo to `<base-branch>`, flags stranded merges |
+| "Screenshot <a real page>" | screenshot | <widths> (+ dark) captures, optionally on a PR |
+| "Seed demo data" | seed | `<seed command>` against the local database only |
+| "Modernization audit" | modernize | legacy web patterns vs `<ui.browser-floor>`, report only |
+| "SEO check" | seo | checks `<seo.url>`, files one ticket on a yes |
+| "Re-run setup" | setup | re-tunes the Kit settings and playbooks when the workflow changes |
 
-Typical loop: ticket → feature → review → ship → announce. Weekly: status → docs-sync.
+Typical loop: ticket → feature → review → ship → announce. Big work: epic → epic-resolve. After a
+QA pass: triage. Weekly: status → docs-sync.
+
+**Playbooks:** each skill reads `docs/kit/<skill>.md` first — that is where this project's specifics
+live. When a convention changes, update the playbook (or say "record that").
 
 **Where things live:** rules in `AGENTS.md` (edit it, never the shims), workflow choices in its
 `Kit settings` block, knowledge in `docs/`. Code beats docs: when they disagree, the agent fixes the

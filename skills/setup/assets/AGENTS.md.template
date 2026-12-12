@@ -84,6 +84,7 @@ re-summarize the whole project, never duplicate source into docs.
 - `architecture/overview.md` · `domain/model.md`
 - `api/conventions.md` · `database/conventions.md` · `frontend/conventions.md`
 - `features/*.md` · `decisions/*` · `progress/state.md` · `development/workflow.md`
+- `kit/<skill>.md` — playbooks: how each kit skill works **in this project** (read by that skill first)
 
 (Create only the files this project actually needs.)
 
@@ -111,4 +112,5 @@ attribution: none                    # none = no AI attribution lines in commits
 # dev.<name>.cmd: <start command>    # plus .dir .port .health .env .install .preflight
 # tickets.repo: <owner/name>         # or per-repo
 # release.branch: <main>             # promote PR base; none = no release flow
+# tickets.board: <owner/number>      # plus tickets.status.picked|review|ready, tickets.priority
 ```

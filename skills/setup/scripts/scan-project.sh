@@ -189,6 +189,43 @@ for f in .gitlab-ci.yml .circleci/config.yml azure-pipelines.yml bitbucket-pipel
 done
 [ -n "$wfs" ] || line "no GitHub Actions workflows found"
 
+# ---------------------------------------------------------------- stage and work in flight
+sec "Stage and work in flight"
+# How far along the project is, so setup can pick fresh / early / mid-flight adoption.
+srcfiles="$(cd "$ROOT" && eval "find . \\( $PRUNE \\) -prune -o -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.py' -o -name '*.go' -o -name '*.rs' -o -name '*.java' -o -name '*.kt' -o -name '*.rb' -o -name '*.php' -o -name '*.cs' -o -name '*.swift' -o -name '*.dart' -o -name '*.ex' -o -name '*.vue' -o -name '*.svelte' \\) -print" 2>/dev/null | wc -l | tr -d ' ')"
+line "source files: $srcfiles$([ "$srcfiles" -eq 0 ] && echo ' (empty project: setup offers to scaffold one)')"
+for r in $REPOS; do
+  dir="$ROOT/$r"; [ "$r" = "." ] && dir="$ROOT"
+  g() { git -C "$dir" "$@" 2>/dev/null; }
+  n="$(g rev-list --count HEAD)"; [ -n "$n" ] || continue
+  first="$(g log --reverse --format=%cs | head -n 1)"; last="$(g log -1 --format=%cs)"
+  def="$(g symbolic-ref --quiet --short refs/remotes/origin/HEAD)"; def="${def:-origin/main}"
+  # Compare against the integration branch when there is one (develop & co), else the default.
+  for b in develop development dev; do g rev-parse --verify --quiet "origin/$b" >/dev/null && { def="origin/$b"; break; }; done
+  ahead="$(g for-each-ref --sort=-committerdate refs/heads --format='%(refname:short)' | while read -r b; do
+    c="$(g rev-list --count "$def..$b")"; [ "${c:-0}" -gt 0 ] && printf '%s(+%s) ' "$b" "$c"; done | awk '{for(i=1;i<=NF&&i<=8;i++) printf "%s ", $i; if (NF>8) printf "… +%d more", NF-8}')"
+  wt=""; [ -f "$dir/.git" ] && wt=" (a worktree checkout, not a separate repo)"
+  line "$r$wt: $n commits, $first → $last · local branches ahead of $def: ${ahead:-none}"
+  slug="$(g remote get-url origin | sed -n 's#.*github\.com[:/]\([^/]*/[^/]*\)$#\1#p' | sed 's/\.git$//')"
+  if has gh && [ -n "$slug" ]; then
+    prs="$(gh pr list --repo "$slug" --state open --limit 50 --json number,title,headRefName \
+      --jq '"\(length) open: " + (map("#\(.number) \(.headRefName)") | .[:6] | join(", "))' 2>/dev/null)"
+    [ -n "$prs" ] && line "  open PRs — $prs"
+    iss="$(gh issue list --repo "$slug" --state open --limit 200 --json number --jq length 2>/dev/null)"
+    [ -n "$iss" ] && line "  open issues: $iss"
+  fi
+done
+todo="$(cd "$ROOT" && eval "find . \\( $PRUNE \\) -prune -o -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.py' -o -name '*.go' -o -name '*.rb' -o -name '*.java' \\) -print" 2>/dev/null | head -n 5000 | xargs grep -lE 'TODO|FIXME' 2>/dev/null | wc -l | tr -d ' ')"
+line "files with TODO/FIXME: $todo"
+if has gh; then
+  owners="$(for r in $REPOS; do dir="$ROOT/$r"; [ "$r" = "." ] && dir="$ROOT"
+    git -C "$dir" remote get-url origin 2>/dev/null | sed -n 's#.*github\.com[:/]\([^/]*\)/.*#\1#p'; done | sort -u)"
+  for o in $owners; do
+    boards="$(gh project list --owner "$o" --format json --jq '[.projects[] | select(.closed|not) | "\(.number): \(.title)"] | join(" · ")' 2>/dev/null)"
+    [ -n "$boards" ] && line "project boards of $o: $boards"
+  done
+fi
+
 # ---------------------------------------------------------------- agent files and docs
 sec "Agent files and docs (at the root)"
 for f in AGENTS.md CLAUDE.md GEMINI.md .cursorrules .github/copilot-instructions.md; do
@@ -210,7 +247,7 @@ if [ -d "$ROOT/docs" ]; then
 else
   line "docs/: none"
 fi
-for d in .claude/skills .agents/skills; do
+for d in .claude/skills .agents/skills docs/kit; do
   [ -d "$ROOT/$d" ] && line "$d: $(for s in "$ROOT/$d"/*/; do [ -f "${s}SKILL.md" ] && printf '%s%s ' "$(basename "$s")" "$([ -L "${s%/}" ] && echo '↗')"; done)"
 done
 [ -f "$ROOT/.claude/settings.json" ] && grep -q 'enabledPlugins' "$ROOT/.claude/settings.json" && line ".claude/settings.json enables plugins: $(grep -oE '"[a-z0-9-]+@[a-z0-9-]+"' "$ROOT/.claude/settings.json" | tr '\n' ' ')"
