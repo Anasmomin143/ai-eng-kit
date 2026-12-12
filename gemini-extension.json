@@ -1,5 +1,5 @@
 {
   "name": "ai-eng",
-  "version": "0.6.0",
-  "description": "A token-efficient, context-routed engineering workflow for any codebase: setup (grill, scaffold, playbooks), grill, feature, review, debug, ship, announce, status, sync, dev, ticket, epic, epic-resolve, triage, screenshot, seed, modernize, seo, release, docs-sync, kit-update, and a context router."
+  "version": "0.7.0",
+  "description": "A token-efficient, context-routed engineering workflow for any codebase: setup (grill, scaffold, playbooks), grill, feature, review, debug, ship, announce, status, sync, dev, ticket, epic, epic-resolve, triage, screenshot, seed, modernize, seo, kt (onboarding guides), release, docs-sync, kit-update, and a context router."
 }

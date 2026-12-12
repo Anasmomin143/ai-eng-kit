@@ -140,6 +140,12 @@ One group per server; `<name>` is what the user calls it (`backend`, `web`, `wor
 | `docs.api-reference` | none | A human-facing endpoint table to keep in line with the routes, e.g. `backend/README.md`. |
 | `docs.drift-check` | none | A script that reports doc drift; `docs-sync` runs it first. |
 
+### Onboarding (`kt`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `kt.dir` | `docs/onboarding` | Where the `kt` skill writes its guides, one per role (`<kt.dir>/<role>.md`). |
+
 ## A worked block (a two-repo product)
 
 An invented example: an API and a web app, a `develop` → `main` release flow, issues in one repo

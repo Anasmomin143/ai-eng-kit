@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# scan-project.sh — a compact, read-only fact sheet about a project, for the setup skill.
+# scan-project.sh — a compact, read-only fact sheet about a project, for the setup and kt skills.
 #
 # Prints what can be detected without asking anyone: the repos and their remotes and branches,
 # where PRs have been going, languages and package managers, scripts, frameworks, test and lint
 # tools, CI, migrations, env keys (names only), existing agent files and docs, and which CLIs
 # are installed. It never writes, never prints a secret value, and never runs project code.
 #
-# Usage: bash <setup skill dir>/scripts/scan-project.sh [PROJECT_ROOT]
+# Usage: bash <skill dir>/scripts/scan-project.sh [PROJECT_ROOT]
 #   (PROJECT_ROOT defaults to the current directory)
 # (bash 3.2 compatible — runs on stock macOS.)
 set -uo pipefail

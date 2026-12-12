@@ -11,9 +11,10 @@
     {
       "name": "ai-eng",
       "source": "./",
-      "description": "Universal engineering workflow for any codebase: guided setup (grills you, scaffolds new projects, writes per-skill playbooks), grill, feature, review, debug, ship, announce, status, sync, dev, ticket, epic, epic-resolve, triage, screenshot, seed, modernize, seo, release, docs-sync, kit-update, and a context router that loads only the minimum project context per task.",
+      "description": "Universal engineering workflow for any codebase: guided setup (grills you, scaffolds new projects, writes per-skill playbooks), grill, feature, review, debug, ship, announce, status, sync, dev, ticket, epic, epic-resolve, triage, screenshot, seed, modernize, seo, kt (onboarding guides), release, docs-sync, kit-update, and a context router that loads only the minimum project context per task.",
       "category": "workflow",
       "keywords": [
+        "onboarding",
         "workflow",
         "context",
         "token-efficiency",
