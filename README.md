@@ -9,42 +9,63 @@ Instead of re-explaining your architecture, conventions, and roadmap every time,
 knowledge base in your repo and let a set of skills route each task to the *minimum* context it needs —
 then implement, verify, and update only what changed.
 
-**Nothing in the skills is tied to one product.** Install the kit, open any project, and say *"set up
-the kit"*: the `setup` skill scans the code, asks you about everything it can't detect (your branch
-model, commands, rules, where tickets go), and writes the project's `AGENTS.md`, its **Kit settings**,
-and a compact `docs/`. Every other skill reads those, so the same kit runs a solo single-repo app or a
-multi-repo product with a `develop` → `main` release flow.
+**Nothing in the skills is tied to one product.** Install the kit, open any project — an empty
+folder, a prototype, or a large codebase mid-flight — and say *"set up the kit"*. The `setup` skill
+scans and analyses the code, **grills you round by round** on everything it can't detect (product,
+branch model, commands, rules, tickets, UI floor), and writes the project's `AGENTS.md`, its **Kit
+settings**, a compact `docs/`, and a **playbook per skill** (`docs/kit/<skill>.md`) that tailors every
+skill to that project. In an empty folder it first offers stack and framework options and scaffolds
+the starting code base with the frameworks' own generators. The same kit runs a solo single-repo app
+or a multi-repo product with a `develop` → `main` release flow.
 
 Ask in plain words, or invoke a skill by name (`/ai-eng:feature` in Claude Code, `$feature` in Codex, …):
 
 | You say | Skill | What it does |
 |---|---|---|
-| "Set up the kit" | `setup` | Scans the project (read-only), asks rounds of questions about what it can't detect, shows the plan, then writes `AGENTS.md` + Kit settings + `docs/` and ends with a usage guide for *this* project. Re-run it to re-tune. |
+| "Set up the kit" | `setup` | New, early or mid-flight project: scan → analyse → grill until nothing is open → show the plan → write `AGENTS.md` + Kit settings + `docs/` + per-skill playbooks, and a usage guide for *this* project. In an empty folder it offers stacks and scaffolds first. Re-run it to re-tune. |
 | *(start of any task)* | `context-router` | Classifies the task and loads only the files/docs it needs. |
-| "Add a date filter to the orders list" | `feature` | Route → inspect → plan → implement → verify → review → update docs → report. |
-| "Review my changes" | `review` | Quality gates on the current diff. |
+| "Grill me on …" | `grill` | Relentless design-tree interview: every open decision, a recommended answer each, until shared understanding. Other skills run it as their question step. |
+| "Add a date filter to the orders list" | `feature` | Sync → issue and blockers → route → grill → inspect → plan → implement (with a UI design brief) → verify → review → update docs → report. |
+| "Review my changes" | `review` | Quality gates on the current diff, UI and playbook gates included. |
 | "The checkout API returns 500" | `debug` | Symptom → root cause → minimal fix → verify. |
-| "Ship it" | `ship` | Fresh branch off the project's base branch → stage only the feature → verify (+ a browser walk-through when the project asks) → commit → push → linked PRs → a comment on the issue with its checkboxes ticked where the work meets them. Follows the project's attribution setting. |
-| "Write the team update" | `announce` | A short plain team update with PR links and check status (output only). |
-| "Where does the project stand?" | `status` | Syncs every repo to the base branch (multi-repo aware, never touches dirty ones) in one script call, then reports built vs planned. |
-| "Start the app" | `dev` | Starts, stops, or checks the dev servers the settings describe, with a preflight (env keys, installs, migrations) and health checks. |
-| "Raise a ticket for …" | `ticket` | A detailed GitHub issue traced to real files, with acceptance criteria, in the repo the settings name; optionally on a Project board. |
+| "Ship it" | `ship` | Fresh branch off the base branch → stage only the feature → verify (+ a browser walk-through when the project asks) → commit → push → linked PRs → one status comment per issue, edited in place, with its checkboxes ticked → board status. |
+| "Write the team update" | `announce` | A short plain team update with PR links and check status, or the tickets just filed (output only). |
+| "Where does the project stand?" | `status` | Syncs every repo to the base branch, then reports built vs planned. |
+| "Sync everything" | `sync` | Every repo to its base branch in one call, dirty ones left alone, stranded merges flagged. |
+| "Start the app" | `dev` | Starts, stops, or checks the dev servers the settings describe, with a preflight and health checks. |
+| "Raise a ticket for …" | `ticket` | A grilled, detailed GitHub issue traced to real files, with a Design section for UI, acceptance criteria, priority and blocked-by links; optionally on a Project board. |
+| "Plan the invoices module" | `epic` | Reference material → grill → a tracker plus one-owner sub-issues, linked, with waves, blocked-by links and the board. |
+| "Resolve epic #158" | `epic-resolve` | Runs an epic's parts one at a time or a wave in parallel worktrees (child sessions, sub-agents, or this session), ships each on your yes. |
+| "Triage these QA notes" | `triage` | Traces and classifies every finding, grills, files a tracker with one minor child and one child per major finding. Never fixes. |
+| "Screenshot the orders page" | `screenshot` | Desktop, phone (and dark) captures with a browser tool, optionally on a PR after you confirm. |
+| "Seed demo data" | `seed` | The project's seed command, local database only, dry run first. |
+| "Modernization audit" | `modernize` | Legacy web patterns (Modern Web Guidance) sorted by your browser floor. Report only. |
+| "SEO check" | `seo` | One script call over the public site; one ticket on a yes. Report only. |
 | "Release" | `release` | One promote PR per repo with changes (e.g. `develop` → `main`), with resolved tickets, included PRs, migrations and deploy notes. |
-| "Refresh the docs" | `docs-sync` | Finds where `docs/` lag the code (merged PRs, routes vs API table, undocumented features) and makes the smallest fixes. |
-| "Update the kit" | `kit-update` | Pulls the latest kit from its remote (never touches uncommitted work), reports the version and which skills changed, and re-links new skills. |
+| "Refresh the docs" | `docs-sync` | Finds where `docs/` lag the code and makes the smallest fixes. |
+| "Update the kit" | `kit-update` | Pulls the latest kit (never touches uncommitted work; detects a rewritten remote), reports what changed, and re-links new skills. |
 
-Chains: `setup` → everything else; `ticket` → `feature` → `ship` → `announce`; `status` → `docs-sync`;
-`release` when the base branch is ready to deploy.
+Bundled **companion skills** from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)
+(MIT) load only for risky work and can be turned off per project with the `companions` setting:
+`test-driven-development`, `security-and-hardening`, `performance-optimization`,
+`ci-cd-and-automation`.
+
+Chains: `setup` → everything else; `ticket` → `feature` → `review` → `ship` → `announce`; big work:
+`epic` → `epic-resolve`; after a QA pass: `triage`; weekly: `status` → `docs-sync`; `release` when the
+base branch is ready to deploy.
 
 ## One source, thin adapters
 
 ```
-skills/                       # THE KIT — thirteen Agent Skills folders, the single source of truth
+skills/                       # THE KIT — one Agent Skills folder per skill, the single source of truth
   <name>/SKILL.md             #   instructions (frontmatter uses only the open spec's fields)
   <name>/scripts|references/  #   anything the skill needs travels inside its own folder
   setup/assets/               #   the project bootstrap: AGENTS.md.template (with a Kit settings
                               #   block), the CLAUDE.md / GEMINI.md shims, the docs/ scaffold
-  setup/references/settings.md#   every Kit settings key, its default, and which skill reads it
+  setup/references/           #   settings.md (every Kit settings key), questions.md (the grill's
+                              #   seed), playbooks.md, scaffold.md (new projects), usage-guide.md
+shared/                       # scripts and references several skills need: one canonical copy,
+                              #   copied into each skill by scripts/sync-shared.sh (see MANIFEST)
 plugin.json                   # Agent Plugins manifest (the vendor-neutral package format)
 .claude-plugin/               # Claude Code adapter — plugin.json + marketplace.json
 gemini-extension.json         # Gemini CLI adapter
@@ -52,9 +73,8 @@ install/ai-eng-kit-install/   # standalone installer skill: drop it in, say "ins
 scripts/
   init-project.sh             # the manual route: copy the blank AGENTS.md + shims + docs/ scaffold
   install-skills.sh           # copy, link, or zip the skills for tools without a plugin install
+  sync-shared.sh              # maintainer tool: copy shared/ into the skills that use it
   validate.sh                 # portability checks
-  sync-hms-example.sh         # maintainer tool: refreshes examples/hms/ from its live project root
-examples/hms/                 # A WORKED EXAMPLE — a real multi-repo web product (API + web app)
 AGENTS.md                     # instructions for agents working on the kit itself
 ```
 
@@ -67,10 +87,15 @@ The skills follow one loop — *classify the task → load only the relevant fil
 implement to the project's conventions → verify → update only the affected docs → report* — described in
 [`skills/context-router/references/methodology.md`](skills/context-router/references/methodology.md).
 
-The magic is the **`docs/` convention plus one settings block**: your project keeps a compact
-`AGENTS.md` + `docs/` (architecture, domain, api/database/frontend conventions, features, decisions,
-progress). The skills read *those* to learn your project's specifics, so the same skills adapt to any
-codebase. Docs are a **decision/index memory, not a copy of your code.**
+The magic is the **`docs/` convention, one settings block, and per-skill playbooks**: your project
+keeps a compact `AGENTS.md` + `docs/` (architecture, domain, api/database/frontend conventions,
+features, decisions, progress). The skills read *those* to learn your project's specifics, so the same
+skills adapt to any codebase. Docs are a **decision/index memory, not a copy of your code.**
+
+**Playbooks** (`docs/kit/<skill>.md`) carry what a generic skill can't know: how an endpoint is shaped
+here, which shared components a screen must use, the seed command, the board's statuses, the epic
+defaults your team already decided. Every skill reads its playbook first and the playbook wins, so the
+kit's skills never get forked per project — and `kit-update` keeps improving them underneath.
 
 Workflow choices that differ between teams live in a `Kit settings` block at the end of `AGENTS.md`:
 
@@ -92,7 +117,8 @@ tickets.repo: my-org/backend
 Every key is optional: a missing one means a sensible default (PRs into the remote's default branch,
 as drafts, and so on). The `setup` skill writes the block from what it detects plus your answers;
 [`skills/setup/references/settings.md`](skills/setup/references/settings.md) lists every key. When a
-project needs the kit to behave differently, it adds a setting, not a fork of a skill.
+project needs the kit to behave differently, it adds a setting or a playbook line, not a fork of a
+skill.
 
 ## Install the skills
 
@@ -107,8 +133,7 @@ mkdir -p ~/.claude/skills/ai-eng-kit-install && curl -fsSL \
 Then, in Claude Code, say **"install the ai eng kit"** (or type `/ai-eng-kit-install`). The
 [`ai-eng-kit-install`](install/ai-eng-kit-install/SKILL.md) skill asks which agent you use and how
 widely to install (just you, or the whole team through the project's settings), checks git and the
-CLIs, installs the plugin, checks it loaded, cleans up an old `appzad-ai-eng` install if it finds
-one, and hands off to `setup`. For Codex, Gemini CLI and other agents it clones the kit and links the
+CLIs, installs the plugin, checks it loaded, and hands off to `setup`. For Codex, Gemini CLI and other agents it clones the kit and links the
 skills instead. Other agents can use the same file: put it wherever that agent reads skills.
 
 Or install by hand. Pick the tool you use; they all load the same `skills/` folder.
@@ -177,8 +202,8 @@ for real work, open the project in the desktop app's Code tab and use the plugin
 If your tool has no skills support at all, it can still follow the workflow: point it at the file, e.g.
 *"read `skills/feature/SKILL.md` from the ai-engineering-kit and follow it for this task"*.
 
-> **What has been run where.** Claude Code installs the plugin from this layout and loads all
-> thirteen skills. The Gemini CLI, Codex, and Antigravity routes follow those tools' published docs and the open specs
+> **What has been run where.** Claude Code installs the plugin from this layout and loads every
+> skill. The Gemini CLI, Codex, and Antigravity routes follow those tools' published docs and the open specs
 > ([Agent Skills](https://agentskills.io/specification), [Agent Plugins](https://agent-plugins.org)),
 > and `scripts/validate.sh` keeps the skills inside those specs — but they have not been run end to end
 > in those tools yet. If one misbehaves, please open an issue.
@@ -189,7 +214,7 @@ Two outside projects round the kit out. Each is optional; the kit works without 
 
 | Tool | What it adds | How it is wired in |
 |---|---|---|
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT) | TDD, security hardening, performance, and CI/CD workflows | Not bundled with the kit's own skills. The HMS example carries four of them as project skills (`examples/hms/.claude/skills/`), from release 0.6.12, with the TDD and security `description` lines narrowed so those two load for risky work instead of on every change. To use them the same way, copy those folders into your project's `.claude/skills`. The rest of the pack overlaps the kit's skills and the agents' built-in review tools. |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT) | TDD, security hardening, performance, and CI/CD workflows | **Bundled** under `skills/` (from release 0.6.12, with their LICENSE), with the TDD and security `description` lines narrowed so they load for risky work instead of on every change. Turn them off per project with the `companions` setting. The rest of the pack overlaps the kit's skills and the agents' built-in review tools. |
 | [Graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0 / MIT) | A queryable map of the code | The `context-router` skill queries `graphify-out/graph.json` when one exists. You build the graph; nothing builds it for you. |
 
 **Graphify** (Python 3.10+)
@@ -270,28 +295,35 @@ linked into the other, so every agent sees it. Re-run it after adding a skill.
 ## Adopt it in your project
 
 1. Install the skills for your tool (above).
-2. Open the project (one repo, or the root folder that holds several) in your agent and say
-   **"set up the kit"**. The `setup` skill:
+2. Open the project (one repo, the root folder that holds several, or an **empty folder** for a new
+   project) in your agent and say **"set up the kit"**. The `setup` skill:
    - explains what it will do and asks if you have questions first;
    - scans the project, read-only: repos, remotes, branches and where merged PRs went, stack and
-     package managers, scripts, CI steps, migrations, env key names, existing `CLAUDE.md` / docs /
-     skills, installed CLIs;
-   - shows what it detected so you can correct it, then asks **rounds of multiple-choice questions**
-     about the rest (product and boundaries, repos and excluded code, branches and PR style,
-     commands and verification, auth and tenancy rules, tickets and testing depth), each with the
-     detected answer as the recommendation;
+     package managers, scripts, CI steps, migrations, env key names, the project's stage and work in
+     flight (branches ahead, open PRs and issues, boards), existing `CLAUDE.md` / docs / skills,
+     installed CLIs;
+   - reads a few representative files per area (handlers, screens, schema, tests) to learn the
+     conventions;
+   - **grills you** round by round until nothing is open — product and boundaries, what is in
+     flight, repos and excluded code, branches and PR style, commands and verification, auth and
+     tenancy rules, tickets, board and priorities, UI floor and evidence, demo data, public site —
+     each question with the detected answer as the recommendation;
+   - in an **empty folder**, grills the product first, offers 2–3 stacks with a recommendation,
+     checks each generator's current flags, scaffolds the code base, and proves it lints, tests and
+     builds before writing anything else;
    - shows the exact files it will add or change, and writes nothing until you say yes;
-   - writes `AGENTS.md` (or adopts your existing `CLAUDE.md`), the Kit settings, the shims, and only
-     the `docs/` files your project needs, read from the actual code;
+   - writes `AGENTS.md` (or adopts your existing `CLAUDE.md`), the Kit settings, the shims, only the
+     `docs/` files your project needs, and a **playbook per skill** in `docs/kit/`;
    - finishes with a **usage guide written for your project** (also saved in
      `docs/development/workflow.md`).
-3. Start asking for features, fixes, reviews, tickets, and status. When your workflow changes (a new
-   repo, a new branch model), say **"re-run setup"** to re-tune just the settings.
+3. Start asking for features, fixes, reviews, tickets, epics and status. When your workflow changes (a
+   new repo, a new branch model), say **"re-run setup"** to re-tune the settings and playbooks.
 
 **Manual route.** `scripts/init-project.sh /path/to/your-repo` copies the blank scaffold (it never
 overwrites a file; `--skills` also vendors the skills into the repo's `.agents/skills`). Fill in
-`AGENTS.md`, its Kit settings, and `docs/` from your **actual code**, keeping them small. Use
-[`examples/hms/`](examples/hms/) as a reference for shape and depth.
+`AGENTS.md`, its Kit settings, `docs/` and the playbooks from your **actual code**, keeping them small.
+The worked block in [`skills/setup/references/settings.md`](skills/setup/references/settings.md) shows
+a full settings block for an invented two-repo product.
 
 ### One entry file for every agent
 
@@ -319,26 +351,15 @@ the plugin (`/plugin marketplace update ai-eng-kit`): it moved from `plugins/ai-
 root in 0.3.0, and the skill names (`/ai-eng:feature`, …) are unchanged. Then say *"re-run setup"*:
 it adds the Kit settings block to the existing `AGENTS.md` without rewriting your rules.
 
-**Installed from the old `appzad-org` marketplace?** Since 0.5.0 the kit lives at
-`Anasmomin143/ai-eng-kit` and the marketplace is `ai-eng-kit`. In Claude Code:
-`/plugin marketplace remove appzad-ai-eng`, then the two install lines above. A local checkout only
-needs its remote updated: `git -C ai-engineering-kit remote set-url origin
-https://github.com/Anasmomin143/ai-eng-kit.git`.
-
-The [`examples/hms/`](examples/hms/) snapshot is a project that went through exactly this: its
-instructions are in `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` are the shims, and its own `hms-*` skills
-sit in `.claude/skills/` with a link to each in `.agents/skills/`. Those project skills were written for
-Claude Code and still use some of its syntax; the kit's own skills under `skills/` are the portable ones.
-They also predate Kit settings: most of what they hardcode (`develop` as the base branch, ready PRs,
-one tickets repo, the dev servers, the release flow) is now a setting on the generic skills. The
-worked block in [`skills/setup/references/settings.md`](skills/setup/references/settings.md) is that
-same project expressed as settings.
+A project that already has its own hand-written skills keeps them: setup links each across agents,
+and offers to fold the project-specific parts of any that overlap the kit's skills into playbooks, so
+one set of generic skills serves every agent.
 
 ## Contributing skills
 
 The rules that keep a skill portable — spec-only frontmatter, no tool-specific substitutions, everything
-the skill needs inside its own folder — are in [`AGENTS.md`](AGENTS.md), and `scripts/validate.sh`
-enforces them:
+the skill needs inside its own folder (shared scripts are copied in from `shared/`), no product names —
+are in [`AGENTS.md`](AGENTS.md), and `scripts/validate.sh` enforces them:
 
 ```bash
 bash scripts/validate.sh

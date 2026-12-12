@@ -5,8 +5,7 @@ files, the non-obvious decisions, and the gotchas a future session needs. The ai
 (`context-router`, `feature`, `debug`, …) load these on demand, whichever coding agent runs them.
 
 The kit's `setup` skill writes these from your code and your answers. By hand: fill in the files
-below from your actual code and delete any your project doesn't need. The kit repo's
-`examples/` folder holds a worked instance.
+below from your actual code and delete any your project doesn't need.
 
 | File | Holds |
 |---|---|
@@ -19,6 +18,7 @@ below from your actual code and delete any your project doesn't need. The kit re
 | `decisions/NNNN-*.md` | Numbered decision records (why, not how) |
 | `progress/state.md` | What's built vs planned; open follow-ups |
 | `development/workflow.md` | How the skills work in this project; tooling posture (agents, MCP servers, CLIs) |
+| `kit/<skill>.md` | Playbooks: each kit skill tailored to this project (paths, commands, house rules); the skill reads it first |
 
 **Rules:** code is the source of truth; when a doc disagrees with code, fix the doc. Don't duplicate
 source or dump API responses. Update the smallest relevant doc after meaningful work.

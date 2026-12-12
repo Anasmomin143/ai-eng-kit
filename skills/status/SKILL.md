@@ -8,6 +8,10 @@ allowed-tools: Read, Bash(bash *status/scripts/sync-repos.sh*), Bash(git -C * st
 
 # Status
 
+**Project playbook.** If the project has `docs/kit/status.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
+
 Give a concise status. Keep it cheap: one script call, one doc read, then report.
 
 ## 0. Sync the repo(s) (one call)

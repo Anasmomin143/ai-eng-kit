@@ -74,6 +74,19 @@ main() {
   elif [ "$branch" != "$default" ]; then
     echo "RESULT   ON BRANCH"
     echo "DETAIL   on $branch, not $default; $behind commit(s) behind origin/$default. Nothing pulled."
+  elif ! g merge-base --is-ancestor HEAD "origin/$default" 2>/dev/null &&
+       ! g merge-base --is-ancestor "origin/$default" HEAD 2>/dev/null; then
+    # Diverged: the remote's history was rewritten, or there are local commits. `git cherry` marks
+    # with "+" each local commit whose change is not upstream under any hash.
+    unique="$(g cherry "origin/$default" HEAD 2>/dev/null | grep -c '^+' || true)"
+    echo "RESULT   DIVERGED"
+    if [ "$unique" = 0 ]; then
+      echo "DETAIL   the remote history was rewritten; every local change is already upstream. Nothing pulled."
+    else
+      echo "DETAIL   $unique local commit(s) are not upstream. Nothing pulled."
+      g cherry -v "origin/$default" HEAD | grep '^+' | head -n 10 | sed 's/^/  /'
+    fi
+    return 0
   elif [ "$behind" = "0" ]; then
     echo "RESULT   up to date"
     echo "DETAIL   on $default at $(g rev-parse --short HEAD)"

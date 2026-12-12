@@ -1,6 +1,7 @@
 # Setup question bank
 
-Ask in this order, one round per section, up to 4 questions per round. **Skip any question the scan
+The seed for the `grill` interview setup runs. Ask in this order, one round per section, up to 4
+questions per round, then keep asking the follow-ups each answer opens until nothing is open. **Skip any question the scan
 already answered**: turn it into a "detected X, right?" check inside the round, or drop it entirely when
 the evidence is overwhelming. Phrase every question with this project's real names. The *(→ key)*
 notes say where each answer goes: a `Kit settings` key, or a section of the entry file or a doc.
@@ -22,6 +23,18 @@ recommendation, and always accept "skip / you decide" (use the default and say s
    from what the code clearly doesn't have yet. *(→ "Boundaries")*
 4. **Name the main feature areas** (users would recognise them: "appointments", "billing"). Offer the
    list read off routes, pages, or modules. *(→ `docs/features/*.md`, `progress/state.md`)*
+
+## Round 1b — Where the project is now (adopt mode; skip for a fresh scaffold)
+
+1. **What is in flight?** Show the open PRs, branches ahead of the base branch and open issues the
+   scan found. Which are active, which are stale? Should `docs/progress/state.md` record the active
+   ones? *(→ `progress/state.md`)*
+2. **What is done, what is next?** Offer the feature list read off the code, marked built or
+   partial, and ask for the next 3–5 priorities. *(→ `progress/state.md`, `features/*.md`)*
+3. **What hurts today?** Slow tests, flaky CI, a module nobody wants to touch, docs that lie. These
+   become rules, gotchas in playbooks, or tickets later. *(→ entry file, playbooks)*
+4. **Existing agent instructions or project skills** the scan found: keep as they are, merge into
+   `AGENTS.md`, or fold into playbooks? *(→ adopt plan)*
 
 ## Round 2 — Repos and layout
 
@@ -100,6 +113,43 @@ recommendation, and always accept "skip / you decide" (use the default and say s
 4. **Anything else the agent should always or never do here?** Free text; the catch-all for house
    rules. *(→ "Engineering rules")*
 
+## Round 7 — Tickets and the board, in depth (only when tickets are on GitHub)
+
+1. **Board statuses:** when the board has a Status field, which option means picked up, in review,
+   and ready to test? Show the options found. *(→ `tickets.status.picked|review|ready`)*
+2. **Priorities:** must every ticket carry a priority label? Show priority-like labels found.
+   *(→ `tickets.priority`, `tickets.priority-prefix`)*
+3. **The team:** whose GitHub logins own work (offered when epics and triage assign parts)? Must every
+   bundled issue have an owner? *(→ `tickets.owners`, `tickets.owners-required`)*
+4. **Big work:** are new modules planned as a tracker with sub-issues (the `epic` skill), and are QA
+   findings filed as a batch (`triage`)? Any house defaults for those (a numbering pattern, the usual
+   split into parts)? *(→ `epic.md` / `triage.md` playbooks)*
+
+## Round 8 — UI and evidence (only when there is a web or mobile UI)
+
+1. **Shared UI:** where do shared components and design tokens live, and what must never be used
+   instead (raw selects, one-off colours)? Which existing screen is the best model for new ones?
+   *(→ `frontend/conventions.md`, `feature.md` / `review.md` playbooks, `ui.paths`)*
+2. **Browser and device floor:** the oldest browsers or devices that must work. Options: Baseline
+   widely available / newly available / a specific floor ("old Android Chrome"). *(→
+   `ui.browser-floor`)*
+3. **Platform guidance:** look up Modern Web Guidance before building new UI elements? (Needs npx and
+   network.) *(→ `ui.guidance`)*
+4. **Screenshots as evidence:** which widths, dark mode or not, and do UI PRs need them?
+   *(→ `screenshot.widths`, `screenshot.dark`, `ship.md` playbook)*
+
+## Round 9 — Demo data, public site, kit extras
+
+1. **Demo data:** is there a seed command, and how is it kept away from shared databases? Only when
+   a database was detected. *(→ `seed.<repo>`, `seed.md` playbook)*
+2. **Public website:** is there a marketing site that should be indexed? Its URL, its code folder,
+   pages that must stay out of search, decisions already made (analytics, structured data).
+   *(→ `seo.*`, `seo.md` playbook)*
+3. **Companion skills:** keep TDD, security hardening, performance and CI/CD on (they load only for
+   risky work), or turn some off? *(→ `companions`)*
+4. **Playbooks:** write a playbook for every skill the project will use now (recommended), or only for
+   feature, review and debug first? *(→ `docs/kit/`)*
+
 ---
 
 ## Re-tune mode
@@ -107,4 +157,6 @@ recommendation, and always accept "skip / you decide" (use the default and say s
 When the project already has a `Kit settings` block, don't run the bank from the top. Show the current
 block, ask what changed (new repo, new branch model, new commands, new ticket repo), re-scan, and
 ask only about the keys that now disagree with the code ("`verify.webapp` runs `pnpm lint`, but
-that script now auto-fixes: switch to `pnpm exec eslint .`?").
+that script now auto-fixes: switch to `pnpm exec eslint .`?"). Then check each playbook's paths and
+commands still exist, and offer to refresh the ones that drifted or add playbooks for skills the
+project has started to use.

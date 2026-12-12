@@ -1,7 +1,7 @@
 {
   "name": "ai-eng",
-  "description": "A token-efficient, context-routed engineering workflow. Classifies each task, loads only the minimum project context, implements to the project's own conventions, verifies, and updates a compact knowledge base. Adapts to any project: a setup skill scans the code, asks about the rest, and writes the project's AGENTS.md, Kit settings and docs/.",
-  "version": "0.5.0",
+  "description": "A token-efficient, context-routed engineering workflow for any codebase. Classifies each task, loads only the minimum project context, implements to the project's own conventions, verifies, and updates a compact knowledge base. Adopts any project, new or mid-flight: a setup skill grills you, scaffolds new projects, and writes AGENTS.md, Kit settings, docs/ and a playbook per skill.",
+  "version": "0.6.0",
   "author": {
     "name": "Abdul Raheman Anas",
     "url": "https://github.com/Anasmomin143"

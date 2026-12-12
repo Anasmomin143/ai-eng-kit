@@ -131,10 +131,12 @@ Next steps:
        Gemini CLI       gemini extensions install https://github.com/Anasmomin143/ai-eng-kit
        Codex and other  $KIT_ROOT/scripts/install-skills.sh --project $TARGET
        agents           (or --user for every project; --zip for chat apps that take skill uploads)
-  2. Open $TARGET in the agent and say "set up the kit": the setup skill fills in AGENTS.md, its
-     Kit settings and docs/ from your code and your answers. (Or fill them in by hand; the
-     kit's skills/setup/references/settings.md documents every setting.)
+  2. Open $TARGET in the agent and say "set up the kit": the setup skill grills you, then fills in
+     AGENTS.md, its Kit settings, docs/ and a playbook per skill (docs/kit/) from your code and your
+     answers — or, in an empty folder, helps you pick a stack and scaffolds it first. (Or fill them
+     in by hand; the kit's skills/setup/references/settings.md documents every setting.)
   3. Ask for work in plain words — "add a filter to the orders list", "why does this return 500",
      "review my changes", "ship it", "where does the project stand" — or invoke a skill by name:
-     feature · debug · review · ship · announce · status · dev · ticket · release · docs-sync
+     feature · debug · review · ship · announce · status · sync · dev · ticket · epic ·
+     epic-resolve · triage · grill · release · docs-sync · screenshot · seed · modernize · seo
 EOF

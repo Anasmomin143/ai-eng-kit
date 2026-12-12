@@ -8,6 +8,10 @@ allowed-tools: Read, Write, Bash(bash *release/scripts/release.sh*), Bash(git -C
 
 # Release
 
+**Project playbook.** If the project has `docs/kit/release.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
+
 Promote the project's **base branch** to its **release branch**, one PR per repo, only for repos with
 changes. From the `Kit settings` block in the entry file (`AGENTS.md`, or `CLAUDE.md` / `GEMINI.md`):
 `base-branch` (and `base-branch.<repo>`) is the PR's head, `release.branch` its base,

@@ -68,5 +68,3 @@ a new `docs/decisions/*`; a convention → the matching `docs/*/conventions.md`;
    can't detect, then writes `AGENTS.md` with its `Kit settings` block, the `CLAUDE.md` / `GEMINI.md`
    shims, and the `docs/` it needs. By hand instead: the kit's `scripts/init-project.sh` copies the
    blank scaffold, which you fill in from your actual code.
-3. See the kit repo's `examples/` folder for a fully worked instance (a multi-repo web product) to
-   copy the shape and depth from.

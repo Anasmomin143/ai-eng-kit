@@ -19,8 +19,8 @@ tool-specific file is a thin manifest pointing at it.
 | `gemini-extension.json` | Gemini CLI adapter. |
 | `skills/setup/assets/` | The project bootstrap the `setup` skill and `init-project.sh` both use: `AGENTS.md.template` (with its Kit settings block), shims, `docs/` scaffold. |
 | `skills/setup/references/settings.md` | **The Kit settings schema** — every key, its default, and which skill reads it. |
-| `scripts/` | `init-project.sh`, `install-skills.sh`, `validate.sh`, `sync-hms-example.sh` (maintainer tool for the example). |
-| `examples/hms/` | Mirror of a live project's root. **Never edit by hand** — `scripts/sync-hms-example.sh` overwrites it. |
+| `shared/` | Files several skills need (board, blocked-by, bundle filing, repo sync, draft templates): one canonical copy each; `MANIFEST` lists which skills get a copy. |
+| `scripts/` | `init-project.sh`, `install-skills.sh`, `sync-shared.sh` (copies `shared/` into skills), `validate.sh`. |
 
 ## Portability rules (the contract — `scripts/validate.sh` enforces them)
 
@@ -42,8 +42,15 @@ tool-specific file is a thin manifest pointing at it.
    destination — not duplicating or generating skill files.
 8. **No product in a skill.** A skill never names a product, repo, branch, port, or tracker. What
    differs between projects is a Kit settings key (documented in `skills/setup/references/settings.md`,
-   with a default, and asked about in `skills/setup/references/questions.md`) or a rule in the
-   project's own `AGENTS.md`. A script that reads settings carries the same small `setting()` reader
+   with a default, and asked about in `skills/setup/references/questions.md`), a line in the project's
+   playbook for that skill (`docs/kit/<skill>.md`, which every skill reads first), or a rule in the
+   project's own `AGENTS.md`.
+9. **Shared files live in `shared/`.** When two skills need the same script or reference, keep the one
+   copy in `shared/`, list it in `shared/MANIFEST`, and run `scripts/sync-shared.sh`; never edit a
+   copy inside a skill. `validate.sh` fails when a copy drifts.
+10. **Every skill reads its playbook.** A new skill opens with the "Project playbook" paragraph
+    (`docs/kit/<name>.md`, or the folder the `playbooks` setting names), and `setup`'s
+    `references/playbooks.md` says what that playbook holds. A script that reads settings carries the same small `setting()` reader
    shown in `settings.md`; a value still in `<ANGLE_BRACKETS>` counts as unset.
 
 ## Commands
@@ -64,4 +71,5 @@ bash scripts/install-skills.sh --dest /tmp/skills-check   # smoke-test the insta
   question to `questions.md`.
 - Scripts stay bash 3.2 compatible (stock macOS) and non-destructive by default.
 - **Git:** branch off a fresh `origin/main`; open PRs as drafts; never merge or force-push unasked. No AI
-  attribution in commit messages or PR descriptions.
+  attribution in commit messages or PR descriptions: no `Co-Authored-By` trailers and no "Generated
+  with" lines, whatever the agent's default. The repo has a single author.

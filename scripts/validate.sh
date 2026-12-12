@@ -22,10 +22,10 @@ SPEC_KEYS="name description license compatibility metadata allowed-tools"
 # Syntax only one tool expands: Claude Code substitutions, plugin-namespaced slash commands,
 # and inline shell injection.
 TOOL_ONLY='\$\{?CLAUDE_[A-Z_]+|\$ARGUMENTS|/ai-eng:|^[[:space:]]*!`'
-# Product names that must not leak into the generic skills (AGENTS.md rule 8). The settings schema's
-# worked example is the one place allowed to show a real project.
+# Product names that must not leak into the kit (AGENTS.md rule 8). The kit is product-neutral:
+# what differs between projects is a Kit settings key or a project playbook, never a skill edit.
 PRODUCT_WORDS='\bhms\b|appzad'
-PRODUCT_OK='(references/settings.md|ai-eng-kit-install/SKILL.md)'   # the installer cleans up the old marketplace name
+PRODUCT_OK='(no-exceptions)'
 
 echo "Skills"
 names=""
@@ -88,6 +88,11 @@ $hits"
   [ "$fail" -ne "$before" ] || ok "$name"
 done
 [ -n "$names" ] || err "no skills found under skills/"
+
+echo "Shared files"
+if out="$(bash scripts/sync-shared.sh --check)"; then ok "every copy matches shared/ (shared/MANIFEST)"
+else err "shared copies drifted:
+$out"; fi
 
 echo "Manifests"
 # First top-level "key": "value" in a JSON file (the manifests keep these on their own line).

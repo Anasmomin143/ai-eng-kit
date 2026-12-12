@@ -3,16 +3,26 @@ name: announce
 description: Write a short, plain team update (chat-message style) about work that just shipped, with PR links and check status. Use when the user asks for a message, update, or announcement about PRs or a finished feature.
 license: MIT
 compatibility: Uses the GitHub CLI (gh) to look up PRs and check status. Without it, works from the PR links the user provides.
-allowed-tools: Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(gh pr ready *)
+allowed-tools: Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(gh pr ready *), Bash(gh issue view *), Bash(bash *announce/scripts/board.sh*)
 ---
 
 # Announce
+
+**Project playbook.** If the project has `docs/kit/announce.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
 
 Write a message the user can paste. **Output only; never send it anywhere.**
 
 If the project's `Kit settings` set `announce.ready: true`, first take the PRs out of draft
 (`gh pr ready <n> --repo <owner/repo>`): announcing means they're ready for the team. Otherwise leave
-their state alone.
+their state alone. When `tickets.board` and `tickets.status.ready` are set, also move each PR's issue
+(the PRs themselves when there is none) to that status:
+`bash <skill-dir>/scripts/board.sh <tickets.board> "<tickets.status.ready>" <issue or PR URLs>`
+([scripts/board.sh](scripts/board.sh)). A missing `project` scope never blocks the message.
+
+**Filed tickets, no PRs** (right after the `ticket`, `epic` or `triage` skill): skip the PR steps and
+announce the issues instead — the tracker, then one line per sub-issue with its owner and priority.
 
 ## Gather
 

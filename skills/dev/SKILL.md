@@ -8,6 +8,10 @@ allowed-tools: Read, Bash(bash *dev/scripts/dev.sh*), Bash(tail *)
 
 # Dev servers
 
+**Project playbook.** If the project has `docs/kit/dev.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
+
 Run from the project root:
 
 ```
