@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # board.sh — put GitHub issues / PRs on a GitHub Project board, and optionally set their Status.
 #
-# Usage: bash <ticket skill dir>/scripts/board.sh <owner>/<number> "<Status>|-" <issue-or-PR URL>...
+# Usage: bash <skill dir>/scripts/board.sh <owner>/<number> "<Status>|-" <issue-or-PR URL>...
 #   <owner>/<number>  the board (the project's `tickets.board` setting), e.g. my-org/1
 #   <Status>          a Status option on the board, matched case-insensitively ("In progress");
 #                     "-" only adds the item with the board's default status

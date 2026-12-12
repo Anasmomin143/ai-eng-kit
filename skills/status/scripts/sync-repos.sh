@@ -9,7 +9,7 @@
 # Never touches a repo with uncommitted work: it is reported as DIRTY and left
 # on its branch so the caller can ask what to do with it.
 #
-# Usage: bash <status skill dir>/scripts/sync-repos.sh [PROJECT_ROOT]
+# Usage: bash <skill dir>/scripts/sync-repos.sh [PROJECT_ROOT]
 #   (PROJECT_ROOT defaults to the current directory)
 # (bash 3.2 compatible — runs on stock macOS.)
 set -uo pipefail

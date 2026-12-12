@@ -89,6 +89,11 @@ $hits"
 done
 [ -n "$names" ] || err "no skills found under skills/"
 
+echo "Shared files"
+if out="$(bash scripts/sync-shared.sh --check)"; then ok "every copy matches shared/ (shared/MANIFEST)"
+else err "shared copies drifted:
+$out"; fi
+
 echo "Manifests"
 # First top-level "key": "value" in a JSON file (the manifests keep these on their own line).
 field() { sed -n "s/^  \"$2\":[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$1" | head -n 1; }

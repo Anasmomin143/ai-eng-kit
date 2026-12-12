@@ -1,0 +1,13 @@
+# Shared scripts: one canonical copy here, copied into each skill that uses it.
+#
+# Skills are installed as lone folders, so a skill can never reach into a sibling's files
+# (AGENTS.md rule 3). Instead, a file several skills need lives once in shared/ and
+# scripts/sync-shared.sh copies it into skills/<name>/<folder>/. Edit the file here, run
+# scripts/sync-shared.sh, and commit both; scripts/validate.sh fails when a copy drifts.
+#
+# <file in shared/>   <folder>      <skills that get a copy>
+board.sh             scripts       ticket feature debug ship announce epic triage
+blocked-by.sh        scripts       ticket epic triage
+file-bundle.sh       scripts       epic triage
+sync-repos.sh        scripts       status sync
+templates.md         references    epic triage
