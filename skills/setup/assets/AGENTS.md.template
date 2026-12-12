@@ -5,9 +5,8 @@
   agent (CLAUDE.md and GEMINI.md next to it are one-line shims that import this file — edit here only).
   Keep it under ~200 lines. Put detail in docs/ and let the context-router skill load it on demand.
   The kit's `setup` skill fills this in from your code and your answers ("set up the kit").
-  By hand: replace every <PLACEHOLDER> and delete sections that don't apply. The kit's
-  examples/ folder holds a fully worked instance of the prose; skills/setup/references/settings.md
-  documents every Kit settings key.
+  By hand: replace every <PLACEHOLDER> and delete sections that don't apply.
+  skills/setup/references/settings.md in the kit documents every Kit settings key.
 -->
 
 <ONE_LINE_DESCRIPTION_OF_WHAT_THIS_IS>. This file is the entry point; detail lives in `docs/` — load it

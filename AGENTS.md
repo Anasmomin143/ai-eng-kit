@@ -19,8 +19,7 @@ tool-specific file is a thin manifest pointing at it.
 | `gemini-extension.json` | Gemini CLI adapter. |
 | `skills/setup/assets/` | The project bootstrap the `setup` skill and `init-project.sh` both use: `AGENTS.md.template` (with its Kit settings block), shims, `docs/` scaffold. |
 | `skills/setup/references/settings.md` | **The Kit settings schema** — every key, its default, and which skill reads it. |
-| `scripts/` | `init-project.sh`, `install-skills.sh`, `validate.sh`, `sync-hms-example.sh` (maintainer tool for the example). |
-| `examples/hms/` | Mirror of a live project's root. **Never edit by hand** — `scripts/sync-hms-example.sh` overwrites it. |
+| `scripts/` | `init-project.sh`, `install-skills.sh`, `validate.sh`. |
 
 ## Portability rules (the contract — `scripts/validate.sh` enforces them)
 

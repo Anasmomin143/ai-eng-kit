@@ -64,8 +64,7 @@ Run and report in one short list:
   route isn't available: go to the **typed commands** fallback in step 3.
 - If question 4 was yes: `gh --version` and `gh auth status`. If `gh` is missing, give the install
   link (https://cli.github.com) and `gh auth login`. Don't install it yourself and never use `sudo`.
-- Already installed? `claude plugin list --json`. Look for `ai-eng@ai-eng-kit`. Also look for the
-  old marketplace name `appzad-ai-eng`, the kit's previous home.
+- Already installed? `claude plugin list --json`. Look for `ai-eng@ai-eng-kit`.
 
 ## 3. Install
 
@@ -79,9 +78,6 @@ claude plugin install ai-eng@ai-eng-kit --scope <scope>
 - `Marketplace … already on disk` or `already installed`: both exit 0, so just report them. When it
   is already installed, offer to update instead: `claude plugin marketplace update ai-eng-kit`, then
   `claude plugin update ai-eng@ai-eng-kit`.
-- **Old install found** (`ai-eng@appzad-ai-eng`): two copies would give duplicate skills. Ask, then
-  run `claude plugin uninstall ai-eng@appzad-ai-eng` and `claude plugin marketplace remove
-  appzad-ai-eng`.
 - **Project scope:** show the user the `.claude/settings.json` change before running, and remind them
   to commit it.
 - **Typed commands fallback** (no `claude` CLI, or no shell on the user's machine): give the user these
