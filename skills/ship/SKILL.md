@@ -3,10 +3,14 @@ name: ship
 description: Ship finished work — move it onto a fresh branch off the up-to-date base branch in each repo that changed, stage only the feature's files, verify (and walk through user-visible changes in a browser when the project asks for it), commit, push, open linked PRs, and comment on the issue it came from with its checkboxes ticked where the work meets them. Use when the user says ship it, commit and open a PR, raise PRs, or create a branch and PR.
 license: MIT
 compatibility: Requires a shell with git, and the GitHub CLI (gh) signed in to open the PRs. Without gh it stops after the push and reports the branch (and leaves the issue's checkboxes to the user).
-allowed-tools: Read, Write, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash *scripts/verify-ci.sh*), Bash(npm run *), Bash(npx *), Bash(pnpm *), Bash(yarn *), Bash(make *), Bash(gh issue view *), Bash(gh issue comment *)
+allowed-tools: Read, Write, Bash(git -C *), Bash(gh pr create *), Bash(gh pr edit *), Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(bash *scripts/verify-ci.sh*), Bash(npm run *), Bash(npx *), Bash(pnpm *), Bash(yarn *), Bash(make *), Bash(gh issue view *), Bash(gh issue comment *), Bash(gh api *), Bash(bash *ship/scripts/board.sh*)
 ---
 
 # Ship
+
+**Project playbook.** If the project has `docs/kit/ship.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
 
 The feature is the one the user named when invoking this skill (or the work just finished in this
 session).
@@ -104,23 +108,40 @@ one feature, add "Pairs with <url>" to each with `gh pr edit --body-file`.
 
 Without `gh`, stop after the push and give the user the branch name and the compare URL.
 
-## 8. Comment on the issue
+## 8. Issue status comment and board
 
-- **Checkboxes** (working from an issue): every ship posts a comment with the checkboxes from the
-  issue's description (*Done when*, *Acceptance criteria*, any other checklist), copied word for
-  word. Tick (`- [x]`) each one that is **met and verified**, by this work (the verify run, tests, the
+**One status comment per issue, ever.** Checkboxes, root cause, retest notes, later rounds and
+corrections all go into a single comment; never post a second one. Find yours first:
+
+```
+gh api repos/<owner/repo>/issues/<n>/comments --paginate \
+  --jq '.[] | select(.user.login=="'"$(gh api user --jq .login)"'") | select(.body | startswith("**Done when")) | .id'
+```
+
+If it exists, rewrite it in place: `gh api -X PATCH repos/<owner/repo>/issues/comments/<id> -F
+body=@<file>`. If not, post it once: `gh issue comment <n> --repo <owner/repo> --body-file <file>`.
+Write the full body to a scratch file either way.
+
+- **Checkboxes** (working from an issue): every checkbox from the issue's description (*Done when*,
+  *Acceptance criteria*, any other checklist), copied word for word, all in this one comment. Tick
+  (`- [x]`) each one that is **met and verified**, by this work (the verify run, tests, the
   walkthrough) or by work already merged. Leave the rest `- [ ]` with a short why (production-only, a
-  person's action, a follow-up). Head it `**Done when — status after <PR URLs>**`. Don't edit the
-  issue description.
-- **Bug fix** (labeled as a bug, or the work came through the `debug` skill): add two lines, no more:
-  `Root cause: <1–2 lines, with file:line>` and `Fix: <1–2 lines> (<PR URLs>)`. No issue → put them
-  at the top of the PR's **Details** instead.
+  person's action, a follow-up). Head it `**Done when — status after <PR URLs>**` (on a later round,
+  list every round's PRs). Don't edit the issue description.
+- **Bug fix** (labeled as a bug, or the work came through the `debug` skill): add two lines under the
+  checkboxes, no more: `Root cause: <1–2 lines, with file:line>` and `Fix: <1–2 lines> (<PR URLs>)`.
+  No issue → put them at the top of the PR's **Details** instead.
+- **Other issues you report on** (a retest on a tracker, a note on a sibling ticket): the same rule —
+  one comment per issue, edited on later updates.
+- **Board** (when `tickets.board` and `tickets.status.review` are set): move the issue — or, with no
+  issue, the PRs — to review: `bash <skill-dir>/scripts/board.sh <tickets.board>
+  "<tickets.status.review>" <issue or PR URLs>` ([scripts/board.sh](scripts/board.sh)). A
+  `needs: gh auth refresh -s project` line doesn't fail the ship; report it.
 
-Read the issue with `gh issue view`, write the comment to a file, then `gh issue comment <n> --repo
-<owner/repo> --body-file <file>`. Without `gh`, put the same text in the report.
+Without `gh`, put the same text in the report.
 
 ## 9. Report
 
 Per repo: branch, commit, PR URL, and CI (`gh pr checks`, read once); what the walkthrough covered;
-the comment link and what's still unticked; demo data you created or changed; anything skipped. Offer
+the issue's board status, the comment link and what's still unticked; demo data you created or changed; anything skipped. Offer
 the `announce` skill.

@@ -7,6 +7,10 @@ allowed-tools: Read, Grep, Glob, Bash(git status), Bash(git log *), Bash(graphif
 
 # Context router
 
+**Project playbook.** If the project has `docs/kit/context-router.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
+
 Goal: load the **minimum** context for the task, then stop. Never read a whole repo.
 
 This skill is project-agnostic — it learns the project's specifics from that project's own entry file

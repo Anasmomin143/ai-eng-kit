@@ -2,15 +2,24 @@
 name: debug
 description: Diagnose and fix a bug by root cause. Use when the user reports a problem — an error, a wrong status code, a failing request, or a UI that misbehaves. Classifies the symptom to the likely layer, reproduces it, inspects the specific code path, fixes minimally, and verifies.
 license: MIT
-allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(pnpm *), Bash(yarn *), Bash(bun *), Bash(make *), Bash(curl *), Bash(git log *), Bash(git diff *)
+allowed-tools: Read, Grep, Glob, Edit, Bash(cd *), Bash(npm run *), Bash(npm test *), Bash(npx *), Bash(pnpm *), Bash(yarn *), Bash(bun *), Bash(make *), Bash(curl *), Bash(git log *), Bash(git diff *), Bash(gh issue view *), Bash(gh api *), Bash(bash *debug/scripts/board.sh*)
 ---
 
 # Debug
 
+**Project playbook.** If the project has `docs/kit/debug.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
+
 The problem is the one the user described when invoking this skill.
 
-If the problem is an issue (`#42`, a URL), read it first with `gh issue view`. If the app has to be
-running to reproduce, the `dev` skill starts it from the project's settings.
+If the problem is an issue (`#42`, a URL), read it first with `gh issue view`. When `tickets.board`
+and `tickets.status.picked` are set, mark it picked up:
+`bash <skill-dir>/scripts/board.sh <tickets.board> "<tickets.status.picked>" <issue URL>`
+([scripts/board.sh](scripts/board.sh); a missing `project` scope never blocks the fix). The `ship`
+skill later posts the root cause and fix on it. If the app has to be running to reproduce, the `dev`
+skill starts it from the project's settings. When the cause or the expected behaviour is genuinely
+unclear after reproducing, ask the user (the `grill` skill's format) instead of guessing.
 
 Work from symptom → cause → minimal fix. Don't guess-edit; confirm the cause in code first. Use the
 project's entry file (`AGENTS.md`, or `CLAUDE.md` / `GEMINI.md` when that is where its instructions live)

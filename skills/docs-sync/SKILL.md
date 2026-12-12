@@ -8,6 +8,10 @@ allowed-tools: Read, Edit, Write, Grep, Glob, Bash(gh pr list *), Bash(gh pr vie
 
 # Docs sync
 
+**Project playbook.** If the project has `docs/kit/docs-sync.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
+
 Code and git outrank docs. Find where the `docs/` lag behind the code, then make the **smallest** edits
 to catch them up. Never edit code.
 

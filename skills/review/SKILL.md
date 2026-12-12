@@ -7,6 +7,10 @@ allowed-tools: Read, Grep, Glob, Bash(cd *), Bash(git status), Bash(git diff *),
 
 # Review
 
+**Project playbook.** If the project has `docs/kit/review.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
+
 Review the current diff (or the path/scope the user named when invoking this skill). Start with
 `git diff` in the affected repo to see what actually changed, then check only the gates that apply.
 Report findings most-important first; skip inapplicable gates silently. Ground the project-specific
@@ -31,10 +35,20 @@ instructions live) and `docs/*/conventions.md`.
    or error messages; auth boundaries intact; no new committed
    secrets; input reaching the database goes through the project's safe layer (no string-built queries).
 7. **Performance** — no N+1; no redundant fetches; list endpoints keep pagination; no needless re-renders/refetches.
-8. **UX states** (frontend) — loading, error, empty, validation, and success paths handled per the
-   project's pattern.
+8. **UX states and design** (frontend) — loading, error, empty, validation, and success paths handled
+   per the project's pattern. New UI uses the project's shared components and tokens (no one-off
+   colours, fonts or raw browser controls where shared ones exist); one primary action per screen;
+   an action keeps one name from button to toast; it works at phone width and in dark mode where the
+   product has one; it matches its reference screen (or the issue's `## Design` section) to the token.
+   Heavy UI not needed for first paint is lazy-loaded the project's way.
 9. **Regression** — could this affect existing behavior (shared component/service, changed contract shape,
    changed error/validation shape another layer depends on)?
+10. **Docs and playbooks** — a changed convention, command or path is updated where the project states
+    it (`docs/`, the entry file, `docs/kit/*.md`), so the next session doesn't follow the old one.
+
+For risky work, the bundled companion skills go deeper when the project has them on:
+`security-and-hardening` (auth, sessions, tenancy, secrets, personal data), `performance-optimization`
+(a suspected regression, a hot path), `test-driven-development` (correctness-critical logic).
 
 ## Verify
 

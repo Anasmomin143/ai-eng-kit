@@ -3,10 +3,14 @@ name: kit-update
 description: Update the AI engineering kit to the latest version from its remote and refresh the skills installed from it. Use when the user asks to update, upgrade, sync, or pull the engineering kit or its skills, wants a teammate's latest skill changes, or asks which kit version they are on.
 license: MIT
 compatibility: Requires a shell with git and bash, and a git checkout of the kit on this machine. Installs managed by a tool's own plugin or extension system are updated with that tool's update command instead.
-allowed-tools: Read, Bash(bash *kit-update/scripts/update-kit.sh*), Bash(git -C * status*), Bash(git -C * log *)
+allowed-tools: Read, Bash(bash *kit-update/scripts/update-kit.sh*), Bash(git -C * status*), Bash(git -C * log *), Bash(git -C * branch backup/*)
 ---
 
 # Kit update
+
+**Project playbook.** If the project has `docs/kit/kit-update.md` (or the folder the `playbooks` Kit
+setting names), read it first: it is this skill tailored to the project by the `setup` skill, and
+its steps, paths, commands and rules win over this file's defaults where they differ.
 
 Get this machine onto the latest version of the kit. Keep it cheap: one script call, then report.
 
@@ -34,6 +38,7 @@ It fetches, then acts on the `RESULT` it prints:
 | `up to date` | Nothing new upstream | Say so |
 | `DIRTY` | Uncommitted work in the kit; **nothing was pulled** | Ask the user: commit, stash, or leave it. Never stash or discard on your own |
 | `ON BRANCH` | The kit is on a feature branch; **nothing was pulled or switched** | Tell the user how far behind the default branch it is; switch only if they ask |
+| `DIVERGED` | The local branch and the remote no longer share history; **nothing was pulled** | If the detail says every local change is already upstream (the remote's history was rewritten), ask the user, then keep a backup and move: `git -C <kit> branch backup/pre-update && git -C <kit> reset --hard origin/<default>`. If local commits are listed, show them and ask what to do; never reset them away unasked |
 | `FAILED` | Fetch or fast-forward failed | Report the detail line as is; don't force anything |
 | `NO CHECKOUT` | This skill runs from an installed copy and no checkout was found | Go to step 2 |
 
