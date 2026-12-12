@@ -42,6 +42,7 @@ Ask in plain words, or invoke a skill by name (`/ai-eng:feature` in Claude Code,
 | "Modernization audit" | `modernize` | Legacy web patterns (Modern Web Guidance) sorted by your browser floor. Report only. |
 | "SEO check" | `seo` | One script call over the public site; one ticket on a yes. Report only. |
 | "Release" | `release` | One promote PR per repo with changes (e.g. `develop` → `main`), with resolved tickets, included PRs, migrations and deploy notes. |
+| "KT me as a backend dev, half a day" | `kt` | Knowledge transfer for a new developer: asks role, experience and time, then writes `docs/onboarding/<role>.md` — the product and its journeys, the architecture with a request traced through real files, a code map, and how the team works. Every cited path is checked; refreshes from what changed. |
 | "Refresh the docs" | `docs-sync` | Finds where `docs/` lag the code and makes the smallest fixes. |
 | "Update the kit" | `kit-update` | Pulls the latest kit (never touches uncommitted work; detects a rewritten remote), reports what changed, and re-links new skills. |
 

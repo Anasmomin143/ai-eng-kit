@@ -37,6 +37,7 @@ never pastes code, and never holds a secret.
 | `dev.md` | Anything the `dev.*` settings can't say: services to start first (database, queues), how to reset, known port clashes. |
 | `seed.md` | The seed command, its flags, its safety guard, and which account it targets. |
 | `screenshot.md` | How to reach a page (tenant subdomains, a start URL), widths, dark mode, where evidence goes. |
+| `kt.md` | What every newcomer must know that the code can't show: who owns which area, environments and how to get access, the journeys to trace first per role, docs that are known to be stale. |
 | `seo.md` | The public site's decisions already made (analytics, structured data, what not to suggest again). |
 | `status.md`, `docs-sync.md`, `release.md` | Where plans live, the API reference to keep in sync, deploy order and notes. |
 | `grill.md` | House defaults for interviews: boundaries to always put on the tree, preferred question count. |

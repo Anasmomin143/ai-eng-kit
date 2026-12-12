@@ -11,3 +11,4 @@ blocked-by.sh        scripts       ticket epic triage
 file-bundle.sh       scripts       epic triage
 sync-repos.sh        scripts       status sync
 templates.md         references    epic triage
+scan-project.sh      scripts       setup kt

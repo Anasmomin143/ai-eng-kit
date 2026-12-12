@@ -147,7 +147,10 @@ recommendation, and always accept "skip / you decide" (use the default and say s
    *(→ `seo.*`, `seo.md` playbook)*
 3. **Companion skills:** keep TDD, security hardening, performance and CI/CD on (they load only for
    risky work), or turn some off? *(→ `companions`)*
-4. **Playbooks:** write a playbook for every skill the project will use now (recommended), or only for
+4. **Onboarding:** will new people join soon? Which roles? Keep the default guide folder
+   (`docs/onboarding/`), and is there anything every newcomer must know that the code can't show
+   (who owns what, environments, access to request)? *(→ `kt.dir`, `kt.md` playbook)*
+5. **Playbooks:** write a playbook for every skill the project will use now (recommended), or only for
    feature, review and debug first? *(→ `docs/kit/`)*
 
 ---

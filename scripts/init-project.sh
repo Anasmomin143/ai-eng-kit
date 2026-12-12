@@ -138,5 +138,5 @@ Next steps:
   3. Ask for work in plain words — "add a filter to the orders list", "why does this return 500",
      "review my changes", "ship it", "where does the project stand" — or invoke a skill by name:
      feature · debug · review · ship · announce · status · sync · dev · ticket · epic ·
-     epic-resolve · triage · grill · release · docs-sync · screenshot · seed · modernize · seo
+     epic-resolve · triage · grill · kt · release · docs-sync · screenshot · seed · modernize · seo
 EOF

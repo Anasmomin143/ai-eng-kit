@@ -36,6 +36,7 @@ AGENTS.md first, then only the docs a task needs.
 | "Seed demo data" | seed | `<seed command>` against the local database only |
 | "Modernization audit" | modernize | legacy web patterns vs `<ui.browser-floor>`, report only |
 | "SEO check" | seo | checks `<seo.url>`, files one ticket on a yes |
+| "KT me as a <role>" | kt | writes `<kt.dir>/<role>.md`: product, architecture with a traced request, code map, how we work — sized to your time |
 | "Re-run setup" | setup | re-tunes the Kit settings and playbooks when the workflow changes |
 
 Typical loop: ticket → feature → review → ship → announce. Big work: epic → epic-resolve. After a
